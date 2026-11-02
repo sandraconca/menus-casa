@@ -1,29 +1,49 @@
 import { Navigate, Route, Routes } from 'react-router'
 import PlainLayout from './components/PlainLayout'
+import RequireAuth, { Notice } from './components/RequireAuth'
 import TabLayout from './components/TabLayout'
+import { AuthProvider } from './lib/auth'
+import { supabaseConfigured } from './lib/supabase'
 import Ajustes from './pages/Ajustes'
 import Equilibrio from './pages/Equilibrio'
 import Historial from './pages/Historial'
+import ImportarPlatos from './pages/ImportarPlatos'
 import Inicio from './pages/Inicio'
-import NuevoPlato from './pages/NuevoPlato'
+import Login from './pages/Login'
+import PlatoForm from './pages/PlatoForm'
 import Platos from './pages/Platos'
 import Semana from './pages/Semana'
 
 export default function App() {
+  if (!supabaseConfigured) {
+    return (
+      <Notice title="Falta configurar Supabase">
+        No se encuentran VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY. En local van en el archivo .env.local; en
+        Vercel, en Settings → Environment Variables.
+      </Notice>
+    )
+  }
   return (
-    <Routes>
-      <Route element={<TabLayout />}>
-        <Route index element={<Inicio />} />
-        <Route path="semana" element={<Semana />} />
-        <Route path="platos" element={<Platos />} />
-        <Route path="historial" element={<Historial />} />
-      </Route>
-      <Route element={<PlainLayout />}>
-        <Route path="platos/nuevo" element={<NuevoPlato />} />
-        <Route path="equilibrio" element={<Equilibrio />} />
-        <Route path="ajustes" element={<Ajustes />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="login" element={<Login />} />
+        <Route element={<RequireAuth />}>
+          <Route element={<TabLayout />}>
+            <Route index element={<Inicio />} />
+            <Route path="semana" element={<Semana />} />
+            <Route path="platos" element={<Platos />} />
+            <Route path="historial" element={<Historial />} />
+          </Route>
+          <Route element={<PlainLayout />}>
+            <Route path="platos/nuevo" element={<PlatoForm />} />
+            <Route path="platos/importar" element={<ImportarPlatos />} />
+            <Route path="platos/:id" element={<PlatoForm />} />
+            <Route path="equilibrio" element={<Equilibrio />} />
+            <Route path="ajustes" element={<Ajustes />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
   )
 }

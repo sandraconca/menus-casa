@@ -1,0 +1,11 @@
+import { createClient } from '@supabase/supabase-js'
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+
+/** false si faltan las variables de .env.local (o de Vercel): la app muestra un aviso. */
+export const supabaseConfigured = Boolean(url && anonKey)
+
+export const supabase = createClient(url ?? 'http://localhost', anonKey ?? 'missing', {
+  auth: { persistSession: true, autoRefreshToken: true },
+})
