@@ -1,14 +1,7 @@
-import type { ComponentType, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import {
-  CalendarIcon,
-  ChevronRightIcon,
-  HistoryIcon,
-  PlateIcon,
-  PlusIcon,
-  ScaleIcon,
-  SlidersIcon,
-} from '../components/icons'
+import Icon, { type IconName } from '../components/Icon'
+import { ChevronRightIcon } from '../components/icons'
 import { weekLabel, weekdayName } from '../lib/dates'
 
 // Datos de ejemplo hasta que conectemos Supabase (fases 1b–1d).
@@ -24,19 +17,16 @@ type TileProps = {
   to: string
   title: string
   subtitle: ReactNode
-  Icon: ComponentType<{ size?: number }>
-  iconClass: string
+  icon: IconName
 }
 
-function Tile({ to, title, subtitle, Icon, iconClass }: TileProps) {
+function Tile({ to, title, subtitle, icon }: TileProps) {
   return (
     <Link
       to={to}
       className="flex min-h-[116px] flex-col justify-between gap-2.5 rounded-[22px] bg-surface p-4 active:opacity-80"
     >
-      <span className={`flex h-11 w-11 items-center justify-center rounded-[14px] ${iconClass}`}>
-        <Icon size={22} />
-      </span>
+      <Icon name={icon} size={48} className="-m-1 text-icon-ink" />
       <div className="flex flex-col gap-0.5">
         <span className="text-base font-bold">{title}</span>
         <span className="text-[13px] text-ink-muted">{subtitle}</span>
@@ -68,9 +58,7 @@ export default function Inicio() {
 
       <main className="flex flex-col gap-3 px-4 pt-2 pb-5">
         <Link to="/semana" className="flex items-center gap-3.5 rounded-[22px] bg-surface p-4 active:opacity-80">
-          <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-[#FFE3DD] text-[#B23A22]">
-            <CalendarIcon size={26} />
-          </span>
+          <Icon name="semana" size={48} className="text-icon-ink" />
           <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
             <span className="text-[17px] font-bold">Semana actual</span>
             <span className="text-[13px] leading-[1.4] text-ink-muted">
@@ -85,29 +73,25 @@ export default function Inicio() {
             to="/equilibrio"
             title="Equilibrio"
             subtitle={`${sample.rulesOk} de ${sample.rulesTotal} reglas`}
-            Icon={ScaleIcon}
-            iconClass="bg-[#FFF1C9] text-[#8A5A00]"
+            icon="equilibrio"
           />
           <Tile
             to="/platos"
             title="Platos"
             subtitle={`${sample.dishes} guardados`}
-            Icon={PlateIcon}
-            iconClass="bg-[#DCEBFB] text-[#1D5C87]"
+            icon="platos"
           />
           <Tile
             to="/historial"
             title="Historial"
             subtitle={`${sample.weeks} semanas`}
-            Icon={HistoryIcon}
-            iconClass="bg-[#ECE8FB] text-[#4B4790]"
+            icon="historial"
           />
           <Tile
             to="/platos/nuevo"
             title="Nuevo plato"
             subtitle="Alta rápida"
-            Icon={PlusIcon}
-            iconClass="bg-[#FFE1E8] text-[#A32745]"
+            icon="nuevo"
           />
         </div>
 
@@ -115,9 +99,7 @@ export default function Inicio() {
           to="/ajustes"
           className="flex min-h-[60px] items-center gap-3 rounded-[18px] bg-white/60 px-4 py-2.5 active:opacity-80"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface text-ink-muted">
-            <SlidersIcon size={20} />
-          </span>
+          <Icon name="ajustes" size={36} className="text-icon-ink" />
           <div className="flex flex-1 flex-col">
             <span className="text-[15px] font-bold">Ajustes</span>
             <span className="text-[12.5px] text-[#3E4757]">Reglas y comidas fuera</span>

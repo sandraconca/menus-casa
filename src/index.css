@@ -22,6 +22,8 @@
   --color-ink: #1d2433;
   --color-ink-soft: #5b6475;
   --color-ink-muted: #4a5262;
+  /* Tinta por defecto de los iconos «tinta y acuarela» */
+  --color-icon-ink: #2e2a28;
 
   /* Título de Inicio */
   --color-forest: #1e4d34;
@@ -66,4 +68,14 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Iconos «tinta y acuarela» (components/Icon.tsx) */
+.icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.icon[data-wash='false'] .wash {
+  display: none;
 }

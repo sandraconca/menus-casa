@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router'
-import { CalendarIcon, HistoryIcon, HomeIcon, ListIcon } from './icons'
+import Icon, { type IconName } from './Icon'
 
-const tabs = [
-  { to: '/', label: 'Inicio', Icon: HomeIcon },
-  { to: '/semana', label: 'Semana', Icon: CalendarIcon },
-  { to: '/platos', label: 'Platos', Icon: ListIcon },
-  { to: '/historial', label: 'Historial', Icon: HistoryIcon },
+const tabs: { to: string; label: string; icon: IconName }[] = [
+  { to: '/', label: 'Inicio', icon: 'inicio' },
+  { to: '/semana', label: 'Semana', icon: 'semana' },
+  { to: '/platos', label: 'Platos', icon: 'platos' },
+  { to: '/historial', label: 'Historial', icon: 'historial' },
 ]
 
 // `home` cambia el color del borde superior para que case con el fondo beige de Inicio.
@@ -17,19 +17,23 @@ export default function BottomNav({ home = false }: { home?: boolean }) {
         home ? 'border-line-home' : 'border-[#ECEEF2]'
       }`}
     >
-      {tabs.map(({ to, label, Icon }) => (
+      {tabs.map(({ to, label, icon }) => (
         <NavLink
           key={to}
           to={to}
           end={to === '/'}
           className={({ isActive }) =>
-            `flex h-[68px] flex-col items-center justify-center gap-1 text-xs ${
+            `flex h-[68px] flex-col items-center justify-center gap-0.5 text-xs ${
               isActive ? 'font-bold text-accent' : 'font-semibold text-ink-soft'
             }`
           }
         >
-          <Icon />
-          {label}
+          {({ isActive }) => (
+            <>
+              <Icon name={icon} size={30} wash={isActive} />
+              {label}
+            </>
+          )}
         </NavLink>
       ))}
     </nav>
