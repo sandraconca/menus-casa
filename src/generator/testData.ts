@@ -3,12 +3,18 @@ import platosCsv from '../../datos/platos.csv?raw'
 import { validateDishCsv } from '../lib/csv'
 import type { GenDish, Rule } from './types'
 
-/** Los 37 platos de datos/platos.csv, con id = "d<fila>". */
+/** Los 37 platos de datos/platos.csv, con id = "d<fila>". Verduritas en tempura es acompañamiento (0007). */
 export function csvDishes(): GenDish[] {
-  return validateDishCsv(platosCsv).rows.map(({ line, dish }) => ({ ...dish, id: `d${line}`, active: true }))
+  return validateDishCsv(platosCsv).rows.map(({ line, dish }) => ({
+    ...dish,
+    id: `d${line}`,
+    active: true,
+    role: dish.name === 'Verduritas en tempura' ? 'acompanamiento' : dish.role,
+  }))
 }
 
-/** Reglas por defecto: 0002 + 0004 (legumbres mínimo 2) + 0005 (weekday_effort desactivada) + 0006 (proteína distinta peso 12). */
+/** Reglas por defecto: 0002 + 0004 (legumbres mínimo 2) + 0005 (weekday_effort desactivada) + 0006 (proteína distinta peso 12)
+ * + 0007 (max_main_per_week en lugar de no_consecutive_main). */
 export function defaultRules(): Rule[] {
   const r = (code: string, label: string, kind: Rule['kind'], params: Rule['params'], weight = 1): Rule => ({
     id: `${code}:${label}`,
@@ -21,7 +27,10 @@ export function defaultRules(): Rule[] {
   })
   return [
     r('no_repeat_dish', 'No repetir plato en 10 días', 'dura', { days: 10 }),
-    r('no_consecutive_main', 'No repetir ingrediente principal el mismo día ni días seguidos', 'dura', {}),
+    r('max_main_per_week', 'Ingrediente principal máximo 1 vez por semana', 'dura', {
+      default: 1,
+      limits: { pollo: null, atún: null, 'carne picada': 2, huevo: 2 },
+    }),
     r('protein_min', 'Pescado mínimo', 'blanda', { protein: ['pescado_blanco', 'pescado_azul', 'marisco'], min: 3 }, 10),
     r('protein_min', 'Pescado azul mínimo', 'blanda', { protein: ['pescado_azul'], min: 1 }, 4),
     r('protein_min', 'Legumbres mínimo', 'blanda', { protein: ['legumbre'], min: 2 }, 8),
@@ -54,6 +63,7 @@ export function dish(id: string, over: Partial<GenDish> = {}): GenDish {
     main_ingredient: id,
     preference: 1,
     active: true,
+    role: 'plato',
     ...over,
   }
 }

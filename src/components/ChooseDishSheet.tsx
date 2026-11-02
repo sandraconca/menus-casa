@@ -3,13 +3,15 @@ import type { Alternative, Slot } from '../generator'
 import { searchKey, type Dish } from '../lib/catalog'
 import { slotTitle } from '../lib/week'
 import CategoryTag from './CategoryTag'
-import { CloseIcon, FreeIcon, LockIcon, OutIcon, SearchIcon, UnlockIcon } from './icons'
+import { ChevronLeftIcon, CloseIcon, FreeIcon, LockIcon, OutIcon, PlusIcon, SearchIcon, UnlockIcon } from './icons'
 
 type Props = {
   slot: Slot
   dishes: Dish[]
   alternatives: Alternative[]
   onPick: (dishId: string) => void
+  /** Pone (id) o quita (null) el acompañamiento. */
+  onSide: (dishId: string | null) => void
   onToggleLock: () => void
   onOut: () => void
   onFree: () => void
@@ -25,17 +27,31 @@ function why(alt: Alternative): string {
 }
 
 // Hoja inferior «Elegir plato» (docs/mockup/ElegirPlato.dc.html).
-export default function ChooseDishSheet({ slot, dishes, alternatives, onPick, onToggleLock, onOut, onFree, onClose }: Props) {
+export default function ChooseDishSheet({
+  slot,
+  dishes,
+  alternatives,
+  onPick,
+  onSide,
+  onToggleLock,
+  onOut,
+  onFree,
+  onClose,
+}: Props) {
   const [query, setQuery] = useState('')
+  const [choosingSide, setChoosingSide] = useState(false)
   const byId = useMemo(() => new Map(dishes.map((d) => [d.id, d])), [dishes])
   const current = slot.status === 'planificado' && slot.dishId ? byId.get(slot.dishId) : undefined
+  const side = current && slot.sideDishId ? byId.get(slot.sideDishId) : undefined
+  const fits = (d: Dish) => d.active && (d.slot_fit === slot.meal || d.slot_fit === 'ambas')
+  const sides = dishes.filter((d) => d.role === 'acompanamiento' && fits(d))
 
-  // Buscador: todos los platos activos que encajan en la toma.
+  // Buscador: todos los platos activos que encajan en la toma (los acompañamientos no van solos).
   const matches = useMemo(() => {
     const q = searchKey(query)
     if (!q) return []
     return dishes.filter(
-      (d) => d.active && (d.slot_fit === slot.meal || d.slot_fit === 'ambas') && searchKey(d.name).includes(q),
+      (d) => fits(d) && d.role !== 'acompanamiento' && searchKey(d.name).includes(q),
     )
   }, [dishes, query, slot.meal])
 
@@ -82,53 +98,99 @@ export default function ChooseDishSheet({ slot, dishes, alternatives, onPick, on
             </span>
             <span className="text-[15px] font-semibold">
               {current?.name ?? (slot.status === 'fuera' ? 'Comemos fuera' : slot.status === 'libre' ? 'Libre' : 'Sin plato')}
+              {side && <span className="font-medium text-ink-soft"> + {side.name}</span>}
             </span>
           </div>
           {current && <CategoryTag protein={current.protein} vegLevel={current.veg_level} />}
         </div>
 
-        <label className="mt-3 flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border-[1.5px] border-accent bg-surface px-3.5 text-ink-soft">
-          <SearchIcon size={18} className="shrink-0" />
-          <input
-            type="search"
-            aria-label="Buscar cualquier plato"
-            placeholder="Escribe para elegir cualquier plato"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="min-w-0 flex-1 border-none bg-transparent text-[15px] text-ink outline-none"
-          />
-        </label>
+        {current && !choosingSide && (
+          <div className="mt-1 flex shrink-0 items-center gap-2">
+            {side ? (
+              <button
+                onClick={() => onSide(null)}
+                className="flex min-h-11 items-center gap-1.5 text-[13.5px] font-semibold text-ink-soft"
+              >
+                <CloseIcon size={16} />
+                Quitar acompañamiento
+              </button>
+            ) : sides.length ? (
+              <button
+                onClick={() => setChoosingSide(true)}
+                className="flex min-h-11 items-center gap-1.5 text-[13.5px] font-semibold text-accent"
+              >
+                <PlusIcon size={16} />
+                Acompañamiento
+              </button>
+            ) : null}
+          </div>
+        )}
 
-        <div className="-mx-4 mt-1 min-h-0 flex-1 overflow-y-auto px-4">
-          {query.trim() ? (
-            <>
-              <h2 className="mt-4 mb-1.5 text-[13px] font-semibold text-ink-soft">
-                {matches.length ? `${matches.length} ${matches.length === 1 ? 'plato' : 'platos'} para la ${slot.meal}` : 'Ningún plato con ese nombre para esta toma'}
-              </h2>
-              {matches.map((d) => (
-                <Option key={d.id} onClick={() => onPick(d.id)} tag={<CategoryTag protein={d.protein} vegLevel={d.veg_level} />}>
+        {choosingSide ? (
+          <>
+            <button
+              onClick={() => setChoosingSide(false)}
+              className="mt-1 flex min-h-11 shrink-0 items-center gap-1 self-start text-[13.5px] font-semibold text-ink-soft"
+            >
+              <ChevronLeftIcon size={18} />
+              Volver
+            </button>
+            <h2 className="mt-1 mb-1.5 text-[13px] font-semibold text-ink-soft">Añadir a {current?.name}</h2>
+            <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4">
+              {sides.map((d) => (
+                <Option key={d.id} onClick={() => onSide(d.id)} tag={<CategoryTag protein={d.protein} vegLevel={d.veg_level} />}>
                   {d.name}
-                  {d.id === current?.id && <span className="text-[13px] font-normal text-ink-soft">Es el plato actual</span>}
                 </Option>
               ))}
-            </>
-          ) : (
-            <>
-              <h2 className="mt-4 mb-1.5 text-[13px] font-semibold text-ink-soft">
-                {alternatives.length ? 'O elige una sugerencia que mantiene el equilibrio' : 'No hay sugerencias para esta toma'}
-              </h2>
-              {alternatives.map((alt) => {
-                const d = byId.get(alt.dishId)!
-                return (
-                  <Option key={alt.dishId} onClick={() => onPick(alt.dishId)} tag={<CategoryTag protein={d.protein} vegLevel={d.veg_level} />}>
-                    {d.name}
-                    <span className="text-[13px] font-normal text-ink-soft">{why(alt)}</span>
-                  </Option>
-                )
-              })}
-            </>
-          )}
-        </div>
+            </div>
+          </>
+        ) : (
+          <>
+
+            <label className="mt-3 flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border-[1.5px] border-accent bg-surface px-3.5 text-ink-soft">
+              <SearchIcon size={18} className="shrink-0" />
+              <input
+                type="search"
+                aria-label="Buscar cualquier plato"
+                placeholder="Escribe para elegir cualquier plato"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="min-w-0 flex-1 border-none bg-transparent text-[15px] text-ink outline-none"
+              />
+            </label>
+
+            <div className="-mx-4 mt-1 min-h-0 flex-1 overflow-y-auto px-4">
+              {query.trim() ? (
+                <>
+                  <h2 className="mt-4 mb-1.5 text-[13px] font-semibold text-ink-soft">
+                    {matches.length ? `${matches.length} ${matches.length === 1 ? 'plato' : 'platos'} para la ${slot.meal}` : 'Ningún plato con ese nombre para esta toma'}
+                  </h2>
+                  {matches.map((d) => (
+                    <Option key={d.id} onClick={() => onPick(d.id)} tag={<CategoryTag protein={d.protein} vegLevel={d.veg_level} />}>
+                      {d.name}
+                      {d.id === current?.id && <span className="text-[13px] font-normal text-ink-soft">Es el plato actual</span>}
+                    </Option>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <h2 className="mt-4 mb-1.5 text-[13px] font-semibold text-ink-soft">
+                    {alternatives.length ? 'O elige una sugerencia que mantiene el equilibrio' : 'No hay sugerencias para esta toma'}
+                  </h2>
+                  {alternatives.map((alt) => {
+                    const d = byId.get(alt.dishId)!
+                    return (
+                      <Option key={alt.dishId} onClick={() => onPick(alt.dishId)} tag={<CategoryTag protein={d.protein} vegLevel={d.veg_level} />}>
+                        {d.name}
+                        <span className="text-[13px] font-normal text-ink-soft">{why(alt)}</span>
+                      </Option>
+                    )
+                  })}
+                </>
+              )}
+            </div>
+          </>
+        )}
 
         <div className="mt-3 grid shrink-0 grid-cols-3 gap-2">
           <Action onClick={onToggleLock} disabled={!current} pressed={slot.locked && !!current}>

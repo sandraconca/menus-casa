@@ -62,6 +62,24 @@ describe('validateDishCsv', () => {
     expect(r.rows[0].dish).toMatchObject({ slot_fit: 'ambas', effort: 'normal', preference: 1 })
   })
 
+  it('columna opcional «tipo»: plato por defecto, acompañamiento con o sin tilde', () => {
+    expect(validateDishCsv(`${HEADER}\nTortilla;;ninguno;huevo;0;1;;huevo;;;`)).toMatchObject({
+      hasRole: false,
+      rows: [{ dish: { role: 'plato' } }],
+    })
+    const csv = [
+      `${HEADER};tipo`,
+      'Tempura;cena;ninguno;ninguna;2;2;normal;verdura;;;;acompañamiento',
+      'Ensalada;cena;ninguno;ninguna;2;1;rapido;lechuga;;;;Acompanamiento',
+      'Tortilla;cena;ninguno;huevo;0;1;rapido;huevo;;;;',
+      'Mal;cena;ninguno;huevo;0;1;rapido;huevo;;;;postre',
+    ].join('\n')
+    const r = validateDishCsv(csv)
+    expect(r.hasRole).toBe(true)
+    expect(r.rows.map((x) => x.dish.role)).toEqual(['acompanamiento', 'acompanamiento', 'plato'])
+    expect(r.errors[0].messages).toEqual(['tipo no válido: «postre» (plato o acompanamiento)'])
+  })
+
   it('detecta platos repetidos sin distinguir mayúsculas ni espacios', () => {
     const r = validateDishCsv(
       `${HEADER}\nCocido;comida;legumbre;legumbre;1;3;elaborado;garbanzo;;;\n  COCIDO  ;comida;legumbre;legumbre;1;3;elaborado;garbanzo;;;`,

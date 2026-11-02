@@ -41,7 +41,9 @@ export default function Inicio() {
     if (!s) return '—'
     if (s.status === 'fuera') return 'fuera'
     if (s.status === 'libre') return 'libre'
-    return (s.dishId && byId.get(s.dishId)?.name) || 'sin plato'
+    const dish = s.dishId ? byId.get(s.dishId) : undefined
+    const side = s.sideDishId ? byId.get(s.sideDishId) : undefined
+    return dish ? (side ? `${dish.name} + ${side.name}` : dish.name) : 'sin plato'
   }
   const todayText = week.loading
     ? 'Cargando…'

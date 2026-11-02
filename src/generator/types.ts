@@ -1,5 +1,5 @@
 // Tipos del generador. Datos planos: sin Supabase ni React.
-import type { Carb, Effort, Protein, SlotFit } from '../lib/catalog'
+import type { Carb, DishRole, Effort, Protein, SlotFit } from '../lib/catalog'
 
 export type Meal = 'comida' | 'cena'
 export type SlotStatus = 'planificado' | 'fuera' | 'libre'
@@ -16,6 +16,8 @@ export type GenDish = {
   main_ingredient: string
   preference: number
   active: boolean
+  /** Un acompañamiento nunca ocupa un hueco solo: va en `Slot.sideDishId`. */
+  role: DishRole
 }
 
 /** Fila de la tabla rules. `params` y `weight` se usan tal cual. */
@@ -35,6 +37,8 @@ export type Slot = {
   meal: Meal
   status: SlotStatus
   dishId: string | null
+  /** Acompañamiento añadido al plato (opcional). */
+  sideDishId?: string | null
   locked: boolean
 }
 

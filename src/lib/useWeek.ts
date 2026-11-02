@@ -142,7 +142,7 @@ export function useWeek(weekStart: string) {
       }
       setNotice(null)
       setDiscarded((d) => new Map(d).set(key, seen))
-      void updateSlot(key, { dishId: best.dishId, locked: false })
+      void updateSlot(key, { dishId: best.dishId, sideDishId: null, locked: false })
     },
     [input, discarded, updateSlot],
   )

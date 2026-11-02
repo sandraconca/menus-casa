@@ -2,6 +2,7 @@
 
 import {
   CARBS,
+  DISH_ROLES,
   EFFORTS,
   PROTEINS,
   SLOT_FITS,
@@ -59,13 +60,16 @@ export function parseCsv(text: string): string[][] {
 
 export const CSV_COLUMNS = [
   'nombre', 'cuando', 'hidrato', 'proteina', 'verdura', 'contundencia',
-  'esfuerzo', 'ingrediente_principal', 'etiquetas', 'preferencia', 'notas',
+  'esfuerzo', 'ingrediente_principal', 'etiquetas', 'preferencia', 'notas', 'tipo',
 ] as const
+/** Columnas que pueden faltar en la cabecera. */
+const OPTIONAL: readonly Column[] = ['etiquetas', 'notas', 'tipo']
 type Column = (typeof CSV_COLUMNS)[number]
 
 export type CsvRow = { line: number; dish: DishFields }
 export type CsvError = { line: number; messages: string[] }
-export type CsvResult = { rows: CsvRow[]; errors: CsvError[] }
+/** `hasRole`: el archivo trae la columna «tipo» (si no, al actualizar un plato se conserva su tipo). */
+export type CsvResult = { rows: CsvRow[]; errors: CsvError[]; hasRole: boolean }
 
 function oneOf<T extends string>(list: readonly T[], value: string): T | null {
   return (list as readonly string[]).includes(value) ? (value as T) : null
@@ -84,9 +88,9 @@ function intIn(value: string, min: number, max: number): number | null {
 export function validateDishCsv(text: string): CsvResult {
   const table = parseCsv(text)
   const header = (table[0] ?? []).map((h) => h.trim().toLowerCase())
-  const missing = CSV_COLUMNS.filter((c) => c !== 'notas' && c !== 'etiquetas' && !header.includes(c))
+  const missing = CSV_COLUMNS.filter((c) => !OPTIONAL.includes(c) && !header.includes(c))
   if (missing.length) {
-    return { rows: [], errors: [{ line: 1, messages: [`Faltan columnas en la cabecera: ${missing.join(', ')}.`] }] }
+    return { rows: [], errors: [{ line: 1, messages: [`Faltan columnas en la cabecera: ${missing.join(', ')}.`] }], hasRole: false }
   }
   const col = (cells: string[], name: Column) => {
     const i = header.indexOf(name)
@@ -111,6 +115,7 @@ export function validateDishCsv(text: string): CsvResult {
     const esfuerzo = col(cells, 'esfuerzo').toLowerCase() || 'normal'
     const ingrediente = cleanName(col(cells, 'ingrediente_principal')).toLowerCase()
     const preferencia = col(cells, 'preferencia') || '1'
+    const tipo = col(cells, 'tipo').toLowerCase().replace('ñ', 'n') || 'plato'
 
     const slot_fit = oneOf(SLOT_FITS, cuando)
     const carb = oneOf(CARBS, hidrato)
@@ -119,6 +124,7 @@ export function validateDishCsv(text: string): CsvResult {
     const veg = intIn(verdura, 0, 2)
     const heavy = intIn(contundencia, 1, 3)
     const pref = intIn(preferencia, 1, 3)
+    const role = oneOf(DISH_ROLES, tipo)
 
     if (!name) msgs.push('falta el nombre')
     if (!slot_fit) msgs.push(`«cuando» no válido: «${cuando}» (comida, cena o ambas)`)
@@ -130,6 +136,7 @@ export function validateDishCsv(text: string): CsvResult {
     if (!effort) msgs.push(`esfuerzo no válido: «${esfuerzo}» (rapido, normal o elaborado)`)
     if (!ingrediente) msgs.push('falta el ingrediente principal')
     if (pref === null) msgs.push(`preferencia no válida: «${preferencia}» (1, 2 o 3)`)
+    if (!role) msgs.push(`tipo no válido: «${tipo}» (plato o acompanamiento)`)
 
     if (name) {
       const prev = seen.get(normalizeName(name))
@@ -137,7 +144,7 @@ export function validateDishCsv(text: string): CsvResult {
       else seen.set(normalizeName(name), line)
     }
 
-    if (msgs.length || !slot_fit || !carb || !protein || !effort || veg === null || heavy === null || pref === null) {
+    if (msgs.length || !slot_fit || !carb || !protein || !effort || veg === null || heavy === null || pref === null || !role) {
       errors.push({ line, messages: msgs })
       return
     }
@@ -155,9 +162,10 @@ export function validateDishCsv(text: string): CsvResult {
         tags: parseTags(col(cells, 'etiquetas')),
         preference: pref as Preference,
         notes: col(cells, 'notas') || null,
+        role,
       },
     })
   })
 
-  return { rows, errors }
+  return { rows, errors, hasRole: header.includes('tipo') }
 }

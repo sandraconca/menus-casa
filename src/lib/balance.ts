@@ -1,7 +1,7 @@
 // Panel de Equilibrio y aviso de la Semana a partir de scoreWeek. Funciones puras, con tests en balance.test.ts.
 import { scoreWeek, slotKey, suggestAlternatives, type GenDish, type RuleScore, type Slot, type WeekInput, type WeekScore } from '../generator'
 import { num, strList } from '../generator/context'
-import { sameProteinGroup } from '../generator/softRules'
+import { heavyOf, sameProteinGroup, vegOf } from '../generator/softRules'
 import { CARB_LABEL, type Carb } from './catalog'
 import { dayShort } from './week'
 
@@ -19,7 +19,7 @@ export type BalanceRow = {
   issue: string | null
 }
 
-type Item = { slot: Slot; dish: GenDish }
+type Item = { slot: Slot; dish: GenDish; side?: GenDish }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1)
@@ -33,7 +33,8 @@ function placedItems(input: WeekInput): Item[] {
     .sort((a, b) => a.date.localeCompare(b.date) || (a.meal === 'comida' ? -1 : 1))
     .flatMap((slot) => {
       const dish = slot.status === 'planificado' && slot.dishId ? dishes.get(slot.dishId) : undefined
-      return dish ? [{ slot, dish }] : []
+      const side = dish && slot.sideDishId ? dishes.get(slot.sideDishId) : undefined
+      return dish ? [{ slot, dish, ...(side ? { side } : {}) }] : []
     })
 }
 
@@ -60,10 +61,10 @@ function pairFails(code: string, params: Record<string, unknown>, [a, b]: [Item,
       return sameProteinGroup(a.dish, b.dish)
     case 'veg_daily': {
       const min = num(params.min_level, 1)
-      return a.dish.veg_level < min && b.dish.veg_level < min
+      return vegOf(a) < min && vegOf(b) < min
     }
     case 'heaviness_pair':
-      return a.dish.heaviness + b.dish.heaviness > num(params.max_sum, 4)
+      return heavyOf(a) + heavyOf(b) > num(params.max_sum, 4)
     default:
       return false
   }

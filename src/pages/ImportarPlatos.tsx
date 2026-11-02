@@ -27,6 +27,7 @@ export default function ImportarPlatos() {
       const { toInsert, toUpdate } = planImport(
         await listDishes(householdId),
         result.rows.map((r) => r.dish),
+        !result.hasRole,
       )
       setPreview({ ...result, fileName: file.name, inserts: toInsert.length, updates: toUpdate.length })
     } catch (err) {
@@ -39,7 +40,7 @@ export default function ImportarPlatos() {
     setBusy(true)
     setError(null)
     try {
-      setDone(await importDishes(householdId, preview.rows.map((r) => r.dish)))
+      setDone(await importDishes(householdId, preview.rows.map((r) => r.dish), !preview.hasRole))
       setPreview(null)
     } catch (err) {
       setError((err as Error).message)

@@ -20,7 +20,7 @@ export function scoreSlots(slots: Slot[], ctx: Ctx): WeekScore {
   const rules: RuleScore[] = ctx.softRules.map((rule, i) => {
     let incremental = 0
     placed.forEach((p, j) => {
-      incremental += contribution(rule, p.dish, p.day, p.meal, placed.slice(0, j), ctx)
+      incremental += contribution(rule, p.dish, p.day, p.meal, placed.slice(0, j), ctx, p.side)
     })
     const s = summarize(rule, placed, ctx, carbLabel)
     return {

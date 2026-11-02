@@ -28,6 +28,14 @@ export const sameProteinGroup = (a: GenDish, b: GenDish) => {
   return g !== undefined && g === PROTEIN_GROUP[b.protein]
 }
 
+type WithSide = { dish: GenDish; side?: GenDish }
+
+/** Verdura de un hueco: la del plato o la de su acompañamiento, la mayor. */
+export const vegOf = (p: WithSide) => Math.max(p.dish.veg_level, p.side?.veg_level ?? 0)
+
+/** Contundencia de un hueco: la del plato más la de su acompañamiento. */
+export const heavyOf = (p: WithSide) => p.dish.heaviness + (p.side?.heaviness ?? 0)
+
 /** La otra toma del mismo día, si ya tiene plato. */
 const otherMeal = (filled: Placed[], day: number, meal: Meal) => filled.find((f) => f.day === day && f.meal !== meal)
 
@@ -38,9 +46,19 @@ export function recency(dish: GenDish, day: number, ctx: Ctx, weeks: number): nu
   return Math.min((day - last) / 7 / weeks, 1)
 }
 
-export function contribution(rule: Rule, dish: GenDish, day: number, meal: Meal, filled: Placed[], ctx: Ctx): number {
+/** Aporte de `dish` (con su acompañamiento `side`, si lo tiene) dados los huecos ya rellenos. */
+export function contribution(
+  rule: Rule,
+  dish: GenDish,
+  day: number,
+  meal: Meal,
+  filled: Placed[],
+  ctx: Ctx,
+  side?: GenDish,
+): number {
   const p = rule.params
   const other = otherMeal(filled, day, meal)
+  const self = { dish, side }
   switch (rule.code) {
     case 'protein_min': {
       const group = strList(p.protein)
@@ -68,13 +86,13 @@ export function contribution(rule: Rule, dish: GenDish, day: number, meal: Meal,
       return other && sameProteinGroup(dish, other.dish) ? -1 : 0
     case 'veg_daily': {
       const min = num(p.min_level, 1)
-      return other && other.dish.veg_level < min && dish.veg_level < min ? -1 : 0
+      return other && vegOf(other) < min && vegOf(self) < min ? -1 : 0
     }
     case 'veg_dinner_bonus':
       return meal === 'cena' && dish.veg_level === 2 ? 0.5 : 0
     case 'heaviness_pair': {
       if (!other) return 0
-      const sum = other.dish.heaviness + dish.heaviness
+      const sum = heavyOf(other) + heavyOf(self)
       const max = num(p.max_sum, 4)
       return sum > max ? -(sum - max) : 0
     }
@@ -150,12 +168,12 @@ export function summarize(rule: Rule, placed: Placed[], ctx: Ctx, carbLabel: (c:
     }
     case 'veg_daily': {
       const min = num(p.min_level, 1)
-      const n = pairs(placed).filter(([a, b]) => a.dish.veg_level < min && b.dish.veg_level < min).length
+      const n = pairs(placed).filter(([a, b]) => vegOf(a) < min && vegOf(b) < min).length
       return { value: n, target: '0 días sin verdura', status: n > 0 ? 'falta' : 'cumple', penalty: 0 }
     }
     case 'heaviness_pair': {
       const max = num(p.max_sum, 4)
-      const n = pairs(placed).filter(([a, b]) => a.dish.heaviness + b.dish.heaviness > max).length
+      const n = pairs(placed).filter(([a, b]) => heavyOf(a) + heavyOf(b) > max).length
       return { value: n, target: '0 días', status: over(n), penalty: 0 }
     }
     case 'weekday_effort': {

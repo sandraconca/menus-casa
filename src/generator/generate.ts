@@ -5,6 +5,7 @@ import { dayNumber, slotKey } from './dates'
 import { candidatesFor } from './hardRules'
 import { attemptSeed, mulberry32, weightedPick } from './random'
 import { scoreSlots } from './score'
+import { addVegSides } from './sides'
 import { contribution } from './softRules'
 import type { GenDish, Meal, Slot, SlotWarning, WeekInput, WeekScore } from './types'
 
@@ -32,12 +33,12 @@ export function incrementalScore(dish: GenDish, day: number, meal: Meal, filled:
 
 const RELAX_TEXT = (codes: ReadonlySet<string>) =>
   codes.has('D3')
-    ? 'No había platos que cumplieran todas las reglas: se ha permitido repetir plato e ingrediente.'
+    ? 'No había platos que cumplieran todas las reglas: se ha permitido repetir plato y pasar el límite de un ingrediente.'
     : 'No había platos sin repetir en los últimos días: se ha permitido repetir plato.'
 
 function runAttempt(base: Slot[], ctx: Ctx, seed: number, temperature: number, topK: number) {
   const rng = mulberry32(seed)
-  const slots = base.map((s) => (s.status === 'planificado' && !s.locked ? { ...s, dishId: null } : { ...s }))
+  const slots = base.map((s) => (s.status === 'planificado' && !s.locked ? { ...s, dishId: null, sideDishId: null } : { ...s }))
   const placed = placedOf(slots, ctx) // los bloqueados
   const warnings: SlotWarning[] = []
 
@@ -59,7 +60,8 @@ function runAttempt(base: Slot[], ctx: Ctx, seed: number, temperature: number, t
     placed.push({ index, day, meal: slot.meal, dish })
   })
 
-  return { slots, warnings, score: scoreSlots(slots, ctx) }
+  const withSides = addVegSides(slots, ctx)
+  return { slots: withSides, warnings, score: scoreSlots(withSides, ctx) }
 }
 
 /** Genera la semana: `attempts` intentos y devuelve el de mejor nota. */

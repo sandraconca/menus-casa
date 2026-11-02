@@ -7,11 +7,13 @@ export const PROTEINS = [
   'marisco', 'huevo', 'legumbre', 'lacteo', 'vegetal', 'ninguna',
 ] as const
 export const EFFORTS = ['rapido', 'normal', 'elaborado'] as const
+export const DISH_ROLES = ['plato', 'acompanamiento'] as const
 
 export type SlotFit = (typeof SLOT_FITS)[number]
 export type Carb = (typeof CARBS)[number]
 export type Protein = (typeof PROTEINS)[number]
 export type Effort = (typeof EFFORTS)[number]
+export type DishRole = (typeof DISH_ROLES)[number]
 export type VegLevel = 0 | 1 | 2
 export type Heaviness = 1 | 2 | 3
 export type Preference = 1 | 2 | 3
@@ -29,6 +31,7 @@ export type DishFields = {
   tags: string[]
   preference: Preference
   notes: string | null
+  role: DishRole
 }
 
 export type Dish = DishFields & { id: string; active: boolean }
@@ -46,6 +49,7 @@ export const CARB_LABEL: Record<Carb, string> = {
 }
 
 export const EFFORT_LABEL: Record<Effort, string> = { rapido: 'Rápido', normal: 'Normal', elaborado: 'Elaborado' }
+export const ROLE_LABEL: Record<DishRole, string> = { plato: 'Plato', acompanamiento: 'Acompañamiento' }
 export const VEG_LABEL: Record<VegLevel, string> = { 0: 'Nada', 1: 'Guarnición', 2: 'Protagonista' }
 export const HEAVINESS_LABEL: Record<Heaviness, string> = { 1: 'Ligero', 2: 'Medio', 3: 'Contundente' }
 export const PREFERENCE_LABEL: Record<Preference, string> = { 1: 'Normal', 2: 'Nos encanta', 3: 'Favorito' }

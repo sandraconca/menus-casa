@@ -10,8 +10,10 @@ import {
   CATEGORIES,
   CATEGORY_CLASS,
   CATEGORY_LABEL,
+  DISH_ROLES,
   EFFORTS,
   EFFORT_LABEL,
+  ROLE_LABEL,
   HEAVINESS_LABEL,
   PREFERENCE_LABEL,
   SLOT_FIT_LABEL,
@@ -43,6 +45,7 @@ const VEG_OPTIONS = options([0, 1, 2] as VegLevel[], VEG_LABEL)
 const HEAVINESS_OPTIONS = options([1, 2, 3] as Heaviness[], HEAVINESS_LABEL)
 const EFFORT_OPTIONS = options(EFFORTS, EFFORT_LABEL)
 const PREFERENCE_OPTIONS = options([1, 2, 3] as Preference[], PREFERENCE_LABEL)
+const ROLE_OPTIONS = options(DISH_ROLES, ROLE_LABEL)
 
 export default function PlatoForm() {
   const { id } = useParams()
@@ -63,6 +66,7 @@ export default function PlatoForm() {
         if (!dish) return setErrors(['Este plato no existe.'])
         setOriginal(dish)
         setForm(formFromDish(dish))
+        if (dish.role === 'acompanamiento') setMore(true)
       },
       (e: Error) => {
         setLoading(false)
@@ -191,7 +195,7 @@ export default function PlatoForm() {
               autoCapitalize="none"
               className={inputClass}
             />
-            <span className="text-[12.5px] text-ink-soft">Sirve para no repetirlo en días seguidos.</span>
+            <span className="text-[12.5px] text-ink-soft">Cada ingrediente sale como mucho una vez por semana (pollo y atún, sin límite).</span>
           </Field>
 
           <button
@@ -201,11 +205,19 @@ export default function PlatoForm() {
             className="flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#3E4757]"
           >
             <ChevronDownIcon size={18} className={more ? 'rotate-180' : undefined} />
-            Más opciones: esfuerzo, etiquetas, favorito
+            Más opciones: tipo, esfuerzo, etiquetas, favorito
           </button>
 
           {more && (
             <>
+              <Field label="Tipo">
+                <Segmented options={ROLE_OPTIONS} value={form.role} onChange={(role) => set({ role })} />
+                {form.role === 'acompanamiento' && (
+                  <span className="text-[12.5px] text-ink-soft">
+                    No ocupa una comida solo: se añade a un plato desde «Elegir plato».
+                  </span>
+                )}
+              </Field>
               <Field label="Esfuerzo">
                 <Segmented options={EFFORT_OPTIONS} value={form.effort} onChange={(effort) => set({ effort })} />
               </Field>

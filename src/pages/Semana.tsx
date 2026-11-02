@@ -162,6 +162,7 @@ export default function Semana() {
                       key={s.meal}
                       slot={s}
                       dish={s.dishId ? byId.get(s.dishId) : undefined}
+                      side={s.sideDishId ? byId.get(s.sideDishId) : undefined}
                       busy={week.busy}
                       onOpen={() => setParam('hueco', slotKey(s))}
                       onSuggest={() => week.suggest(slotKey(s))}
@@ -192,25 +193,28 @@ export default function Semana() {
           alternatives={alternatives}
           onClose={closeSheet}
           onPick={(dishId) => act({ status: 'planificado', dishId, locked: true })}
+          onSide={(sideDishId) => act({ sideDishId, locked: true })}
           onToggleLock={() => act({ locked: !openSlot.locked })}
-          onOut={() => act({ status: 'fuera', dishId: null, locked: false })}
-          onFree={() => act({ status: 'libre', dishId: null, locked: false })}
+          onOut={() => act({ status: 'fuera', dishId: null, sideDishId: null, locked: false })}
+          onFree={() => act({ status: 'libre', dishId: null, sideDishId: null, locked: false })}
         />
       )}
     </main>
   )
 }
 
-type SlotRowProps = { slot: Slot; dish?: Dish; busy: boolean; onOpen: () => void; onSuggest: () => void }
+type SlotRowProps = { slot: Slot; dish?: Dish; side?: Dish; busy: boolean; onOpen: () => void; onSuggest: () => void }
 
-function SlotRow({ slot, dish, busy, onOpen, onSuggest }: SlotRowProps) {
+function SlotRow({ slot, dish, side, busy, onOpen, onSuggest }: SlotRowProps) {
   const planned = slot.status === 'planificado'
+  // «Sándwich + Verduritas en tempura»
+  const name = dish && (side ? `${dish.name} + ${side.name}` : dish.name)
   const label = slot.meal === 'comida' ? 'Comida' : 'Cena'
   return (
     <div className="flex items-center gap-1.5 border-t border-[#EEF0F3] first:border-t-0">
       <button
         onClick={onOpen}
-        aria-label={`${label}: ${dish && planned ? dish.name : slot.status === 'fuera' ? 'comemos fuera' : slot.status === 'libre' ? 'libre' : 'sin plato'}. Elegir plato`}
+        aria-label={`${label}: ${name && planned ? name : slot.status === 'fuera' ? 'comemos fuera' : slot.status === 'libre' ? 'libre' : 'sin plato'}. Elegir plato`}
         className="flex min-h-11 min-w-0 flex-1 flex-col gap-1 py-2 text-left"
       >
         <span className="flex items-center gap-2">
@@ -223,7 +227,7 @@ function SlotRow({ slot, dish, busy, onOpen, onSuggest }: SlotRowProps) {
           )}
         </span>
         {planned && dish ? (
-          <span className="text-[15px] leading-[1.35] font-semibold">{dish.name}</span>
+          <span className="text-[15px] leading-[1.35] font-semibold">{name}</span>
         ) : planned ? (
           <span className="text-[15px] font-medium text-[#6B7385]">Sin plato · toca para elegir</span>
         ) : (

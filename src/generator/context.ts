@@ -3,16 +3,22 @@ import { dayNumber } from './dates'
 import type { GenDish, Meal, Rule, Slot, WeekInput } from './types'
 
 /** Un plato colocado en un hueco (de la semana o del historial). */
-export type Placed = { index: number; day: number; meal: Meal; dish: GenDish }
+export type Placed = { index: number; day: number; meal: Meal; dish: GenDish; side?: GenDish }
+
+/** Límite semanal por ingrediente principal (max_main_per_week). null = sin límite. */
+export type MainLimit = { fallback: number | null; limits: Map<string, number | null> }
 
 export type Ctx = {
   dishes: Map<string, GenDish>
-  /** Candidatos posibles: platos activos (D4). */
+  /** Candidatos para un hueco: platos activos (D4) que no son acompañamientos. */
   active: GenDish[]
+  /** Acompañamientos activos. */
+  sides: GenDish[]
   softRules: Rule[]
   /** null si la regla no_repeat_dish está desactivada. */
   noRepeatDays: number | null
-  noConsecutiveMain: boolean
+  /** null si la regla max_main_per_week está desactivada. */
+  mainLimit: MainLimit | null
   /** Historial como platos colocados (index = -1). */
   history: Placed[]
   /** Último día en que se comió cada plato según el historial. */
@@ -31,6 +37,22 @@ export function numList(v: unknown): number[] {
   return Array.isArray(v) ? v.filter((x): x is number => typeof x === 'number') : []
 }
 
+/** Ingrediente para comparar: minúsculas, sin tildes ni espacios sobrantes. */
+export function mainKey(s: string): string {
+  return s.trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+}
+
+function mainLimitOf(rule: Rule | undefined): MainLimit | null {
+  if (!rule) return null
+  const p = rule.params
+  const limit = (v: unknown) => (v === null ? null : num(v, 1))
+  const raw = p.limits && typeof p.limits === 'object' ? (p.limits as Record<string, unknown>) : {}
+  return {
+    fallback: 'default' in p ? limit(p.default) : 1,
+    limits: new Map(Object.entries(raw).map(([k, v]) => [mainKey(k), limit(v)])),
+  }
+}
+
 export function buildContext(input: Omit<WeekInput, 'slots'>): Ctx {
   const dishes = new Map(input.dishes.map((d) => [d.id, d]))
   const active = input.rules.filter((r) => r.active)
@@ -46,10 +68,11 @@ export function buildContext(input: Omit<WeekInput, 'slots'>): Ctx {
   }
   return {
     dishes,
-    active: input.dishes.filter((d) => d.active),
+    active: input.dishes.filter((d) => d.active && d.role !== 'acompanamiento'),
+    sides: input.dishes.filter((d) => d.active && d.role === 'acompanamiento'),
     softRules: active.filter((r) => r.kind === 'blanda'),
     noRepeatDays: noRepeat ? num(noRepeat.params.days, 10) : null,
-    noConsecutiveMain: active.some((r) => r.code === 'no_consecutive_main'),
+    mainLimit: mainLimitOf(active.find((r) => r.code === 'max_main_per_week')),
     history,
     lastEaten,
   }
@@ -65,7 +88,9 @@ export function placedOf(slots: Slot[], ctx: Ctx): Placed[] {
   const out: Placed[] = []
   slots.forEach((s, index) => {
     const dish = s.status === 'planificado' && s.dishId ? ctx.dishes.get(s.dishId) : undefined
-    if (dish) out.push({ index, day: dayNumber(s.date), meal: s.meal, dish })
+    if (!dish) return
+    const side = s.sideDishId ? ctx.dishes.get(s.sideDishId) : undefined
+    out.push({ index, day: dayNumber(s.date), meal: s.meal, dish, ...(side ? { side } : {}) })
   })
   return out
 }

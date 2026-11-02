@@ -1,12 +1,10 @@
 // Reglas duras D1–D4 (docs/especificacion.md, sección 4, paso 2a).
 import { dateFromDay } from './dates'
-import type { Ctx, Placed } from './context'
+import { mainKey, type Ctx, type Placed } from './context'
 import type { GenDish, HardCode, Meal } from './types'
 
-/** Niveles de relajación cuando un hueco se queda sin candidatos: primero D2, luego también D3. */
+/** Niveles de relajación sin candidatos: primero D2 (no_repeat_dish), luego también D3 (max_main_per_week). */
 export const RELAXATION: ReadonlySet<HardCode>[] = [new Set(), new Set(['D2']), new Set(['D2', 'D3'])]
-
-const norm = (s: string) => s.trim().toLowerCase()
 
 /**
  * Reglas duras que incumpliría `dish` en el hueco (day, meal), mirando el resto de la semana (`others`)
@@ -38,15 +36,15 @@ export function hardViolations(
     }
   }
 
-  // D3: ingrediente principal no repetido el mismo día ni en días seguidos
-  if (ctx.noConsecutiveMain && !skip.has('D3')) {
-    const main = norm(dish.main_ingredient)
-    const clash = [...others, ...ctx.history].find(
-      (o) => norm(o.dish.main_ingredient) === main && Math.abs(o.day - day) <= 1 && !(o.day === day && o.meal === meal),
-    )
-    if (clash) {
-      const when = clash.day === day ? 'el mismo día' : 'en días seguidos'
-      out.push({ code: 'D3', message: `${dish.main_ingredient} se repite ${when} («${clash.dish.name}»)` })
+  // D3: max_main_per_week, cada ingrediente principal como mucho N veces en la semana (null = sin límite)
+  if (ctx.mainLimit && !skip.has('D3')) {
+    const main = mainKey(dish.main_ingredient)
+    const { limits, fallback } = ctx.mainLimit
+    const max = limits.has(main) ? limits.get(main)! : fallback
+    const same = others.filter((o) => mainKey(o.dish.main_ingredient) === main)
+    if (max !== null && same.length + 1 > max) {
+      const names = same.map((o) => `«${o.dish.name}»`).join(', ')
+      out.push({ code: 'D3', message: `${dish.main_ingredient}: máximo ${max} por semana (ya está ${names})` })
     }
   }
 

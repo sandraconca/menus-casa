@@ -6,6 +6,7 @@ import {
   dishCategory,
   type Carb,
   type Category,
+  type DishRole,
   type DishFields,
   type Effort,
   type Heaviness,
@@ -28,6 +29,7 @@ export type DishForm = {
   tags: string // texto libre separado por comas
   preference: Preference
   notes: string
+  role: DishRole
 }
 
 export const FISH_OPTIONS = [
@@ -68,6 +70,7 @@ export function emptyForm(): DishForm {
     tags: '',
     preference: 1,
     notes: '',
+    role: 'plato',
   }
 }
 
@@ -85,6 +88,7 @@ export function formFromDish(d: DishFields): DishForm {
     tags: d.tags.join(', '),
     preference: d.preference,
     notes: d.notes ?? '',
+    role: d.role,
   }
 }
 
@@ -140,6 +144,7 @@ export function dishFromForm(form: DishForm): FormResult {
       tags: parseTags(form.tags),
       preference: form.preference,
       notes: form.notes.trim() || null,
+      role: form.role,
     },
   }
 }

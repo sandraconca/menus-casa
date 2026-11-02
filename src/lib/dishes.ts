@@ -3,7 +3,7 @@ import { normalizeName, type Dish, type DishFields } from './catalog'
 import { supabase } from './supabase'
 
 const COLUMNS =
-  'id, name, slot_fit, carb, protein, veg_level, heaviness, effort, main_ingredient, tags, preference, notes, active'
+  'id, name, slot_fit, carb, protein, veg_level, heaviness, effort, main_ingredient, tags, preference, notes, active, role'
 
 /** Traduce los errores de Supabase a un mensaje para la pantalla. */
 function fail(error: { code?: string; message: string }): never {
@@ -40,24 +40,24 @@ export async function setDishActive(id: string, active: boolean): Promise<void> 
 
 /**
  * Separa los platos a importar en nuevos y existentes (mismo nombre normalizado).
- * Los existentes conservan su nombre tal como estaba escrito.
+ * Los existentes conservan su nombre tal como estaba escrito, y su tipo si `keepRole` (CSV sin columna «tipo»).
  */
-export function planImport(existing: Pick<Dish, 'id' | 'name'>[], dishes: DishFields[]) {
+export function planImport(existing: Pick<Dish, 'id' | 'name' | 'role'>[], dishes: DishFields[], keepRole = false) {
   const byName = new Map(existing.map((d) => [normalizeName(d.name), d]))
   const toInsert: DishFields[] = []
   const toUpdate: (DishFields & { id: string })[] = []
   for (const dish of dishes) {
     const match = byName.get(normalizeName(dish.name))
-    if (match) toUpdate.push({ ...dish, id: match.id, name: match.name })
+    if (match) toUpdate.push({ ...dish, id: match.id, name: match.name, ...(keepRole ? { role: match.role } : {}) })
     else toInsert.push(dish)
   }
   return { toInsert, toUpdate }
 }
 
 /** Importa platos: crea los nuevos y actualiza los que ya existen. */
-export async function importDishes(householdId: string, dishes: DishFields[]) {
+export async function importDishes(householdId: string, dishes: DishFields[], keepRole = false) {
   const existing = await listDishes(householdId)
-  const { toInsert, toUpdate } = planImport(existing, dishes)
+  const { toInsert, toUpdate } = planImport(existing, dishes, keepRole)
   if (toInsert.length) {
     const { error } = await supabase.from('dishes').insert(toInsert.map((d) => ({ ...d, household_id: householdId })))
     if (error) fail(error)

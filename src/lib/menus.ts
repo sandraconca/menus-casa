@@ -5,9 +5,23 @@ import { addDays, type DefaultSlot } from './week'
 
 export type Menu = { id: string; week_start: string; seed: number | null; score: number | null }
 
-type SlotRow = { date: string; meal: Slot['meal']; status: Slot['status']; dish_id: string | null; locked: boolean }
+type SlotRow = {
+  date: string
+  meal: Slot['meal']
+  status: Slot['status']
+  dish_id: string | null
+  side_dish_id: string | null
+  locked: boolean
+}
 
-const toSlot = (r: SlotRow): Slot => ({ date: r.date, meal: r.meal, status: r.status, dishId: r.dish_id, locked: r.locked })
+const toSlot = (r: SlotRow): Slot => ({
+  date: r.date,
+  meal: r.meal,
+  status: r.status,
+  dishId: r.dish_id,
+  sideDishId: r.side_dish_id,
+  locked: r.locked,
+})
 
 /** Semanas anteriores (y la siguiente) que se pasan al generador como historial. */
 export const HISTORY_WEEKS = 4
@@ -43,7 +57,7 @@ export async function loadWeek(householdId: string, weekStart: string): Promise<
   if (!menu) return null
   const { data: rows, error: e2 } = await supabase
     .from('menu_slots')
-    .select('date, meal, status, dish_id, locked')
+    .select('date, meal, status, dish_id, side_dish_id, locked')
     .eq('menu_id', menu.id)
   if (e2) fail('cargar la semana', e2)
   return { menu: menu as Menu, slots: (rows as SlotRow[]).map(toSlot) }
@@ -96,6 +110,7 @@ export async function saveSlots(menuId: string, slots: Slot[]): Promise<void> {
     meal: s.meal,
     status: s.status,
     dish_id: s.status === 'planificado' ? s.dishId : null,
+    side_dish_id: s.status === 'planificado' && s.dishId ? (s.sideDishId ?? null) : null,
     locked: s.locked,
   }))
   const { error } = await supabase.from('menu_slots').upsert(rows, { onConflict: 'menu_id,date,meal' })

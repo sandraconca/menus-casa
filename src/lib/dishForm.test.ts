@@ -14,6 +14,7 @@ const base: DishFields = {
   tags: ['cuchara'],
   preference: 1,
   notes: null,
+  role: 'plato',
 }
 
 describe('formulario de plato', () => {

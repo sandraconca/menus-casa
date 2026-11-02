@@ -8,6 +8,7 @@ import {
   CATEGORIES,
   CATEGORY_CLASS,
   CATEGORY_LABEL,
+  ROLE_LABEL,
   SLOT_FIT_LABEL,
   dishCategory,
   searchKey,
@@ -204,8 +205,13 @@ function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }
             <Link to={`/platos/${d.id}`} className="flex min-h-[60px] items-center gap-2.5 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
                 <span className="text-[15px] leading-[1.3] font-semibold">{d.name}</span>
-                <span className="text-[12.5px] text-ink-soft">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-soft">
                   {SLOT_FIT_LABEL[d.slot_fit]} · {CARB_LABEL[d.carb]}
+                  {d.role === 'acompanamiento' && (
+                    <span className="inline-flex h-5 items-center rounded-full border border-[#DDE1E7] px-2 text-[11.5px] font-semibold text-ink-muted">
+                      {ROLE_LABEL.acompanamiento}
+                    </span>
+                  )}
                 </span>
               </div>
               <CategoryTag protein={d.protein} vegLevel={d.veg_level} />
