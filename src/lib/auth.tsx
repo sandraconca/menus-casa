@@ -9,12 +9,14 @@ type AuthState = {
   householdId: string | null
   /** true si hay sesión pero el usuario no está en ningún hogar */
   noHousehold: boolean
+  /** error de Supabase al buscar el hogar (para mostrarlo en pantalla) */
+  householdError: string | null
 }
 
-const AuthContext = createContext<AuthState>({ loading: true, session: null, householdId: null, noHousehold: false })
+const AuthContext = createContext<AuthState>({ loading: true, session: null, householdId: null, noHousehold: false, householdError: null })
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ loading: true, session: null, householdId: null, noHousehold: false })
+  const [state, setState] = useState<AuthState>({ loading: true, session: null, householdId: null, noHousehold: false, householdError: null })
 
   useEffect(() => {
     let current: string | null = null
@@ -23,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const userId = session?.user.id ?? null
       if (!session || !userId) {
         current = null
-        setState({ loading: false, session: null, householdId: null, noHousehold: false })
+        setState({ loading: false, session: null, householdId: null, noHousehold: false, householdError: null })
         return
       }
       if (userId === current) {
@@ -31,14 +33,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
       current = userId
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('household_members')
         .select('household_id')
         .eq('user_id', userId)
         .limit(1)
         .maybeSingle()
       const householdId = (data?.household_id as string | undefined) ?? null
-      setState({ loading: false, session, householdId, noHousehold: !householdId })
+      setState({
+        loading: false,
+        session,
+        householdId,
+        noHousehold: !householdId,
+        householdError: error ? `${error.code ?? ''} ${error.message}`.trim() : null,
+      })
     }
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {

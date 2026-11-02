@@ -4,14 +4,25 @@ import { signOut, useAuth } from '../lib/auth'
 
 // Rutas protegidas: sin sesión, al login; con sesión pero sin hogar, un aviso.
 export default function RequireAuth() {
-  const { loading, session, noHousehold } = useAuth()
+  const { loading, session, noHousehold, householdError } = useAuth()
   if (loading) return <div className="min-h-dvh bg-bg-home" />
   if (!session) return <Navigate to="/login" replace />
   if (noHousehold) {
     return (
-      <Notice title="Falta el hogar">
-        Tu usuario ({session.user.email}) no está en ningún hogar. Añádelo en Supabase a la tabla
-        household_members y vuelve a entrar.
+      <Notice title={householdError ? 'No se ha podido leer el hogar' : 'Falta el hogar'}>
+        {householdError ? (
+          <>
+            Supabase ha devuelto este error al buscar tu hogar:
+            <code className="mt-2 block rounded-lg bg-[#F2F4F7] p-2 text-[13px] break-words text-ink">
+              {householdError}
+            </code>
+          </>
+        ) : (
+          <>
+            Tu usuario ({session.user.email}) no está en ningún hogar. Añádelo en Supabase a la tabla
+            household_members y vuelve a entrar.
+          </>
+        )}
         <button
           type="button"
           onClick={() => void signOut()}

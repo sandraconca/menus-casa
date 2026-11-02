@@ -49,6 +49,8 @@ public/                       iconos PWA
   catálogos están en español, tal cual en la especificación).
 - Cambios de esquema siempre como nueva migración SQL numerada, nunca editando una ya aplicada.
 - Toda tabla con datos lleva `household_id` y política RLS.
+- Este proyecto de Supabase no concede permisos de tabla a `authenticated` por defecto: toda tabla nueva
+  necesita su `grant` (0003_grants.sql deja default privileges, pero compruébalo si aparece "42501").
 - Antes de cada tarea grande, propone un plan breve y espera confirmación.
 
 ## Comandos
