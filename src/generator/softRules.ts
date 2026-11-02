@@ -4,7 +4,29 @@
 import type { Ctx, Placed } from './context'
 import { num, numList, strList } from './context'
 import { isoWeekday } from './dates'
+import type { Protein } from '../lib/catalog'
 import type { GenDish, Meal, Rule, RuleStatus } from './types'
+
+/**
+ * Grupo de proteína para «Proteína distinta en comida y cena». Vegetal y ninguna no tienen grupo:
+ * nunca cuentan como repetición.
+ */
+const PROTEIN_GROUP: Partial<Record<Protein, string>> = {
+  pescado_blanco: 'pescado',
+  pescado_azul: 'pescado',
+  marisco: 'pescado',
+  carne_roja: 'carne',
+  carne_blanca: 'carne',
+  procesada: 'carne',
+  huevo: 'huevo',
+  legumbre: 'legumbre',
+  lacteo: 'lacteo',
+}
+
+const sameProteinGroup = (a: GenDish, b: GenDish) => {
+  const g = PROTEIN_GROUP[a.protein]
+  return g !== undefined && g === PROTEIN_GROUP[b.protein]
+}
 
 /** La otra toma del mismo día, si ya tiene plato. */
 const otherMeal = (filled: Placed[], day: number, meal: Meal) => filled.find((f) => f.day === day && f.meal !== meal)
@@ -43,7 +65,7 @@ export function contribution(rule: Rule, dish: GenDish, day: number, meal: Meal,
       // Dos platos sin hidrato el mismo día no "repiten" hidrato.
       return other && dish.carb !== 'ninguno' && other.dish.carb === dish.carb ? -1 : 0
     case 'protein_same_day':
-      return other && dish.protein !== 'ninguna' && other.dish.protein === dish.protein ? -1 : 0
+      return other && sameProteinGroup(dish, other.dish) ? -1 : 0
     case 'veg_daily': {
       const min = num(p.min_level, 1)
       return other && other.dish.veg_level < min && dish.veg_level < min ? -1 : 0
@@ -123,7 +145,7 @@ export function summarize(rule: Rule, placed: Placed[], ctx: Ctx, carbLabel: (c:
       return { value: n, target: '0 días', status: over(n), penalty: 0 }
     }
     case 'protein_same_day': {
-      const n = pairs(placed).filter(([a, b]) => a.dish.protein !== 'ninguna' && a.dish.protein === b.dish.protein).length
+      const n = pairs(placed).filter(([a, b]) => sameProteinGroup(a.dish, b.dish)).length
       return { value: n, target: '0 días', status: over(n), penalty: 0 }
     }
     case 'veg_daily': {

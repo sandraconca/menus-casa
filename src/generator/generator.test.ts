@@ -38,8 +38,9 @@ describe('scoreWeek', () => {
     expect(ids(slots).filter((x) => x === lentejas.id)).toHaveLength(2)
   })
 
-  it('desglose: una entrada por regla blanda activa', () => {
-    expect(scoreWeek(base()).rules).toHaveLength(15)
+  it('desglose: una entrada por regla blanda activa (weekday_effort viene desactivada)', () => {
+    expect(scoreWeek(base()).rules).toHaveLength(14)
+    expect(scoreWeek(base()).rules.map((r) => r.code)).not.toContain('weekday_effort')
   })
 })
 

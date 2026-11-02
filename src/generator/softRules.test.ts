@@ -53,10 +53,26 @@ describe('reglas blandas: aporte de cada plato', () => {
     expect(c('Hidrato distinto en comida y cena', dish('x', { carb: 'ninguno' }), [none])).toBe(0)
   })
 
-  it('protein_same_day: −1 si repite proteína con la otra toma del día', () => {
+  it('protein_same_day: −1 si comida y cena son del mismo grupo de proteína', () => {
+    const rule = 'Proteína distinta en comida y cena'
+    const same = (a: GenDish['protein'], b: GenDish['protein']) =>
+      c(rule, dish('x', { protein: b }), [at(dish('l', { protein: a }), MON, 'comida')])
+    // pescado blanco, azul y marisco son el mismo grupo
+    expect(same('pescado_azul', 'pescado_blanco')).toBe(-1)
+    expect(same('marisco', 'pescado_azul')).toBe(-1)
+    // carne roja, blanca (ave) y procesada son el mismo grupo
+    expect(same('carne_roja', 'carne_blanca')).toBe(-1)
+    expect(same('procesada', 'carne_blanca')).toBe(-1)
+    expect(same('huevo', 'huevo')).toBe(-1)
+    expect(same('legumbre', 'legumbre')).toBe(-1)
+    expect(same('lacteo', 'lacteo')).toBe(-1)
+    // grupos distintos, o sin grupo (vegetal, ninguna): no penaliza
+    expect(same('pescado_azul', 'carne_blanca')).toBe(0)
+    expect(same('ninguna', 'ninguna')).toBe(0)
+    expect(same('vegetal', 'vegetal')).toBe(0)
+    // otro día: no penaliza
     const lunch = at(dish('l', { protein: 'huevo' }), MON, 'comida')
-    expect(c('Proteína distinta en comida y cena', dish('x', { protein: 'huevo' }), [lunch])).toBe(-1)
-    expect(c('Proteína distinta en comida y cena', dish('x', { protein: 'huevo' }), [lunch], { date: '2026-11-03' })).toBe(0)
+    expect(c(rule, dish('x', { protein: 'huevo' }), [lunch], { date: '2026-11-03' })).toBe(0)
   })
 
   it('veg_daily: −1 si las dos tomas del día van sin verdura', () => {

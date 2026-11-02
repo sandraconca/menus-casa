@@ -8,7 +8,7 @@ export function csvDishes(): GenDish[] {
   return validateDishCsv(platosCsv).rows.map(({ line, dish }) => ({ ...dish, id: `d${line}`, active: true }))
 }
 
-/** Reglas por defecto (0002_seed_rules.sql con el cambio de 0004: legumbres mínimo 2). */
+/** Reglas por defecto (0002 con los cambios de 0004: legumbres mínimo 2, y 0005: weekday_effort desactivada). */
 export function defaultRules(): Rule[] {
   const r = (code: string, label: string, kind: Rule['kind'], params: Rule['params'], weight = 1): Rule => ({
     id: `${code}:${label}`,
@@ -17,7 +17,7 @@ export function defaultRules(): Rule[] {
     kind,
     params,
     weight,
-    active: true,
+    active: code !== 'weekday_effort',
   })
   return [
     r('no_repeat_dish', 'No repetir plato en 10 días', 'dura', { days: 10 }),
