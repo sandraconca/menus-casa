@@ -1,6 +1,6 @@
 # Iconos «tinta y acuarela»
 
-Diseño: lienzo del mockup, pantalla «7 · Iconos». 15 iconos en rejilla de 24×24.
+Diseño: lienzo del mockup, pantalla «7 · Iconos». 17 iconos en rejilla de 24×24.
 
 - Trazo: `currentColor`, grosor 1.6, puntas redondeadas. Tinta por defecto #2E2A28.
 - Mancha de acuarela: el `path.wash`, con color `var(--wash, <pastel por defecto>)`. Para quitarla: `--wash: none`.
@@ -14,4 +14,4 @@ Uso previsto:
 - Botón «otra sugerencia» de cada comida: `sugerencia`, 36 px con mancha.
 
 Navegación: inicio, semana, equilibrio, platos, historial, nuevo, ajustes, sugerencia.
-Categorías: pescado, carne, ave, huevo, legumbre, verdura, queso.
+Categorías: pescado, carne, ave, embutido, huevo, legumbre, verdura, queso, otro.

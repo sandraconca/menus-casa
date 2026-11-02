@@ -1,5 +1,5 @@
 // Iconos de interfaz sin equivalente en el juego «tinta y acuarela» (components/Icon.tsx):
-// flechas, lupa, cerrar, ✓, subir archivo y el «+» de los botones. Copiados de los mockups.
+// flechas, lupa, cerrar, ✓, candado, fuera/libre, avisos… Copiados de los mockups.
 import type { ReactNode } from 'react'
 
 type IconProps = { size?: number; strokeWidth?: number; className?: string }
@@ -73,5 +73,72 @@ export const UploadIcon = (p: IconProps) => (
     <path d="M12 15V3" />
     <path d="M7 8l5-5 5 5" />
     <path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+  </Svg>
+)
+
+export const LockIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </Svg>
+)
+
+export const UnlockIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 7.5-2" />
+  </Svg>
+)
+
+/** «Comemos fuera». */
+export const OutIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 21h18" />
+    <path d="M5 21V7l7-4 7 4v14" />
+    <path d="M10 21v-6h4v6" />
+  </Svg>
+)
+
+/** «Libre». */
+export const FreeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8 12h8" />
+  </Svg>
+)
+
+export const RefreshIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M21 12a9 9 0 1 1-2.6-6.4" />
+    <path d="M21 4v5h-5" />
+  </Svg>
+)
+
+export const AlertIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
+    <circle cx="12" cy="12" r="9" />
+  </Svg>
+)
+
+export const CheckCircleIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8 12.5l2.7 2.7L16 10" />
+  </Svg>
+)
+
+export const SlidersIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 21v-7" />
+    <path d="M4 10V3" />
+    <path d="M12 21v-9" />
+    <path d="M12 8V3" />
+    <path d="M20 21v-5" />
+    <path d="M20 12V3" />
+    <path d="M2 14h4" />
+    <path d="M10 8h4" />
+    <path d="M18 16h4" />
   </Svg>
 )

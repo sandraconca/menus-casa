@@ -2,16 +2,11 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import Icon, { type IconName } from '../components/Icon'
 import { ChevronRightIcon } from '../components/icons'
+import { balanceRows } from '../lib/balance'
 import { weekLabel, weekdayName } from '../lib/dates'
+import { useWeek } from '../lib/useWeek'
+import { isoDate, mondayOf } from '../lib/week'
 
-// Datos de ejemplo hasta que conectemos Supabase (fases 1b–1d).
-const sample = {
-  today: { lunch: 'Lentejas con verduras y chorizo', dinner: 'Puré de calabaza' },
-  rulesOk: 6,
-  rulesTotal: 7,
-  dishes: 37,
-  weeks: 5,
-}
 
 type TileProps = {
   to: string
@@ -37,6 +32,22 @@ function Tile({ to, title, subtitle, icon }: TileProps) {
 
 export default function Inicio() {
   const now = new Date()
+  const today = isoDate(now)
+  const week = useWeek(mondayOf(today))
+  const byId = new Map(week.dishes.map((d) => [d.id, d]))
+  const rows = week.input && week.score ? balanceRows(week.input, week.score) : null
+  const meal = (m: 'comida' | 'cena') => {
+    const s = week.slots.find((x) => x.date === today && x.meal === m)
+    if (!s) return '—'
+    if (s.status === 'fuera') return 'fuera'
+    if (s.status === 'libre') return 'libre'
+    return (s.dishId && byId.get(s.dishId)?.name) || 'sin plato'
+  }
+  const todayText = week.loading
+    ? 'Cargando…'
+    : !week.slots.length
+      ? <>Aún no hay menú · <span className="font-semibold text-accent">Generar</span></>
+      : `Hoy, ${weekdayName(now)}: ${meal('comida')} · ${meal('cena')}`
   return (
     <>
       <header className="flex flex-col items-center px-5 pt-[max(28px,env(safe-area-inset-top))] text-center">
@@ -62,7 +73,7 @@ export default function Inicio() {
           <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
             <span className="text-[17px] font-bold">Semana actual</span>
             <span className="text-[13px] leading-[1.4] text-ink-muted">
-              Hoy, {weekdayName(now)}: {sample.today.lunch} · {sample.today.dinner}
+              {todayText}
             </span>
           </div>
           <ChevronRightIcon size={20} className="shrink-0 text-ink-soft" />
@@ -72,19 +83,19 @@ export default function Inicio() {
           <Tile
             to="/equilibrio"
             title="Equilibrio"
-            subtitle={`${sample.rulesOk} de ${sample.rulesTotal} reglas`}
+            subtitle={rows ? `${rows.filter((r) => r.ok).length} de ${rows.length} reglas` : week.slots.length ? 'Sin platos esta semana' : 'Sin menú esta semana'}
             icon="equilibrio"
           />
           <Tile
             to="/platos"
             title="Platos"
-            subtitle={`${sample.dishes} guardados`}
+            subtitle={`${week.dishes.filter((d) => d.active).length} guardados`}
             icon="platos"
           />
           <Tile
             to="/historial"
             title="Historial"
-            subtitle={`${sample.weeks} semanas`}
+            subtitle="Semanas anteriores"
             icon="historial"
           />
           <Tile

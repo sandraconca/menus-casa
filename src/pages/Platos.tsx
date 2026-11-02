@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import CategoryTag from '../components/CategoryTag'
 import { PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
 import {
@@ -198,7 +199,6 @@ function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }
       }`}
     >
       {dishes.map((d) => {
-        const cat = dishCategory(d.protein, d.veg_level)
         return (
           <li key={d.id} className="border-t border-[#EEF0F3] first:border-t-0">
             <Link to={`/platos/${d.id}`} className="flex min-h-[60px] items-center gap-2.5 py-2.5">
@@ -208,11 +208,7 @@ function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }
                   {SLOT_FIT_LABEL[d.slot_fit]} · {CARB_LABEL[d.carb]}
                 </span>
               </div>
-              <span
-                className={`inline-flex h-[22px] shrink-0 items-center rounded-full px-2.5 text-xs font-semibold ${CATEGORY_CLASS[cat]}`}
-              >
-                {CATEGORY_LABEL[cat]}
-              </span>
+              <CategoryTag protein={d.protein} vegLevel={d.veg_level} />
             </Link>
           </li>
         )

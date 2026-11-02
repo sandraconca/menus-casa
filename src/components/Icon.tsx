@@ -5,7 +5,7 @@ const sources = import.meta.glob<string>('../assets/icons/*.svg', { query: '?raw
 
 export const ICON_NAMES = [
   'inicio', 'semana', 'equilibrio', 'platos', 'historial', 'nuevo', 'ajustes', 'sugerencia',
-  'pescado', 'carne', 'ave', 'huevo', 'legumbre', 'verdura', 'queso',
+  'pescado', 'carne', 'ave', 'embutido', 'huevo', 'legumbre', 'verdura', 'queso', 'otro',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 

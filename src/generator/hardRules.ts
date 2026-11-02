@@ -34,7 +34,7 @@ export function hardViolations(
     const recent = ctx.history.find((h) => h.dish.id === dish.id && Math.abs(day - h.day) < days)
     if (inWeek) out.push({ code: 'D2', message: `«${dish.name}» se repite esta semana` })
     else if (recent) {
-      out.push({ code: 'D2', message: `«${dish.name}» se comió el ${dateFromDay(recent.day)} (menos de ${days} días)` })
+      out.push({ code: 'D2', message: `«${dish.name}» está también el ${dateFromDay(recent.day).slice(8, 10)}/${dateFromDay(recent.day).slice(5, 7)} (hay que separarlos ${days} días)` })
     }
   }
 

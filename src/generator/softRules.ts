@@ -23,7 +23,7 @@ const PROTEIN_GROUP: Partial<Record<Protein, string>> = {
   lacteo: 'lacteo',
 }
 
-const sameProteinGroup = (a: GenDish, b: GenDish) => {
+export const sameProteinGroup = (a: GenDish, b: GenDish) => {
   const g = PROTEIN_GROUP[a.protein]
   return g !== undefined && g === PROTEIN_GROUP[b.protein]
 }
