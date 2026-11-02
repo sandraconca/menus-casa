@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/fredoka/latin-600.css';
+
+/* Tokens de diseño sacados de docs/mockup/ */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+
+  /* Fondos */
+  --color-bg: #f7f8fa;
+  --color-bg-home: #f0ede9;
+  --color-surface: #ffffff;
+  --color-line-home: #e4dfd8;
+
+  /* Acento y texto */
+  --color-accent: #d9472b;
+  --color-ink: #1d2433;
+  --color-ink-soft: #5b6475;
+  --color-ink-muted: #4a5262;
+
+  /* Título de Inicio */
+  --color-forest: #1e4d34;
+  --color-forest-soft: #2f6146;
+
+  /* Etiquetas por proteína: fondo (tag-*) y texto (tag-*-ink) */
+  --color-tag-pescado: #e2f0fb;
+  --color-tag-pescado-ink: #1d5c87;
+  --color-tag-carne: #fce4ea;
+  --color-tag-carne-ink: #962744;
+  --color-tag-embutido: #f6e6f7;
+  --color-tag-embutido-ink: #7c2d86;
+  --color-tag-ave: #ffeed6;
+  --color-tag-ave-ink: #874a00;
+  --color-tag-huevo: #fff5c2;
+  --color-tag-huevo-ink: #6b5700;
+  --color-tag-legumbre: #e3f4e1;
+  --color-tag-legumbre-ink: #2c6a27;
+  --color-tag-verdura: #ddf4ec;
+  --color-tag-verdura-ink: #1c6650;
+  --color-tag-queso: #eeedf8;
+  --color-tag-queso-ink: #4b4790;
+  --color-tag-otro: #eef0f3;
+  --color-tag-otro-ink: #4a5262;
+
+  /* Colores sólidos por proteína (barras y cuadrícula del Historial) */
+  --color-cat-pescado: #5da7de;
+  --color-cat-ave: #f2a541;
+  --color-cat-carne: #e0607e;
+  --color-cat-embutido: #b86bc4;
+  --color-cat-huevo: #f5d04c;
+  --color-cat-legumbre: #6dbf5e;
+  --color-cat-verdura: #3db6a0;
+  --color-cat-queso: #8e88d8;
+  --color-cat-otro: #b8bec9;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}

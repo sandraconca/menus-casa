@@ -1,0 +1,257 @@
+# Especificación técnica — Menú semanal para dos
+
+Versión 1 · 31/10/2026. Fuente de verdad para Claude Code. Plan de producto: (documento privado)
+
+## 1. Catálogos de clasificación de un plato
+
+| Campo | Valores | Notas |
+|---|---|---|
+| slot_fit | comida, cena, ambas | Cuándo encaja el plato |
+| carb | pasta, arroz, legumbre, patata, pan, otro_cereal, ninguno | Fuente principal de hidrato |
+| protein | carne_blanca, carne_roja, procesada, pescado_blanco, pescado_azul, marisco, huevo, legumbre, lacteo, vegetal, ninguna | UNA proteína dominante por plato |
+| veg_level | 0, 1, 2 | 0 sin verdura · 1 guarnición · 2 protagonista |
+| heaviness | 1, 2, 3 | 1 ligero · 2 medio · 3 contundente |
+| effort | rapido, normal, elaborado | rápido = menos de 20 min |
+| main_ingredient | texto en minúsculas, singular | "pollo", "lenteja", "merluza" |
+| tags | lista de texto libre | "invierno", "horno", "tupper" |
+| preference | 1, 2, 3 | 1 normal · 2 nos encanta · 3 favorito |
+
+Etiquetas de color en la interfaz (ver mockups): Pescado = pescado_blanco/pescado_azul/marisco ·
+Carne = carne_roja · Ave = carne_blanca · Embutido = procesada · Huevo = huevo · Legumbre = legumbre ·
+Queso = lacteo · Verdura = proteína ninguna con veg_level 2 · Otro = el resto.
+
+Grupos usados por las reglas:
+- pescado = pescado_blanco, pescado_azul, marisco
+- carne = carne_blanca, carne_roja, procesada
+- Las legumbres cuentan a la vez como hidrato (carb = legumbre) y como proteína (protein = legumbre).
+
+## 2. Esquema SQL (base para `supabase/migrations/0001_init.sql`)
+
+```sql
+create type slot_fit       as enum ('comida','cena','ambas');
+create type carb_source    as enum ('pasta','arroz','legumbre','patata','pan','otro_cereal','ninguno');
+create type protein_source as enum ('carne_blanca','carne_roja','procesada','pescado_blanco','pescado_azul',
+                                    'marisco','huevo','legumbre','lacteo','vegetal','ninguna');
+create type effort_level   as enum ('rapido','normal','elaborado');
+create type meal_type      as enum ('comida','cena');
+create type slot_status    as enum ('planificado','fuera','libre');
+create type menu_status    as enum ('borrador','confirmado');
+create type rule_kind      as enum ('dura','blanda');
+
+create table households (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  created_at timestamptz not null default now()
+);
+
+create table household_members (
+  household_id uuid not null references households on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  primary key (household_id, user_id)
+);
+
+create table dishes (
+  id uuid primary key default gen_random_uuid(),
+  household_id uuid not null references households on delete cascade,
+  name text not null,
+  slot_fit slot_fit not null default 'ambas',
+  carb carb_source not null,
+  protein protein_source not null,
+  veg_level smallint not null check (veg_level between 0 and 2),
+  heaviness smallint not null check (heaviness between 1 and 3),
+  effort effort_level not null default 'normal',
+  main_ingredient text not null,
+  tags text[] not null default '{}',
+  preference smallint not null default 1 check (preference between 1 and 3),
+  active boolean not null default true,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (household_id, name)
+);
+
+create table weekly_menus (
+  id uuid primary key default gen_random_uuid(),
+  household_id uuid not null references households on delete cascade,
+  week_start date not null check (extract(isodow from week_start) = 1), -- siempre lunes
+  status menu_status not null default 'borrador',
+  seed bigint,
+  score numeric,
+  created_at timestamptz not null default now(),
+  unique (household_id, week_start)
+);
+
+create table menu_slots (
+  id uuid primary key default gen_random_uuid(),
+  menu_id uuid not null references weekly_menus on delete cascade,
+  date date not null,
+  meal meal_type not null,
+  status slot_status not null default 'planificado',
+  dish_id uuid references dishes on delete set null,
+  locked boolean not null default false,
+  note text,
+  unique (menu_id, date, meal)
+);
+
+-- Plantilla fija de comidas fuera / libres (1 = lunes ... 7 = domingo)
+create table default_slots (
+  household_id uuid not null references households on delete cascade,
+  weekday smallint not null check (weekday between 1 and 7),
+  meal meal_type not null,
+  status slot_status not null,
+  primary key (household_id, weekday, meal)
+);
+
+-- Reglas del generador. "code" = tipo de regla que implementa el generador (puede repetirse
+-- con distintos params); "label" = texto que se muestra en la app.
+create table rules (
+  id uuid primary key default gen_random_uuid(),
+  household_id uuid not null references households on delete cascade,
+  code text not null,
+  label text not null,
+  kind rule_kind not null,
+  params jsonb not null default '{}',
+  weight numeric not null default 1,
+  active boolean not null default true
+);
+
+-- Seguridad: solo los miembros del hogar ven y tocan sus datos
+create function public.is_member(hid uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from household_members
+                 where household_id = hid and user_id = auth.uid());
+$$;
+
+alter table households        enable row level security;
+alter table household_members enable row level security;
+alter table dishes            enable row level security;
+alter table weekly_menus      enable row level security;
+alter table menu_slots        enable row level security;
+alter table default_slots     enable row level security;
+alter table rules             enable row level security;
+
+create policy households_member on households for select using (is_member(id));
+create policy members_self on household_members for select using (user_id = auth.uid() or is_member(household_id));
+create policy dishes_member  on dishes        for all using (is_member(household_id)) with check (is_member(household_id));
+create policy menus_member   on weekly_menus  for all using (is_member(household_id)) with check (is_member(household_id));
+create policy default_member on default_slots for all using (is_member(household_id)) with check (is_member(household_id));
+create policy rules_member   on rules         for all using (is_member(household_id)) with check (is_member(household_id));
+create policy slots_member   on menu_slots    for all
+  using (exists (select 1 from weekly_menus m where m.id = menu_id and is_member(m.household_id)))
+  with check (exists (select 1 from weekly_menus m where m.id = menu_id and is_member(m.household_id)));
+```
+
+Alta inicial (a mano, en el editor SQL de Supabase, tras crear los 2 usuarios en Authentication):
+```sql
+insert into households (name) values ('Casa') returning id;  -- apuntar el id
+insert into household_members (household_id, user_id) values ('<id_hogar>', '<id_usuario_1>'), ('<id_hogar>', '<id_usuario_2>');
+```
+
+Fase 3 (no crear todavía): `ingredients (id, household_id, name, aisle)` y `dish_ingredients (dish_id, ingredient_id)`.
+
+## 3. Reglas por defecto (seed de la tabla `rules`)
+
+| code | label | kind | params | weight |
+|---|---|---|---|---|
+| no_repeat_dish | No repetir plato en 10 días | dura | {"days": 10} | — |
+| no_consecutive_main | No repetir ingrediente principal el mismo día ni días seguidos | dura | {} | — |
+| protein_min | Pescado mínimo | blanda | {"protein": ["pescado_blanco","pescado_azul","marisco"], "min": 3} | 10 |
+| protein_min | Pescado azul mínimo | blanda | {"protein": ["pescado_azul"], "min": 1} | 4 |
+| protein_min | Legumbres mínimo | blanda | {"protein": ["legumbre"], "min": 3} | 8 |
+| protein_max | Carne máximo | blanda | {"protein": ["carne_blanca","carne_roja","procesada"], "max": 3} | 8 |
+| protein_max | Procesada máximo | blanda | {"protein": ["procesada"], "max": 1} | 6 |
+| protein_max | Huevo máximo | blanda | {"protein": ["huevo"], "max": 4} | 4 |
+| carb_max_per_type | Cada hidrato máximo 2 veces | blanda | {"max": 2, "except": ["ninguno"]} | 6 |
+| carb_same_day | Hidrato distinto en comida y cena | blanda | {} | 5 |
+| veg_daily | Verdura todos los días | blanda | {"min_level": 1} | 8 |
+| veg_dinner_bonus | Verdura protagonista en la cena | blanda | {} | 2 |
+| heaviness_pair | Comida y cena complementarias | blanda | {"max_sum": 4} | 6 |
+| protein_same_day | Proteína distinta en comida y cena | blanda | {} | 5 |
+| recency_bonus | Premiar platos no comidos hace tiempo | blanda | {"weeks": 3} | 3 |
+| preference_bonus | Premiar favoritos | blanda | {} | 2 |
+| weekday_effort | Platos sencillos entre semana | blanda | {"weekdays": [1,2,3,4], "avoid": "elaborado"} | 3 |
+
+Referencia nutricional (AESAN 2022, por persona y semana, dieta completa): legumbres ≥ 4, pescado ≥ 3
+(priorizando azul), huevos ≤ 4, carne ≤ 3 (priorizando ave y conejo, minimizando procesada).
+Los valores por defecto son algo más bajos en legumbres porque algunas comidas se hacen fuera.
+
+## 4. Algoritmo del generador
+
+Entrada: platos activos, reglas activas, historial (menu_slots de las 4 semanas anteriores), la semana
+(14 huecos) con los huecos ya fijados: status fuera/libre (de default_slots o elegidos) y huecos con locked = true.
+Salida: un plato por hueco planificado + puntuación total + desglose por regla + avisos.
+
+Pasos:
+1. Huecos a rellenar = huecos planificados, no bloqueados, en orden cronológico (lunes comida, lunes cena, ...).
+2. Para cada hueco:
+   a. Candidatos = platos que pasan TODAS las reglas duras, mirando todos los huecos ya rellenos
+      (anteriores, posteriores bloqueados, y el historial para no_repeat_dish y para el domingo anterior):
+      - D1 slot_fit compatible con la toma.
+      - D2 no_repeat_dish: no está en la semana ni en los últimos N días.
+      - D3 no_consecutive_main: su main_ingredient no aparece el mismo día ni en el día anterior/siguiente.
+      - D4 active = true.
+   b. Si no hay candidatos: relajar D2, luego D3, y si aún no hay, cualquier plato con slot_fit compatible.
+      Registrar un aviso para ese hueco.
+   c. Puntuar cada candidato (score incremental = Σ weight × aporte):
+      - protein_min: +1 si su proteína está en el grupo y el contador va por debajo del mínimo.
+      - protein_max: −1 × (exceso) si con él se supera el máximo.
+      - carb_max_per_type: −1 × (exceso) si su hidrato supera el máximo semanal.
+      - carb_same_day / protein_same_day: −1 si coincide con la otra toma del mismo día.
+      - veg_daily: −1 si la otra toma del día ya está rellena con veg 0 y este plato también tiene veg 0.
+      - veg_dinner_bonus: +0.5 si es cena y veg_level = 2.
+      - heaviness_pair: −(suma − max_sum) si la suma con la otra toma del día supera max_sum.
+      - recency_bonus: + min(semanas desde la última vez / weeks, 1); nunca comido = 1.
+      - preference_bonus: + (preference − 1) / 2.
+      - weekday_effort: −1 si effort = elaborado y el día está en weekdays.
+   d. Elegir entre los 5 mejores al azar con probabilidad ∝ exp(score) (PRNG con semilla, p. ej. mulberry32).
+3. Puntuación de la semana = Σ scores incrementales − Σ weight × incumplimiento final de cada cuota
+   (protein_min: max(0, min − n); protein_max y carb_max_per_type: max(0, n − max)).
+4. Repetir 200 veces con semillas seed, seed+1, ... y devolver la mejor semana (y su semilla).
+5. Desglose para el panel de equilibrio: por cada regla blanda, valor actual vs objetivo y estado (cumple / falta / se pasa).
+
+Alternativas para un hueco (`suggestAlternatives(week, slot)`): con el resto de la semana fijo, puntuar
+todos los candidatos válidos de ese hueco y devolver los 5 mejores con sus motivos (las reglas cuyo aporte
+es distinto de 0, en texto: "añade pescado: 2 → 3", "repite arroz hoy").
+
+Funciones puras en `src/generator`: `generateWeek(input, seed)`, `scoreWeek(week, rules)`,
+`suggestAlternatives(input, slotKey)`. Sin acceso a red, sin `Date.now()` dentro (la fecha llega como dato).
+
+## 5. Importación de platos (CSV)
+
+Archivo `datos/platos_plantilla.csv`, UTF-8, separador `;` (para que Excel en español lo abra bien;
+el importador acepta también `,`). Cabecera en español:
+
+`nombre;cuando;hidrato;proteina;verdura;contundencia;esfuerzo;ingrediente_principal;etiquetas;preferencia;notas`
+
+- cuando → slot_fit · hidrato → carb · proteina → protein · verdura → veg_level · contundencia → heaviness
+- esfuerzo → effort · ingrediente_principal → main_ingredient · etiquetas separadas por `|` → tags
+- preferencia vacía = 1. Valores sin tilde, en minúsculas, tal cual en los catálogos.
+- El importador valida cada fila y muestra los errores con su número de fila; no importa nada si hay errores
+  (o permite importar solo las filas válidas, preguntando). Platos con nombre ya existente: se actualizan.
+
+## 6. Decisiones de diseño (mockup v2, 31/10/2026)
+
+Mockup: (documento privado)
+
+- **Regenerar por hueco** (sustituye al botón grande de regenerar la semana): cada comida/cena tiene un
+  botón pequeño que reemplaza el plato por la mejor alternativa de `suggestAlternatives` distinta de la
+  actual (y de las ya descartadas en esa sesión). Abajo de la semana queda un botón discreto
+  "Regenerar los huecos sin bloquear". Una semana vacía muestra "Generar semana".
+- **Elección manual**: al tocar un hueco se abre "Elegir plato" con un buscador sobre TODOS los platos
+  activos (que encajen en la toma) y, debajo, las 5 sugerencias con su motivo. Un plato elegido a mano
+  se guarda con `locked = true` y puede saltarse reglas duras: en ese caso se muestra el aviso en Equilibrio,
+  no se bloquea la elección.
+- **Historial**: las semanas se guardan siempre (`weekly_menus` + `menu_slots`), no hace falta tabla nueva.
+  Pantalla Historial (pestaña propia en la navegación):
+  - Resumen de las últimas N semanas (por defecto 5): nº de comidas en casa por proteína (barras),
+    los 3 platos más repetidos y los platos activos que no aparecen en esas N semanas (botón "Proponer",
+    que los mete como sugerencia en la semana actual).
+  - Lista de semanas, de la más reciente a la más antigua: cuadrícula 2 × 7 (comida/cena × día) coloreada
+    por proteína, huecos "fuera" con borde discontinuo, y una línea con los conteos (pescado, legumbre,
+    carne y ave, huevo). Tocar una semana la abre en modo lectura; "Repetir" la copia a otra semana.
+- **Página de inicio "Menú para dos"** (pantalla al abrir la app): fondo beige claro (#F0EDE9) a juego con la ilustración, título
+  en Fredoka (Google Fonts), ilustración principal = `public/img/hipopotamos.jpg` (dos hipopótamos cocineros, obra de la dueña del proyecto; usarla tal cual, esquinas redondeadas 24 px, ~236 px de ancho) y recuadros que llevan a:
+  Semana actual (grande, con lo que toca hoy), Equilibrio, Platos, Historial, Nuevo plato y una fila
+  de Ajustes (reglas y comidas fuera).
+- **Navegación inferior** en todas las pantallas principales: Inicio · Semana · Platos · Historial.
+  Ajustes se abre desde Inicio y desde Equilibrio ("Ajustar reglas").

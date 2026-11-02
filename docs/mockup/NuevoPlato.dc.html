@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nuevo plato</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1D2433;text-decoration:none}a:hover{color:#1D2433}
+</style>
+</helmet>
+<div style="width: 390px; height: 1080px; box-sizing: border-box; background: #FFFFFF; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1D2433; display: flex; flex-direction: column">
+
+  <header style="padding: 20px 16px 8px; display: flex; align-items: center; gap: 4px">
+    <a href="Platos.dc.html" aria-label="Cerrar" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #5B6475">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.2px">Nuevo plato</h1>
+  </header>
+
+  <form style="flex: 1; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 22px">
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="nombre" style="font-size: 13px; font-weight: 600; color: #3E4757">Nombre</label>
+      <input id="nombre" value="Garbanzos con espinacas" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1.5px solid {{accent}}; font-family: inherit; font-size: 16px; color: #1D2433; outline: none">
+    </div>
+
+    <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+      <legend style="padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #3E4757">¿Cuándo?</legend>
+      <div style="padding: 4px; border-radius: 14px; background: #EEF0F3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <button type="button" aria-pressed="true" style="height: 40px; border: none; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #1D2433">Comida</button>
+        <button type="button" aria-pressed="false" style="height: 40px; border: none; border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #4A5262">Cena</button>
+        <button type="button" aria-pressed="false" style="height: 40px; border: none; border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #4A5262">Las dos</button>
+      </div>
+    </fieldset>
+
+    <fieldset style="border: none; margin: 0; padding: 0">
+      <legend style="padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #3E4757">Proteína principal</legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{proteins}}" as="c" hint-placeholder-count="9">
+          <button type="button" aria-pressed="{{c.pressed}}" style="height: 40px; padding: 0 14px; border-radius: 999px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font-family: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px">
+            <sc-if value="{{c.on}}" hint-placeholder-val="{{false}}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </sc-if>
+            {{c.label}}
+          </button>
+        </sc-for>
+      </div>
+    </fieldset>
+
+    <fieldset style="border: none; margin: 0; padding: 0">
+      <legend style="padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #3E4757">Hidrato</legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{carbs}}" as="c" hint-placeholder-count="7">
+          <button type="button" aria-pressed="{{c.pressed}}" style="height: 40px; padding: 0 14px; border-radius: 999px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font-family: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px">
+            <sc-if value="{{c.on}}" hint-placeholder-val="{{false}}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </sc-if>
+            {{c.label}}
+          </button>
+        </sc-for>
+      </div>
+    </fieldset>
+
+    <fieldset style="border: none; margin: 0; padding: 0">
+      <legend style="padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #3E4757">Verdura</legend>
+      <div style="padding: 4px; border-radius: 14px; background: #EEF0F3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <button type="button" aria-pressed="false" style="height: 40px; border: none; border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #4A5262">Nada</button>
+        <button type="button" aria-pressed="true" style="height: 40px; border: none; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #1D2433">Guarnición</button>
+        <button type="button" aria-pressed="false" style="height: 40px; border: none; border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #4A5262">Protagonista</button>
+      </div>
+    </fieldset>
+
+    <fieldset style="border: none; margin: 0; padding: 0">
+      <legend style="padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #3E4757">¿Cuánto llena?</legend>
+      <div style="padding: 4px; border-radius: 14px; background: #EEF0F3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <button type="button" aria-pressed="false" style="height: 40px; border: none; border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #4A5262">Ligero</button>
+        <button type="button" aria-pressed="false" style="height: 40px; border: none; border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #4A5262">Medio</button>
+        <button type="button" aria-pressed="true" style="height: 40px; border: none; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #1D2433">Contundente</button>
+      </div>
+    </fieldset>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="ingrediente" style="font-size: 13px; font-weight: 600; color: #3E4757">Ingrediente principal</label>
+      <input id="ingrediente" value="garbanzo" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #DDE1E7; font-family: inherit; font-size: 16px; color: #1D2433; outline: none">
+      <span style="font-size: 12.5px; color: #5B6475">Sirve para no repetirlo en días seguidos.</span>
+    </div>
+
+    <button type="button" style="min-height: 44px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; font-weight: 600; color: #3E4757; display: flex; align-items: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+      Más opciones: esfuerzo, etiquetas, favorito
+    </button>
+
+    <button type="submit" style="margin-top: auto; height: 54px; border: none; border-radius: 16px; background: {{accent}}; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700">Guardar plato</button>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9472B","options":["#D9472B","#0B7A61","#3657C9","#B5307A"]},"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const off = { bg: '#FFFFFF', fg: '#1D2433', border: '1px solid #DDE1E7', on: false, pressed: 'false' };
+    const chip = (label, sel) => sel
+      ? { label, bg: sel.bg, fg: sel.fg, border: '1.5px solid ' + sel.fg, on: true, pressed: 'true' }
+      : Object.assign({ label }, off);
+    const green = { bg: '#E3F4E1', fg: '#2C6A27' };
+    return {
+      accent: this.props.accent ?? '#D9472B',
+      proteins: [
+        chip('Pescado'), chip('Carne'), chip('Ave'), chip('Embutido'), chip('Huevo'),
+        chip('Legumbre', green), chip('Queso'), chip('Verdura'), chip('Otro')
+      ],
+      carbs: [
+        chip('Pasta'), chip('Arroz'), chip('Legumbre', green), chip('Patata'),
+        chip('Pan'), chip('Otro'), chip('Sin hidrato')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+.vercel/
+
+# Variables de entorno: nunca a git
+.env
+.env.local
+.env.*.local
+
+.DS_Store
+Thumbs.db
+~$*
