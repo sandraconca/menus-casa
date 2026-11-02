@@ -8,7 +8,7 @@ export function csvDishes(): GenDish[] {
   return validateDishCsv(platosCsv).rows.map(({ line, dish }) => ({ ...dish, id: `d${line}`, active: true }))
 }
 
-/** Reglas por defecto (0002 con los cambios de 0004: legumbres mínimo 2, y 0005: weekday_effort desactivada). */
+/** Reglas por defecto: 0002 + 0004 (legumbres mínimo 2) + 0005 (weekday_effort desactivada) + 0006 (proteína distinta peso 12). */
 export function defaultRules(): Rule[] {
   const r = (code: string, label: string, kind: Rule['kind'], params: Rule['params'], weight = 1): Rule => ({
     id: `${code}:${label}`,
@@ -33,7 +33,7 @@ export function defaultRules(): Rule[] {
     r('veg_daily', 'Verdura todos los días', 'blanda', { min_level: 1 }, 8),
     r('veg_dinner_bonus', 'Verdura protagonista en la cena', 'blanda', {}, 2),
     r('heaviness_pair', 'Comida y cena complementarias', 'blanda', { max_sum: 4 }, 6),
-    r('protein_same_day', 'Proteína distinta en comida y cena', 'blanda', {}, 5),
+    r('protein_same_day', 'Proteína distinta en comida y cena', 'blanda', {}, 12),
     r('recency_bonus', 'Premiar platos no comidos hace tiempo', 'blanda', { weeks: 3 }, 3),
     r('preference_bonus', 'Premiar favoritos', 'blanda', {}, 2),
     r('weekday_effort', 'Platos sencillos entre semana', 'blanda', { weekdays: [1, 2, 3, 4], avoid: 'elaborado' }, 3),
