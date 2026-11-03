@@ -1,0 +1,214 @@
+﻿plato;ingrediente;cantidad;unidad;seccion;basico;nota
+Albóndigas con verduras y salsa de tomate;Albóndigas de cerdo;12;ud;Carne y pescado;no;Uso 12 albóndigas, 6 para cada una
+Albóndigas con verduras y salsa de tomate;Cebolla;0,5;ud;Fruta y verdura;no;Media cebolla
+Albóndigas con verduras y salsa de tomate;Pimiento rojo;1;ud;Fruta y verdura;no;
+Albóndigas con verduras y salsa de tomate;Pimiento verde;1;ud;Fruta y verdura;no;
+Albóndigas con verduras y salsa de tomate;Pasta de tomate (concentrado);15;g;Despensa;si;
+Albóndigas con verduras y salsa de tomate;Especias;;;Despensa;si;al gusto · Ajo en polvo, cebolla en polvo, hierbas provenzales…
+Albóndigas con verduras y salsa de tomate;Queso parmesano;;;Refrigerados;no;al gusto · Cuña de queso parmesano para rallar yo
+Solomillo o secreto con champiñones y salsa de queso azul;Secreto ibérico;400;g;Carne y pescado;no;o solomillo de cerdo
+Solomillo o secreto con champiñones y salsa de queso azul;Champiñones;250;g;Fruta y verdura;no;o boletus
+Solomillo o secreto con champiñones y salsa de queso azul;Cebolla;0,5;ud;Fruta y verdura;no;Media cebolla picada
+Solomillo o secreto con champiñones y salsa de queso azul;Nata líquida para cocinar;200;ml;Despensa;no;1 brick
+Solomillo o secreto con champiñones y salsa de queso azul;Queso roquefort;60;g;Refrigerados;no;
+Solomillo o secreto con champiñones y salsa de queso azul;Especias;;;Despensa;si;al gusto · Cebolla, ajo en polvo, nuez moscada, pimienta…
+Cocido (pollo, verduras, garbanzos, fideos);Preparado de cocido (bandeja);1;ud;Carne y pescado;no;
+Cocido (pollo, verduras, garbanzos, fideos);Garbanzo cocido;400;g;Despensa;no;bote pequeño
+Cocido (pollo, verduras, garbanzos, fideos);Cebolla;0,5;ud;Fruta y verdura;no;
+Cocido (pollo, verduras, garbanzos, fideos);Zanahoria;1;ud;Fruta y verdura;no;
+Cocido (pollo, verduras, garbanzos, fideos);Chorizo dulce;60;g;Refrigerados;no;
+Cocido (pollo, verduras, garbanzos, fideos);Fideos;80;g;Despensa;no;
+Ensalada de queso de cabra, rúcula, cebolla caramelizada y nueces;Rulo de queso de cabra;150;g;Refrigerados;no;
+Ensalada de queso de cabra, rúcula, cebolla caramelizada y nueces;Rúcula;100;g;Fruta y verdura;no;1 bolsa
+Ensalada de queso de cabra, rúcula, cebolla caramelizada y nueces;Cebolla caramelizada;40;g;Despensa;no;bote
+Ensalada de queso de cabra, rúcula, cebolla caramelizada y nueces;Nueces;40;g;Despensa;no;
+Ensalada de queso de cabra, rúcula, cebolla caramelizada y nueces;Pechuga de pollo;250;g;Carne y pescado;no;a la plancha
+Ensalada de queso de cabra, rúcula, cebolla caramelizada y nueces;Tomate seco;40;g;Despensa;no;
+Gnocchis con pesto o tomate seco;Gnocchis;500;g;Refrigerados;no;Este plato puede versionar a: Gnocchis con nata y salsa trufa
+Gnocchis con pesto o tomate seco;Pesto;90;g;Despensa;no;medio bote
+Gnocchis con pesto o tomate seco;Tomate seco;40;g;Despensa;no;
+Fideos de arroz con verduritas, pollo y soja;Fideos de arroz;150;g;Despensa;no;finitos
+Fideos de arroz con verduritas, pollo y soja;Pechuga de pollo;300;g;Carne y pescado;no;
+Fideos de arroz con verduritas, pollo y soja;Salsa de soja;;;Despensa;si;al gusto
+Fideos de arroz con verduritas, pollo y soja;Pimiento verde;0,5;ud;Fruta y verdura;no;
+Fideos de arroz con verduritas, pollo y soja;Pimiento rojo;0,5;ud;Fruta y verdura;no;
+Fideos de arroz con verduritas, pollo y soja;Cebolla;0,5;ud;Fruta y verdura;no;
+Pollo (contramuslos) al curry;Contramuslos de pollo;500;g;Carne y pescado;no;rebozados en panko
+Pollo (contramuslos) al curry;Panko;50;g;Despensa;no;para rebozar el pollo
+Pollo (contramuslos) al curry;Cebolla;0,5;ud;Fruta y verdura;no;
+Pollo (contramuslos) al curry;Pimiento verde;0,5;ud;Fruta y verdura;no;
+Pollo (contramuslos) al curry;Pimiento rojo;0,5;ud;Fruta y verdura;no;
+Pollo (contramuslos) al curry;Pastilla de curry;1;ud;Despensa;no;
+Pollo (contramuslos) al curry;Nata líquida para cocinar;200;ml;Despensa;no;1 brick
+Pollo (contramuslos) al curry;Pasta de tomate (concentrado);15;g;Despensa;si;
+Pollo (contramuslos) al curry;Ajo;2;ud;Fruta y verdura;si;dientes
+Pollo (contramuslos) al curry;Arroz basmati;160;g;Despensa;no;¿Lo acompañáis con arroz? Si no, borra esta fila
+Lentejas con verduras y chorizo;Lentejas secas;160;g;Despensa;no;"bolsa; si usáis bote de lentejas cocidas, cámbialo a «Lentejas cocidas» 400 g"
+Lentejas con verduras y chorizo;Cebolla;0,5;ud;Fruta y verdura;no;
+Lentejas con verduras y chorizo;Zanahoria;1;ud;Fruta y verdura;no;
+Lentejas con verduras y chorizo;Pimiento rojo;0,5;ud;Fruta y verdura;no;
+Lentejas con verduras y chorizo;Pimiento verde;0,5;ud;Fruta y verdura;no;
+Lentejas con verduras y chorizo;Chorizo dulce;60;g;Refrigerados;no;
+Lentejas con verduras y chorizo;Especias;;;Despensa;si;al gusto · Pimentón, comino…
+Lasaña de carne picada o atún;Carne picada mixta;300;g;Carne y pescado;no;Versión atún: 3 latas de atún al natural (unos 160 g escurridos)
+Lasaña de carne picada o atún;Placas de lasaña;8;ud;Despensa;no;
+Lasaña de carne picada o atún;Bechamel;500;ml;Despensa;no;1 brick
+Lasaña de carne picada o atún;Cebolla;0,5;ud;Fruta y verdura;no;
+Lasaña de carne picada o atún;Ajo;1;ud;Fruta y verdura;si;diente
+Lasaña de carne picada o atún;Tomate triturado;400;g;Despensa;no;1 bote
+Lasaña de carne picada o atún;Queso rallado 4 quesos;100;g;Refrigerados;no;o mozzarella rallada
+Espaguetis con gambón, gulas y ajo;Espaguetis;200;g;Despensa;no;
+Espaguetis con gambón, gulas y ajo;Gambón crudo congelado;300;g;Congelados;no;
+Espaguetis con gambón, gulas y ajo;Gulas;200;g;Refrigerados;no;se pueden congelar
+Espaguetis con gambón, gulas y ajo;Ajo;3;ud;Fruta y verdura;si;dientes
+Espaguetis con gambón, gulas y ajo;Perejil;;;Fruta y verdura;si;al gusto
+Macarrones con chorizo y queso gratinado;Macarrones;200;g;Despensa;no;integrales o penne
+Macarrones con chorizo y queso gratinado;Chorizo dulce;100;g;Refrigerados;no;
+Macarrones con chorizo y queso gratinado;Queso rallado 4 quesos;80;g;Refrigerados;no;
+Macarrones con chorizo y queso gratinado;Tomate triturado;400;g;Despensa;no;1 bote
+Macarrones con chorizo y queso gratinado;Cebolla;0,5;ud;Fruta y verdura;no;
+Pasta con bacon, nata y cebolla;Macarrones;200;g;Despensa;no;integrales o penne
+Pasta con bacon, nata y cebolla;Bacon en tiras;150;g;Refrigerados;no;
+Pasta con bacon, nata y cebolla;Nata líquida para cocinar;200;ml;Despensa;no;1 brick
+Pasta con bacon, nata y cebolla;Cebolla;1;ud;Fruta y verdura;no;
+Pasta con bacon, nata y cebolla;Especias;;;Despensa;si;al gusto
+Pasta con atún y tomate;Macarrones;200;g;Despensa;no;integrales o penne
+Pasta con atún y tomate;Atún al natural;160;g;Despensa;no;unas 3 latas pequeñas, peso escurrido
+Pasta con atún y tomate;Tomate triturado;400;g;Despensa;no;1 bote
+Pasta con atún y tomate;Cebolla;0,5;ud;Fruta y verdura;no;
+Poke de pollo;Pechuga de pollo;300;g;Carne y pescado;no;a la plancha, marinada en soja
+Poke de pollo;Salsa de soja;;;Despensa;si;al gusto · para marinar
+Poke de pollo;Aguacate;1;ud;Fruta y verdura;no;
+Poke de pollo;Wakame;100;g;Congelados;no;congelado
+Poke de pollo;Tomate cherry;150;g;Fruta y verdura;no;
+Poke de pollo;Queso feta;80;g;Refrigerados;no;
+Poke de pollo;Edamame;100;g;Congelados;no;congelado
+Poke de pollo;Cebolla crujiente;20;g;Despensa;no;
+Poke de pollo;Arroz blanco congelado;2;ud;Congelados;no;bolsas individuales
+Poke de salmón;Salmón fresco;300;g;Carne y pescado;no;marinado en soja
+Poke de salmón;Salsa de soja;;;Despensa;si;al gusto · para marinar
+Poke de salmón;Aguacate;1;ud;Fruta y verdura;no;
+Poke de salmón;Wakame;100;g;Congelados;no;congelado
+Poke de salmón;Tomate cherry;150;g;Fruta y verdura;no;
+Poke de salmón;Queso feta;80;g;Refrigerados;no;
+Poke de salmón;Edamame;100;g;Congelados;no;congelado
+Poke de salmón;Cebolla crujiente;20;g;Despensa;no;
+Poke de salmón;Arroz blanco congelado;2;ud;Congelados;no;bolsas individuales
+Poke de gambón;Gambón crudo congelado;300;g;Congelados;no;marinado
+Poke de gambón;Salsa de soja;;;Despensa;si;al gusto · para marinar
+Poke de gambón;Aguacate;1;ud;Fruta y verdura;no;
+Poke de gambón;Wakame;100;g;Congelados;no;congelado
+Poke de gambón;Tomate cherry;150;g;Fruta y verdura;no;
+Poke de gambón;Queso feta;80;g;Refrigerados;no;
+Poke de gambón;Edamame;100;g;Congelados;no;congelado
+Poke de gambón;Cebolla crujiente;20;g;Despensa;no;
+Poke de gambón;Arroz blanco congelado;2;ud;Congelados;no;bolsas individuales
+Crema de guisantes con jamón;Guisantes baby congelados;400;g;Congelados;no;
+Crema de guisantes con jamón;Cebolla;1;ud;Fruta y verdura;no;o puerro
+Crema de guisantes con jamón;Jamón en taquitos;80;g;Refrigerados;no;o en tiras
+Filete de carne con espárragos;Filete de ternera;350;g;Carne y pescado;no;2 filetes
+Filete de carne con espárragos;Espárragos verdes;1;ud;Fruta y verdura;no;1 manojo
+Salmón al horno con patatas, cebolla y cherrys;Salmón fresco;350;g;Carne y pescado;no;2 lomos
+Salmón al horno con patatas, cebolla y cherrys;Patatas;400;g;Fruta y verdura;no;corte panadera
+Salmón al horno con patatas, cebolla y cherrys;Cebolla;0,5;ud;Fruta y verdura;no;
+Salmón al horno con patatas, cebolla y cherrys;Tomate cherry;150;g;Fruta y verdura;no;
+Salmón al horno con patatas, cebolla y cherrys;Especias;;;Despensa;si;al gusto
+Dorada al horno con patatas, cherrys y cebolla;Dorada;2;ud;Carne y pescado;no;abierta, una por persona
+Dorada al horno con patatas, cherrys y cebolla;Patatas;400;g;Fruta y verdura;no;corte panadera
+Dorada al horno con patatas, cherrys y cebolla;Cebolla;0,5;ud;Fruta y verdura;no;
+Dorada al horno con patatas, cherrys y cebolla;Tomate cherry;150;g;Fruta y verdura;no;
+Dorada al horno con patatas, cherrys y cebolla;Especias;;;Despensa;si;al gusto
+Muslitos de pollo con patatas y salsa;Muslitos de pollo;700;g;Carne y pescado;no;1 bandeja
+Muslitos de pollo con patatas y salsa;Patatas;400;g;Fruta y verdura;no;en cuadritos
+Muslitos de pollo con patatas y salsa;Cerveza;200;ml;Despensa;no;o caldo para la salsa
+Muslitos de pollo con patatas y salsa;Cebolla;1;ud;Fruta y verdura;no;
+Muslitos de pollo con patatas y salsa;Ajo;2;ud;Fruta y verdura;si;dientes
+Puré de calabaza;Calabaza troceada;600;g;Fruta y verdura;no;ya cortada
+Puré de calabaza;Cebolla;1;ud;Fruta y verdura;no;
+Puré de calabaza;Zanahoria;2;ud;Fruta y verdura;no;
+Puré de calabaza;Ajo;1;ud;Fruta y verdura;si;diente
+Pizza integral;Masa de pizza integral;1;ud;Refrigerados;no;
+Pizza integral;Tomate triturado;100;g;Despensa;no;
+Pizza integral;Tomate cherry;100;g;Fruta y verdura;no;
+Pizza integral;Queso mozzarella;125;g;Refrigerados;no;1 bola
+Pizza integral;Queso roquefort;50;g;Refrigerados;no;
+Pizza integral;Anchoas;1;ud;Despensa;no;lata, Consorcio
+Pizza integral;Alcaparras;15;g;Despensa;no;
+Hamburguesa crispy chicken picante;Contramuslos de pollo;300;g;Carne y pescado;no;rebozados en panko
+Hamburguesa crispy chicken picante;Panko;40;g;Despensa;no;para rebozar el pollo
+Hamburguesa crispy chicken picante;Pan de hamburguesa;2;ud;Despensa;no;
+Hamburguesa crispy chicken picante;Cebolla crujiente;15;g;Despensa;no;
+Hamburguesa crispy chicken picante;Mayonesa Ligeresa;;;Despensa;si;al gusto
+Hamburguesa crispy chicken picante;Mostaza Dijon;;;Despensa;si;al gusto
+Hamburguesa crispy chicken picante;Lechuga;0,25;ud;Fruta y verdura;no;
+Hamburguesa crispy chicken picante;Tomate;1;ud;Fruta y verdura;no;
+Revuelto de gulas / huevos rotos;Gulas;200;g;Refrigerados;no;
+Revuelto de gulas / huevos rotos;Huevos;4;ud;Refrigerados;no;
+Revuelto de gulas / huevos rotos;Patatas;300;g;Fruta y verdura;no;solo si hacéis huevos rotos
+Revuelto de gulas / huevos rotos;Ajo;2;ud;Fruta y verdura;si;dientes
+Revuelto de gulas / huevos rotos;Guindilla;;;Despensa;si;al gusto
+Sándwich;Pan de molde de centeno;4;ud;Despensa;no;rebanadas
+Sándwich;Queso gouda en lonchas;4;ud;Refrigerados;no;lonchas
+Sándwich;Pavo 92% (lonchas);100;g;Refrigerados;no;
+Sándwich;Pepinillos;30;g;Despensa;no;
+Sándwich;Mostaza Dijon;;;Despensa;si;al gusto
+Sándwich;Mayonesa Ligeresa;;;Despensa;si;al gusto
+Alitas de pollo;Alitas de pollo;700;g;Carne y pescado;no;unas 12, cortadas
+Alitas de pollo;Especias;;;Despensa;si;al gusto
+Alitas de pollo;Salsa barbacoa;;;Despensa;si;al gusto
+Tortilla de patata con queso de cabra y cebolla caramelizada;Huevos;4;ud;Refrigerados;no;
+Tortilla de patata con queso de cabra y cebolla caramelizada;Patatas;400;g;Fruta y verdura;no;
+Tortilla de patata con queso de cabra y cebolla caramelizada;Rulo de queso de cabra;80;g;Refrigerados;no;
+Tortilla de patata con queso de cabra y cebolla caramelizada;Cebolla caramelizada;40;g;Despensa;no;bote
+Tortilla de patata con queso de cabra y cebolla caramelizada;Cebolla;0,5;ud;Fruta y verdura;no;
+Fajitas / Fajita bowl;Pechuga de pollo;300;g;Carne y pescado;no;
+Fajitas / Fajita bowl;Tortillas de trigo;6;ud;Despensa;no;"solo en versión fajitas; en bowl, quítalas"
+Fajitas / Fajita bowl;Pimiento verde;0,5;ud;Fruta y verdura;no;
+Fajitas / Fajita bowl;Pimiento rojo;0,5;ud;Fruta y verdura;no;
+Fajitas / Fajita bowl;Cebolla;1;ud;Fruta y verdura;no;
+Fajitas / Fajita bowl;Especias;;;Despensa;si;al gusto · especias para fajitas
+Fajitas / Fajita bowl;Tomate cherry;100;g;Fruta y verdura;no;
+Fajitas / Fajita bowl;Queso feta;60;g;Refrigerados;no;
+Fajitas / Fajita bowl;Salsa verde picante;;;Despensa;si;al gusto
+Fajitas / Fajita bowl;Jalapeños;30;g;Despensa;no;bote
+Pastina;Pasta piñones;120;g;Despensa;no;pasta pequeña tipo piñón
+Pastina;Cebolla;0,5;ud;Fruta y verdura;no;
+Pastina;Zanahoria;1;ud;Fruta y verdura;no;
+Pastina;Caldo de verduras;750;ml;Despensa;no;brick
+Pastina;Tomate;1;ud;Fruta y verdura;no;
+Pastina;Especias;;;Despensa;si;al gusto
+Pastina;Queso parmesano;;;Refrigerados;no;al gusto
+Empanada de pisto y atún;Pimiento verde;1;ud;Fruta y verdura;no;
+Empanada de pisto y atún;Pimiento rojo;1;ud;Fruta y verdura;no;
+Empanada de pisto y atún;Cebolla;1;ud;Fruta y verdura;no;
+Empanada de pisto y atún;Atún al natural;160;g;Despensa;no;unas 3 latas pequeñas, peso escurrido
+Empanada de pisto y atún;Masa de empanada;2;ud;Refrigerados;no;2 láminas (base y tapa)
+Empanada de pisto y atún;Huevos;2;ud;Refrigerados;no;cocidos
+Empanada de pisto y atún;Tomate triturado;200;g;Despensa;no;
+BigMac Bowl (carne picada, lechuga, tomate…);Carne picada mixta;300;g;Carne y pescado;no;
+BigMac Bowl (carne picada, lechuga, tomate…);Patatas;300;g;Fruta y verdura;no;en cubos
+BigMac Bowl (carne picada, lechuga, tomate…);Cebolla;0,5;ud;Fruta y verdura;no;
+BigMac Bowl (carne picada, lechuga, tomate…);Lechuga;0,5;ud;Fruta y verdura;no;
+BigMac Bowl (carne picada, lechuga, tomate…);Tomate cherry;100;g;Fruta y verdura;no;
+BigMac Bowl (carne picada, lechuga, tomate…);Queso cheddar en lonchas;4;ud;Refrigerados;no;¿qué queso usáis? lonchas
+BigMac Bowl (carne picada, lechuga, tomate…);Mayonesa Ligeresa;;;Despensa;si;al gusto · salsa con ketchup y mostaza
+BigMac Bowl (carne picada, lechuga, tomate…);Ketchup;;;Despensa;si;al gusto
+BigMac Bowl (carne picada, lechuga, tomate…);Mostaza Dijon;;;Despensa;si;al gusto
+BigMac Bowl (carne picada, lechuga, tomate…);Pepinillos;30;g;Despensa;no;
+Pizza integral de anchoa, alcaparras y cherrys;Masa de pizza integral;1;ud;Refrigerados;no;
+Pizza integral de anchoa, alcaparras y cherrys;Tomate triturado;100;g;Despensa;no;
+Pizza integral de anchoa, alcaparras y cherrys;Tomate cherry;100;g;Fruta y verdura;no;
+Pizza integral de anchoa, alcaparras y cherrys;Queso mozzarella;125;g;Refrigerados;no;1 bola
+Pizza integral de anchoa, alcaparras y cherrys;Anchoas;1;ud;Despensa;no;lata, Consorcio
+Pizza integral de anchoa, alcaparras y cherrys;Alcaparras;15;g;Despensa;no;
+Pizza integral de pavo y piña;Masa de pizza integral;1;ud;Refrigerados;no;
+Pizza integral de pavo y piña;Tomate triturado;100;g;Despensa;no;
+Pizza integral de pavo y piña;Tomate cherry;100;g;Fruta y verdura;no;
+Pizza integral de pavo y piña;Queso mozzarella;125;g;Refrigerados;no;1 bola
+Pizza integral de pavo y piña;Pavo 92% (lonchas);100;g;Refrigerados;no;
+Pizza integral de pavo y piña;Piña en lata;1;ud;Despensa;no;lata pequeña
+Tortilla francesa;Huevos;4;ud;Refrigerados;no;
+Tortilla francesa;Pavo 92% (lonchas);60;g;Refrigerados;no;
+Tortilla francesa;Queso mozzarella;60;g;Refrigerados;no;
+Pescaditos rebozados;Fingers de merluza;300;g;Congelados;no;ultracongelados
+Verduritas en tempura;Verduras en tempura;250;g;Congelados;no;"congeladas; ración de acompañamiento para 2"

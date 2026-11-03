@@ -3,7 +3,7 @@ import { normalizeName, type Dish, type DishFields } from './catalog'
 import { supabase } from './supabase'
 
 const COLUMNS =
-  'id, name, slot_fit, carb, protein, veg_level, heaviness, effort, main_ingredient, tags, preference, notes, active, role'
+  'id, name, slot_fit, carb, protein, veg_level, heaviness, effort, main_ingredient, tags, preference, notes, active, role, ingredients_status, servings_base'
 
 /** Traduce los errores de Supabase a un mensaje para la pantalla. */
 function fail(error: { code?: string; message: string }): never {

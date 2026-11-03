@@ -201,6 +201,14 @@ export default function Ajustes() {
                 </span>
                 <ChevronRightIcon size={18} className="text-ink-soft" />
               </Link>
+              <Link to="/ajustes/importar-recetas" className="flex min-h-14 items-center gap-3 border-t border-[#EEF0F3]">
+                <UploadIcon size={20} className="shrink-0 text-ink-soft" />
+                <span className="flex flex-1 flex-col">
+                  <span className="text-[15px] font-semibold">Importar recetas desde CSV</span>
+                  <span className="text-[12.5px] text-ink-soft">Ingredientes y cantidades de cada plato</span>
+                </span>
+                <ChevronRightIcon size={18} className="text-ink-soft" />
+              </Link>
               <button onClick={exportCsv} className="flex min-h-14 w-full items-center gap-3 border-t border-[#EEF0F3] text-left">
                 <UploadIcon size={20} className="shrink-0 rotate-180 text-ink-soft" />
                 <span className="flex flex-1 flex-col">

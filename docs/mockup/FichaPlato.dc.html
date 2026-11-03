@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha del plato</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1D2433;text-decoration:none}a:hover{color:#1D2433}
+</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #F7F8FA; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1D2433; display: flex; flex-direction: column; padding-bottom: 24px">
+
+  <header style="padding: 20px 12px 4px 16px; display: flex; align-items: center; justify-content: space-between">
+    <a href="Platos.dc.html" aria-label="Volver a Platos" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #5B6475">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <a href="EditarPlato.dc.html" style="min-height: 44px; padding: 0 12px; display: flex; align-items: center; font-size: 15px; font-weight: 700; color: {{accent}}">Editar</a>
+  </header>
+
+  <section style="padding: 4px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.3px">Salmón al horno con patatas, cebolla y cherrys</h1>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <span style="display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 0 4px; border-radius: 999px; background: #E2F0FB; color: #1D5C87; font-size: 12.5px; font-weight: 600">
+        <dc-import name="Icono" icon="pescado" size="22" wash="off" ink="#1D5C87" hint-size="22px,22px"></dc-import>Pescado
+      </span>
+      <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #EEF0F3; color: #3E4757; font-size: 12.5px; font-weight: 600">Comida</span>
+      <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #EEF0F3; color: #3E4757; font-size: 12.5px; font-weight: 600">Patata</span>
+      <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #EEF0F3; color: #3E4757; font-size: 12.5px; font-weight: 600">Llena: medio</span>
+    </div>
+  </section>
+
+  <div style="margin: 16px 16px 0; padding: 12px 14px; border-radius: 16px; background: #FFF4D6; color: #5C3F00; display: flex; align-items: center; gap: 12px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0" aria-hidden="true"><path d="M12 8v5"></path><path d="M12 16.5h.01"></path><circle cx="12" cy="12" r="9"></circle></svg>
+    <span style="flex: 1; font-size: 13.5px; line-height: 1.4"><strong>Receta pendiente de revisar.</strong> Comprueba las cantidades.</span>
+    <button style="height: 40px; padding: 0 14px; border: none; border-radius: 999px; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; color: #5C3F00; flex-shrink: 0">Está bien</button>
+  </div>
+
+  <section style="margin: 16px 16px 0; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 700">Ingredientes</h2>
+      <span style="font-size: 13px; font-weight: 600; color: #5B6475">para 2</span>
+    </div>
+    <ul style="list-style: none; margin: 0; padding: 0">
+      <sc-for list="{{ingredients}}" as="it" hint-placeholder-count="4">
+        <li style="padding: 11px 0; border-top: {{it.border}}; display: flex; align-items: baseline; gap: 12px">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 600">{{it.name}}</span>
+            <sc-if value="{{it.hasNote}}" hint-placeholder-val="{{false}}">
+              <span style="font-size: 12.5px; color: #5B6475">{{it.note}}</span>
+            </sc-if>
+          </div>
+          <span style="font-size: 15px; font-weight: 700; color: #1D2433; white-space: nowrap">{{it.qty}}</span>
+        </li>
+      </sc-for>
+    </ul>
+    <div style="margin-top: 4px; padding-top: 12px; border-top: 1px dashed #DDE1E7; font-size: 13px; color: #5B6475">
+      <strong style="font-weight: 600; color: #3E4757">Además, de casa:</strong> especias al gusto
+    </div>
+  </section>
+
+  <section style="margin: 16px 16px 0; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 17px; font-weight: 700">Cómo se hace</h2>
+    <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+        <li style="display: flex; gap: 12px; align-items: flex-start">
+          <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 999px; background: #FDE5D2; color: #8A3A1C; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{s.n}}</span>
+          <span style="font-size: 14.5px; line-height: 1.5; padding-top: 2px">{{s.text}}</span>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <div style="margin: 20px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <a href="Main.dc.html" style="height: 52px; border-radius: 16px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"></rect><path d="M3 9h18"></path><path d="M8 2v4"></path><path d="M16 2v4"></path></svg>
+      Ponerlo en la semana
+    </a>
+    <a href="EditarPlato.dc.html" style="height: 52px; border-radius: 16px; border: 1px solid #DDE1E7; background: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">Editar plato</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9472B","options":["#D9472B","#0B7A61","#3657C9","#B5307A"]},"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ing = [
+      ['Salmón fresco', '350 g', '2 lomos'],
+      ['Patatas', '400 g', 'corte panadera'],
+      ['Cebolla', '½ ud', ''],
+      ['Tomate cherry', '150 g', '']
+    ];
+    return {
+      accent: this.props.accent ?? '#D9472B',
+      ingredients: ing.map((x, i) => ({ name: x[0], qty: x[1], note: x[2], hasNote: !!x[2], border: i === 0 ? 'none' : '1px solid #EEF0F3' })),
+      steps: [
+        'Precalienta el horno a 200 °C.',
+        'Corta las patatas en rodajas finas y la cebolla en juliana. Hornéalas con un chorrito de aceite y sal unos 20 minutos.',
+        'Pon encima el salmón y los cherrys, con las especias.',
+        'Hornea 12–15 minutos más, hasta que el salmón esté hecho.'
+      ].map((text, i) => ({ n: i + 1, text }))
+    };
+  }
+}
+</script>
+</body>
+</html>

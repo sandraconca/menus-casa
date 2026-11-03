@@ -270,3 +270,25 @@ Mockup: (documento privado)
   main_ingredient «carne picada». Efecto: un solo gambón, salmón, garbanzo o pizza por semana.
 - **Reglas desactivadas o ajustadas**: «Platos sencillos entre semana» desactivada; «Proteína distinta en comida
   y cena» compara por grupo y pesa 12; «Legumbres mínimo» = 2.
+
+## 8. Ingredientes de los platos (03/11/2026, paso A de la lista de la compra)
+
+Plan completo en `docs/plan-lista-compra-mercadona.md`. Orden acordado: A recetas · B lista sin catálogo ·
+C validación del catálogo (y catálogo y preferencias solo si los datos reales sirven) · D envases y coste.
+
+- Migración `0010_ingredients.sql`: tablas `ingredients` (nombre, nombre normalizado único por hogar, sección,
+  `is_basic`, `aliases`) y `dish_ingredients` (cantidad nullable > 0, unidad `g` | `ml` | `ud`, nota; un
+  ingrediente una vez por plato). `dishes.servings_base` (2) y `dishes.ingredients_status`
+  (`pendiente` | `revisado`). Claves compuestas con `household_id`: no se puede enlazar nada de otro hogar.
+- Secciones: Fruta y verdura, Carne y pescado, Refrigerados, Despensa, Congelados, Otros.
+- Cantidad vacía = sin definir («al gusto»): queda pendiente, nunca cuenta como cero. kg y l se guardan como g y ml.
+- Raciones base y comensales = 2; se guardan, sin selector en la interfaz.
+- Básicos (especias, ajo, salsas…): no entrarán en la lista salvo que se pidan.
+- Ficha del plato (también acompañamientos): bloque «Ingredientes (para 2)», guardado al momento, aviso amarillo
+  si está pendiente y «Marcar como revisado». En Platos, filtro «Ingredientes pendientes».
+- `datos/recetas.csv` (Ajustes → Datos → Importar recetas): `plato;ingrediente;cantidad;unidad;seccion;basico;nota`,
+  UTF-8 con BOM, separador `;`, coma decimal. Unidad vacía con nota que empieza por «al gusto» = cantidad sin
+  definir. `basico` = si/no. Platos emparejados por nombre normalizado (minúsculas, sin tildes ni espacios
+  sobrantes). Crea los ingredientes que falten (los existentes conservan sección y básico), sustituye la
+  composición de los platos pendientes, no toca los revisados y deja los importados como pendientes.
+- «Pizza integral» (la genérica) queda desactivada en 0010.

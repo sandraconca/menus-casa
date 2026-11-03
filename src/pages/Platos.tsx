@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import CategoryTag from '../components/CategoryTag'
 import { PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
@@ -27,6 +27,9 @@ export default function Platos() {
   const [slot, setSlot] = useState<SlotFilter>(null)
   const [category, setCategory] = useState<Category | null>(null)
   const [showInactive, setShowInactive] = useState(false)
+  // Platos con los ingredientes sin revisar (?pendientes=1 viene del importador de recetas).
+  const [params] = useSearchParams()
+  const [pending, setPending] = useState(params.get('pendientes') === '1')
 
   useEffect(() => {
     listDishes(householdId).then(setDishes, (e: Error) => setError(e.message))
@@ -41,16 +44,18 @@ export default function Platos() {
       (d) =>
         (!q || searchKey(d.name).includes(q)) &&
         (!slot || d.slot_fit === slot || d.slot_fit === 'ambas') &&
-        (!category || dishCategory(d.protein, d.veg_level) === category),
+        (!category || dishCategory(d.protein, d.veg_level) === category) &&
+        (!pending || d.ingredients_status === 'pendiente'),
     )
-  }, [active, query, slot, category])
+  }, [active, query, slot, category, pending])
+  const pendingCount = active.filter((d) => d.ingredients_status === 'pendiente').length
 
   const counts = {
     comida: active.filter((d) => d.slot_fit === 'comida').length,
     cena: active.filter((d) => d.slot_fit === 'cena').length,
     ambas: active.filter((d) => d.slot_fit === 'ambas').length,
   }
-  const filtered = Boolean(query || slot || category)
+  const filtered = Boolean(query || slot || category || pending)
 
   return (
     <main className="flex-1 pb-6">
@@ -91,10 +96,11 @@ export default function Platos() {
         className="mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <FilterChip
-          on={!slot && !category}
+          on={!slot && !category && !pending}
           onClick={() => {
             setSlot(null)
             setCategory(null)
+            setPending(false)
           }}
           className="border border-[#E3E6EB] bg-surface text-ink"
           onClassName="bg-ink text-white"
@@ -112,6 +118,16 @@ export default function Platos() {
             {s === 'comida' ? 'Comidas' : 'Cenas'}
           </FilterChip>
         ))}
+        {pendingCount > 0 && (
+          <FilterChip
+            on={pending}
+            onClick={() => setPending(!pending)}
+            className="bg-[#FFF4D6] text-[#7A5600]"
+            onClassName="bg-[#FFF4D6] text-[#7A5600] ring-[1.5px] ring-current ring-inset"
+          >
+            {`Ingredientes pendientes (${pendingCount})`}
+          </FilterChip>
+        )}
         {CATEGORIES.map((c) => (
           <FilterChip
             key={c}

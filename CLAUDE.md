@@ -11,7 +11,7 @@ Nombre de la app: **Menú para dos**.
 Especificación técnica: `docs/especificacion.md` (léela antes de cualquier tarea).
 Diseño: `docs/mockup/*.dc.html` = referencia visual exacta de cada pantalla (HTML con estilos en línea).
 Prompts por fase: `docs/prompts-fases.md`.
-Platos iniciales ya clasificados: `datos/platos.csv` (37 platos).
+Platos iniciales ya clasificados: `datos/platos.csv` (36 platos; recetas en `datos/recetas.csv`).
 
 ## Stack (no cambiar sin preguntar)
 - Vite + React + TypeScript (strict) + Tailwind CSS
@@ -26,7 +26,7 @@ Platos iniciales ya clasificados: `datos/platos.csv` (37 platos).
 ```
 CLAUDE.md
 docs/especificacion.md        modelo de datos, reglas y algoritmo
-datos/platos.csv              37 platos clasificados para importar (separador ; , UTF-8)
+datos/platos.csv              36 platos clasificados para importar (separador ; , UTF-8)
 datos/platos_plantilla.csv    plantilla vacía con 3 ejemplos
 docs/mockup/                  pantallas de diseño (.dc.html)
 public/img/hipopotamos.jpg    ilustración de Inicio (obra de la dueña: usar tal cual)

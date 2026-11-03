@@ -8,6 +8,7 @@ import Ajustes from './pages/Ajustes'
 import Equilibrio from './pages/Equilibrio'
 import Historial from './pages/Historial'
 import ImportarPlatos from './pages/ImportarPlatos'
+import ImportarRecetas from './pages/ImportarRecetas'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import PlatoForm from './pages/PlatoForm'
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="historial/:week" element={<SemanaPasada />} />
             <Route path="equilibrio" element={<Equilibrio />} />
             <Route path="ajustes" element={<Ajustes />} />
+            <Route path="ajustes/importar-recetas" element={<ImportarRecetas />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

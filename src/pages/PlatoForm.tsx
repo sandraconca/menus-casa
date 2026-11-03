@@ -1,6 +1,7 @@
 // Nuevo plato (/platos/nuevo) y editar plato (/platos/:id), como docs/mockup/NuevoPlato.dc.html.
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import DishIngredients from '../components/DishIngredients'
 import { Chip, Field, Segmented, inputClass } from '../components/controls'
 import { ChevronDownIcon, CloseIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
@@ -197,6 +198,19 @@ export default function PlatoForm() {
             />
             <span className="text-[12.5px] text-ink-soft">Cada ingrediente sale como mucho una vez por semana (pollo y atún, sin límite).</span>
           </Field>
+
+          {original ? (
+            <DishIngredients
+              dishId={original.id}
+              servings={original.servings_base}
+              status={original.ingredients_status}
+              onStatus={(ingredients_status) => setOriginal({ ...original, ingredients_status })}
+            />
+          ) : (
+            <p className="m-0 rounded-[14px] bg-bg px-3.5 py-3 text-[13.5px] text-ink-soft">
+              Guarda el plato y vuelve a abrirlo para añadir sus ingredientes.
+            </p>
+          )}
 
           <button
             type="button"

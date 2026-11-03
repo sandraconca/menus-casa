@@ -86,5 +86,15 @@ Orden acordado (03/11/2026): 2a Historial · 2b Ajustes · 2c Realtime, cada una
 
 ## 3 · Lista de la compra (cuando haga falta)
 
+Sustituido el 03/11/2026 por docs/plan-lista-compra-mercadona.md (con cantidades, envases y coste), por pasos:
+A) recetas (fase 1) · B) lista sin catálogo (fase 2) · C) validación del catálogo (fase 0) y, solo si los datos
+reales sirven y con OK tras ver la muestra, catálogo y preferencias (fase 3) · D) envases y coste (fases 4 y 5).
+Simplificaciones: raciones y comensales = 2 sin selector; básicos fuera de la lista salvo que se pidan (sección
+plegada «¿Te falta algún básico?»); «Ya tengo» cubre todo con un toque (parcial en el detalle); lo comprado baja
+al final de su sección, atenuado; barra inferior Inicio · Semana · Compra · Platos y el Historial pasa a un
+recuadro de Inicio. Paso A hecho (ver especificación, sección 8).
+
+Texto original:
+
 Tablas ingredients y dish_ingredients (sin cantidades), ingredientes en la ficha del plato y lista de la compra
 de la semana agrupada por pasillo, con casillas para marcar lo comprado.

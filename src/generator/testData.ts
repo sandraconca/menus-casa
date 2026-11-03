@@ -4,7 +4,7 @@ import { validateDishCsv } from '../lib/csv'
 import { DEFAULT_RULES } from './defaults'
 import type { GenDish, Rule } from './types'
 
-/** Los 37 platos de datos/platos.csv, con id = "d<fila>". Verduritas en tempura es acompañamiento (0007). */
+/** Los 36 platos de datos/platos.csv, con id = "d<fila>". Verduritas en tempura es acompañamiento (0007). */
 export function csvDishes(): GenDish[] {
   return validateDishCsv(platosCsv).rows.map(({ line, dish }) => ({
     ...dish,

@@ -16,7 +16,7 @@ import {
   type WeekRecord,
 } from './history'
 
-const dishes = csvDishes().map((d) => ({ ...d, tags: [], notes: null }) as Dish)
+const dishes = csvDishes().map((d) => ({ ...d, tags: [], notes: null, ingredients_status: 'pendiente', servings_base: 2 }) as Dish)
 const named = (start: string) => dishes.find((d) => d.name.startsWith(start))!
 
 /** Semana con los platos dados en orden (lun comida, lun cena…); null = fuera. */

@@ -34,7 +34,13 @@ export type DishFields = {
   role: DishRole
 }
 
-export type Dish = DishFields & { id: string; active: boolean }
+/** `ingredients_status` y `servings_base`: ingredientes del plato (0010), se editan aparte de los demás datos. */
+export type Dish = DishFields & {
+  id: string
+  active: boolean
+  ingredients_status: 'pendiente' | 'revisado'
+  servings_base: number
+}
 
 export const SLOT_FIT_LABEL: Record<SlotFit, string> = { comida: 'Comida', cena: 'Cena', ambas: 'Las dos' }
 

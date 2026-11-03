@@ -19,10 +19,10 @@ describe('parseCsv', () => {
 })
 
 describe('validateDishCsv', () => {
-  it('los 37 platos de datos/platos.csv son válidos', () => {
+  it('los 36 platos de datos/platos.csv son válidos', () => {
     const r = validateDishCsv(platosCsv)
     expect(r.errors).toEqual([])
-    expect(r.rows).toHaveLength(37)
+    expect(r.rows).toHaveLength(36)
   })
 
   it('la plantilla es válida y convierte etiquetas y preferencia', () => {
