@@ -169,3 +169,19 @@ export function validateDishCsv(text: string): CsvResult {
 
   return { rows, errors, hasRole: header.includes('tipo') }
 }
+
+/** Celda de CSV: entre comillas si lleva separador, comillas o saltos de línea. */
+const cell = (v: string) => (/[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+
+/** Exporta los platos con las mismas columnas que se importan (separador ;, con BOM para Excel). */
+export function dishesToCsv(dishes: DishFields[]): string {
+  const rows = [...dishes]
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    .map((d) =>
+      [
+        d.name, d.slot_fit, d.carb, d.protein, String(d.veg_level), String(d.heaviness), d.effort,
+        d.main_ingredient, d.tags.join('|'), String(d.preference), d.notes ?? '', d.role,
+      ].map(cell).join(';'),
+    )
+  return `﻿${[CSV_COLUMNS.join(';'), ...rows].join('\r\n')}\r\n`
+}

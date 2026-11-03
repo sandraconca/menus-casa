@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import platosCsv from '../../datos/platos.csv?raw'
 import plantillaCsv from '../../datos/platos_plantilla.csv?raw'
-import { parseCsv, validateDishCsv } from './csv'
+import { dishesToCsv, parseCsv, validateDishCsv } from './csv'
 
 const HEADER = 'nombre;cuando;hidrato;proteina;verdura;contundencia;esfuerzo;ingrediente_principal;etiquetas;preferencia;notas'
 
@@ -98,5 +98,18 @@ describe('validateDishCsv', () => {
     const r = validateDishCsv('nombre;tipo\nTortilla;cena')
     expect(r.rows).toEqual([])
     expect(r.errors[0].line).toBe(1)
+  })
+})
+
+describe('dishesToCsv', () => {
+  it('lo exportado se vuelve a importar igual (con tipo, etiquetas y comillas)', () => {
+    const { rows } = validateDishCsv(platosCsv)
+    const dishes = rows.map((r) => r.dish)
+    dishes[0] = { ...dishes[0], notes: 'con "salsa"; picante', role: 'acompanamiento', tags: ['a', 'b'] }
+    const again = validateDishCsv(dishesToCsv(dishes))
+    expect(again.errors).toEqual([])
+    expect(again.hasRole).toBe(true)
+    const byName = (list: typeof dishes) => [...list].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    expect(again.rows.map((r) => r.dish)).toEqual(byName(dishes))
   })
 })

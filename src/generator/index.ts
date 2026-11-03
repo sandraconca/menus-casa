@@ -3,5 +3,6 @@ export { generateWeek, type GenerateOptions, type GenerateResult } from './gener
 export { scoreWeek } from './score'
 export { suggestAlternatives, type Alternative, type AlternativesOptions } from './alternatives'
 export { emptyWeek, slotKey } from './dates'
+export { DEFAULT_RULES } from './defaults'
 export { ATTEMPTS, TEMPERATURE, TOP_K } from './config'
 export type * from './types'

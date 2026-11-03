@@ -1,6 +1,7 @@
 // Acceso a weekly_menus, menu_slots, rules y default_slots. Las políticas RLS limitan los datos al hogar.
 import type { HistoryEntry, Rule, Slot } from '../generator'
 import type { WeekRecord } from './history'
+import type { DefaultState, RestorePlan } from './settings'
 import { supabase } from './supabase'
 import { addDays, type DefaultSlot } from './week'
 
@@ -44,6 +45,36 @@ export async function listDefaultSlots(householdId: string): Promise<DefaultSlot
   const { data, error } = await supabase.from('default_slots').select('weekday, meal, status').eq('household_id', householdId)
   if (error) fail('cargar las comidas fuera fijas', error)
   return data as DefaultSlot[]
+}
+
+/** Cambia una regla (interruptor, valor, importancia o params). */
+export async function updateRule(id: string, patch: Partial<Omit<Rule, 'id' | 'code'>>): Promise<void> {
+  const { error } = await supabase.from('rules').update(patch).eq('id', id)
+  if (error) fail('guardar la regla', error)
+}
+
+/** Aplica «Restaurar valores por defecto» (ver restorePlan en settings.ts). */
+export async function restoreRules(householdId: string, plan: RestorePlan): Promise<void> {
+  for (const u of plan.updates) await updateRule(u.id, u.patch)
+  if (plan.inserts.length) {
+    const rows = plan.inserts.map(({ code, label, kind, params, weight, active }) => ({ household_id: householdId, code, label, kind, params, weight, active }))
+    const { error } = await supabase.from('rules').insert(rows)
+    if (error) fail('restaurar las reglas', error)
+  }
+  if (plan.deletes.length) {
+    const { error } = await supabase.from('rules').delete().in('id', plan.deletes)
+    if (error) fail('restaurar las reglas', error)
+  }
+}
+
+/** Plantilla de comidas fuera: 'casa' borra la fila; fuera/libre la crea o la cambia. */
+export async function setDefaultSlot(householdId: string, weekday: number, meal: Slot['meal'], state: DefaultState): Promise<void> {
+  const match = { household_id: householdId, weekday, meal }
+  const { error } =
+    state === 'casa'
+      ? await supabase.from('default_slots').delete().match(match)
+      : await supabase.from('default_slots').upsert({ ...match, status: state }, { onConflict: 'household_id,weekday,meal' })
+  if (error) fail('guardar las comidas fuera fijas', error)
 }
 
 /** La semana guardada (menú y huecos), o null si aún no existe. */

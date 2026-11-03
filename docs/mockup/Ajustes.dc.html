@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1D2433;text-decoration:none}a:hover{color:#1D2433}
+</style>
+</helmet>
+<div style="width: 390px; height: 2720px; box-sizing: border-box; background: #F7F8FA; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1D2433; display: flex; flex-direction: column; padding-bottom: 32px">
+
+  <header style="padding: 20px 16px 8px; display: flex; align-items: center; gap: 4px">
+    <a href="Inicio.dc.html" aria-label="Volver al inicio" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #5B6475">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.2px">Ajustes</h1>
+  </header>
+
+  <section style="padding: 8px 16px 0; display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 700">Reglas del menú</h2>
+    <span style="font-size: 13px; color: #5B6475; line-height: 1.45">Lo que la app tiene en cuenta al proponer la semana. Las obligatorias nunca se saltan; las demás pesan según su importancia.</span>
+  </section>
+
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+    <section style="margin: 16px 16px 0; display: flex; flex-direction: column; gap: 8px">
+      <h3 style="margin: 0 4px; font-size: 12px; font-weight: 700; color: #5B6475; text-transform: uppercase; letter-spacing: 0.7px">{{g.title}}</h3>
+      <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2; padding: 0 14px">
+        <sc-for list="{{g.rules}}" as="r" hint-placeholder-count="4">
+          <div style="padding: 12px 0; border-top: {{r.border}}; display: flex; flex-direction: column; gap: 10px; opacity: {{r.opacity}}">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <button role="switch" aria-checked="{{r.ariaOn}}" aria-label="{{r.name}}" style="width: 44px; height: 26px; flex-shrink: 0; border: none; border-radius: 999px; padding: 3px; background: {{r.switchBg}}; display: flex; justify-content: {{r.knobSide}}">
+                <span style="width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF; display: block"></span>
+              </button>
+              <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.3">{{r.name}}</span>
+              <sc-if value="{{r.hasValue}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0">
+                  <button aria-label="Bajar" style="width: 32px; height: 32px; border-radius: 10px; border: 1px solid #DDE1E7; background: #FFFFFF; font-family: inherit; font-size: 18px; font-weight: 600; color: #3E4757; padding: 0">−</button>
+                  <span style="min-width: 44px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.15">{{r.value}}<span style="display: block; font-size: 10.5px; font-weight: 600; color: #5B6475">{{r.unit}}</span></span>
+                  <button aria-label="Subir" style="width: 32px; height: 32px; border-radius: 10px; border: 1px solid #DDE1E7; background: #FFFFFF; font-family: inherit; font-size: 18px; font-weight: 600; color: #3E4757; padding: 0">+</button>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{r.soft}}" hint-placeholder-val="{{true}}">
+              <div style="margin-left: 54px; display: flex; align-items: center; gap: 8px">
+                <span style="font-size: 12px; color: #5B6475">Importancia</span>
+                <div role="group" aria-label="Importancia" style="padding: 3px; border-radius: 10px; background: #F2F4F7; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; width: 186px">
+                  <sc-for list="{{r.pills}}" as="p" hint-placeholder-count="3">
+                    <button aria-pressed="{{p.pressed}}" style="height: 28px; border: none; border-radius: 8px; background: {{p.bg}}; font-family: inherit; font-size: 12px; font-weight: {{p.weight}}; color: {{p.fg}}; padding: 0">{{p.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{r.hard}}" hint-placeholder-val="{{false}}">
+              <div style="margin-left: 54px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #5B6475">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                {{r.hardNote}}
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+
+  <button style="margin: 12px 16px 0; align-self: flex-start; min-height: 44px; padding: 0 4px; border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #5B6475; display: flex; align-items: center; gap: 8px">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+    Restaurar valores por defecto
+  </button>
+
+  <section id="ingredientes" style="margin: 24px 16px 0; display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; font-size: 18px; font-weight: 700">Límite por ingrediente</h2>
+    <span style="margin: 0 4px; font-size: 13px; color: #5B6475; line-height: 1.45">Veces por semana que puede salir cada ingrediente principal.</span>
+    <div style="margin-top: 4px; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2; padding: 4px 14px">
+      <div style="padding: 10px 0; display: flex; align-items: center; gap: 10px">
+        <span style="flex: 1; font-size: 15px; font-weight: 600">Cualquier otro</span>
+        <button style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #DDE1E7; background: #F7F8FA; font-family: inherit; font-size: 14px; font-weight: 700; color: #1D2433; display: flex; align-items: center; gap: 6px">1 vez
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <span style="width: 36px"></span>
+      </div>
+      <sc-for list="{{limits}}" as="l" hint-placeholder-count="4">
+        <div style="padding: 8px 0; border-top: 1px solid #EEF0F3; display: flex; align-items: center; gap: 10px">
+          <span style="flex: 1; font-size: 15px; font-weight: 600">{{l.name}}</span>
+          <button style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #DDE1E7; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #1D2433; display: flex; align-items: center; gap: 6px">{{l.value}}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <button aria-label="Quitar {{l.name}}" style="width: 36px; height: 36px; border: none; background: transparent; border-radius: 10px; color: #6B7385; display: flex; align-items: center; justify-content: center; padding: 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+          </button>
+        </div>
+      </sc-for>
+      <button style="margin: 4px 0 6px; min-height: 44px; padding: 0; border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: {{accent}}; display: flex; align-items: center; gap: 8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+        Añadir ingrediente
+      </button>
+    </div>
+  </section>
+
+  <section style="margin: 24px 16px 0; display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; font-size: 18px; font-weight: 700">Comidas fuera fijas</h2>
+    <span style="margin: 0 4px; font-size: 13px; color: #5B6475; line-height: 1.45">Se aplican a cada semana nueva. Toca un hueco para cambiarlo: en casa → fuera → libre.</span>
+    <div style="margin-top: 4px; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2; padding: 16px 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: grid; grid-template-columns: 58px repeat(7, minmax(0, 1fr)); gap: 6px; align-items: center">
+        <span></span>
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+          <span style="text-align: center; font-size: 12px; font-weight: 700; color: #5B6475">{{d}}</span>
+        </sc-for>
+      </div>
+      <sc-for list="{{slotRows}}" as="row" hint-placeholder-count="2">
+        <div style="display: grid; grid-template-columns: 58px repeat(7, minmax(0, 1fr)); gap: 6px; align-items: center">
+          <span style="font-size: 11px; font-weight: 700; color: #5B6475; text-transform: uppercase; letter-spacing: 0.5px">{{row.label}}</span>
+          <sc-for list="{{row.cells}}" as="c" hint-placeholder-count="7">
+            <button aria-label="{{c.aria}}" style="height: 40px; box-sizing: border-box; border-radius: 10px; border: {{c.border}}; background: {{c.bg}}; color: #5B6475; font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center">{{c.text}}</button>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div style="margin-top: 6px; display: flex; gap: 14px; font-size: 12px; color: #3E4757">
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid #DDE1E7; background: #FFFFFF"></span>En casa</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; box-sizing: border-box; border-radius: 4px; border: 1.5px dashed #AEB4BF; background: #FFFFFF"></span>Fuera</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #EEF0F3"></span>Libre</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin: 24px 16px 0; display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; font-size: 18px; font-weight: 700">Datos</h2>
+    <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2; padding: 0 14px">
+      <button style="width: 100%; min-height: 56px; border: none; background: transparent; padding: 0; font-family: inherit; display: flex; align-items: center; gap: 12px; text-align: left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E4757" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0" aria-hidden="true"><path d="M12 15V3"></path><path d="M7 8l5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600; color: #1D2433">Importar platos desde CSV</span><span style="font-size: 12.5px; color: #5B6475">Añade o actualiza platos por nombre</span></span>
+      </button>
+      <button style="width: 100%; min-height: 56px; border: none; border-top: 1px solid #EEF0F3; background: transparent; padding: 0; font-family: inherit; display: flex; align-items: center; gap: 12px; text-align: left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E4757" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600; color: #1D2433">Exportar platos a CSV</span><span style="font-size: 12.5px; color: #5B6475">Copia de seguridad de vuestra lista</span></span>
+      </button>
+    </div>
+  </section>
+
+  <section style="margin: 24px 16px 0; display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; font-size: 18px; font-weight: 700">Cuenta</h2>
+    <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2; padding: 4px 14px">
+      <div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+        <span style="font-size: 14px; color: #5B6475">Has entrado como</span>
+        <span style="font-size: 14px; font-weight: 600">[TU EMAIL]</span>
+      </div>
+      <button style="width: 100%; min-height: 48px; border: none; border-top: 1px solid #EEF0F3; background: transparent; padding: 0; font-family: inherit; font-size: 15px; font-weight: 700; color: #B23A22; text-align: left">Cerrar sesión</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9472B","options":["#D9472B","#0B7A61","#3657C9","#B5307A"]},"$preview":{"width":390,"height":2720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#D9472B';
+    const pills = imp => ['Baja', 'Media', 'Alta'].map(label => {
+      const on = label.toLowerCase() === imp;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#1D2433' : '#5B6475', weight: on ? 700 : 600 };
+    });
+    const rule = (name, on, value, unit, imp, extra) => Object.assign({
+      name,
+      hasValue: value !== null,
+      value: value === null ? '' : String(value),
+      unit: unit || '',
+      soft: true, hard: false, hardNote: '',
+      pills: pills(imp),
+      switchBg: on ? accent : '#D5D9E0',
+      knobSide: on ? 'flex-end' : 'flex-start',
+      ariaOn: on ? 'true' : 'false',
+      opacity: on ? 1 : 0.55
+    }, extra || {});
+    const hard = (name, value, unit, note) => rule(name, true, value, unit, 'media', { soft: false, hard: true, hardNote: note });
+    const withBorders = list => list.map((r, i) => Object.assign(r, { border: i === 0 ? 'none' : '1px solid #EEF0F3' }));
+    const groups = [
+      { title: 'Proteínas', rules: [
+        rule('Pescado', true, 3, 'mínimo', 'alta'),
+        rule('Pescado azul', true, 1, 'mínimo', 'baja'),
+        rule('Legumbres', true, 2, 'mínimo', 'media'),
+        rule('Carne y ave', true, 3, 'máximo', 'media'),
+        rule('Embutido', true, 1, 'máximo', 'media'),
+        rule('Huevo', true, 4, 'máximo', 'baja')
+      ] },
+      { title: 'Variedad', rules: [
+        hard('No repetir plato', 10, 'días', 'Obligatoria'),
+        hard('Límite por ingrediente', null, '', 'Obligatoria · se ajusta más abajo'),
+        rule('Cada hidrato', true, 2, 'veces máx.', 'media'),
+        rule('Hidrato distinto en comida y cena', true, null, '', 'media'),
+        rule('Proteína distinta en comida y cena', true, null, '', 'alta')
+      ] },
+      { title: 'Verdura y ligereza', rules: [
+        rule('Verdura todos los días', true, null, '', 'media'),
+        rule('Verdura protagonista en la cena', true, null, '', 'baja'),
+        rule('Comida y cena complementarias', true, null, '', 'media')
+      ] },
+      { title: 'Premios', rules: [
+        rule('Platos que hace tiempo que no coméis', true, 3, 'semanas', 'baja'),
+        rule('Favoritos', true, null, '', 'baja'),
+        rule('Platos sencillos entre semana', false, null, '', 'baja')
+      ] }
+    ].map(g => ({ title: g.title, rules: withBorders(g.rules) }));
+    const states = {
+      casa: { text: '', bg: '#FFFFFF', border: '1px solid #DDE1E7', name: 'en casa' },
+      fuera: { text: 'Fuera', bg: '#FFFFFF', border: '1.5px dashed #AEB4BF', name: 'fuera' },
+      libre: { text: '—', bg: '#EEF0F3', border: '1px solid #EEF0F3', name: 'libre' }
+    };
+    const dayNames = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+    const row = (label, list) => ({ label, cells: list.map((s, i) => Object.assign({ aria: label + ' del ' + dayNames[i] + ': ' + states[s].name }, states[s])) });
+    return {
+      accent,
+      groups,
+      limits: [
+        { name: 'Pollo', value: 'Sin límite' },
+        { name: 'Atún', value: 'Sin límite' },
+        { name: 'Carne picada', value: '2 veces' },
+        { name: 'Huevo', value: '2 veces' }
+      ],
+      days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
+      slotRows: [
+        row('Comida', ['casa', 'fuera', 'casa', 'fuera', 'casa', 'casa', 'casa']),
+        row('Cena', ['casa', 'casa', 'casa', 'casa', 'casa', 'casa', 'casa'])
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
