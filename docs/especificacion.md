@@ -284,8 +284,18 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
 - Cantidad vacía = sin definir («al gusto»): queda pendiente, nunca cuenta como cero. kg y l se guardan como g y ml.
 - Raciones base y comensales = 2; se guardan, sin selector en la interfaz.
 - Básicos (especias, ajo, salsas…): no entrarán en la lista salvo que se pidan.
-- Ficha del plato (también acompañamientos): bloque «Ingredientes (para 2)», guardado al momento, aviso amarillo
-  si está pendiente y «Marcar como revisado». En Platos, filtro «Ingredientes pendientes».
+- `0011_recipe_steps.sql`: `dishes.recipe_steps` (texto opcional, un paso por línea; la ficha los numera y quita
+  la numeración escrita a mano).
+- Ficha del plato `/platos/:id` (docs/mockup/FichaPlato.dc.html), a la que lleva tocar un plato en Platos: etiquetas,
+  aviso amarillo «Receta pendiente de revisar» con «Está bien», «Ingredientes · para 2» (los básicos aparte, en
+  «Además, de casa»), «Cómo se hace» con «Editar» (abre el editor con el cursor en los pasos) o «Aún no hay
+  receta · Escribirla», «Ponerlo en la semana» (Proponer; no en acompañamientos ni desactivados) y «Editar plato».
+- Editor `/platos/:id/editar` (EditarPlato.dc.html): nombre, enlace a «Clasificación» (`/platos/:id/clasificacion`,
+  el formulario de siempre; guarda antes el borrador si hay cambios), ingredientes con cantidad y unidad
+  (g, ml, ud o al gusto), pasos y «Receta revisada». Nada se guarda hasta «Guardar».
+- «Añadir ingrediente» (AnadirIngrediente.dc.html): busca entre los ingredientes del hogar (sección y en cuántos
+  platos sale) o crea uno nuevo con sección y «básico»; cantidad para las raciones del plato.
+- En Platos: punto amarillo en los platos con receta pendiente y filtro «Pendientes · N».
 - `datos/recetas.csv` (Ajustes → Datos → Importar recetas): `plato;ingrediente;cantidad;unidad;seccion;basico;nota`,
   UTF-8 con BOM, separador `;`, coma decimal. Unidad vacía con nota que empieza por «al gusto» = cantidad sin
   definir. `basico` = si/no. Platos emparejados por nombre normalizado (minúsculas, sin tildes ni espacios

@@ -40,6 +40,8 @@ export type Dish = DishFields & {
   active: boolean
   ingredients_status: 'pendiente' | 'revisado'
   servings_base: number
+  /** «Cómo se hace» (0011): un paso por línea, o null. */
+  recipe_steps: string | null
 }
 
 export const SLOT_FIT_LABEL: Record<SlotFit, string> = { comida: 'Comida', cena: 'Cena', ambas: 'Las dos' }

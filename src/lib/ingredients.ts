@@ -46,10 +46,11 @@ export async function addDishIngredient(
   ingredientId: string,
   quantity: number | null,
   unit: Unit | null,
+  note: string | null = null,
 ): Promise<DishIngredient> {
   const { data, error } = await supabase
     .from('dish_ingredients')
-    .insert({ household_id: householdId, dish_id: dishId, ingredient_id: ingredientId, quantity, unit })
+    .insert({ household_id: householdId, dish_id: dishId, ingredient_id: ingredientId, quantity, unit, note })
     .select(LINK_COLUMNS)
     .single()
   if (error) fail('añadir el ingrediente', error)
@@ -103,4 +104,11 @@ export async function importRecipes(householdId: string, plan: RecipeImportPlan)
   if (error) fail('guardar los ingredientes', error)
   const { error: stError } = await supabase.from('dishes').update({ ingredients_status: 'pendiente' }).in('id', plan.dishIds)
   if (stError) fail('marcar los platos como pendientes', stError)
+}
+
+/** Todos los enlaces plato–ingrediente del hogar (solo ids): para contar en cuántos platos sale cada uno. */
+export async function listIngredientUses(householdId: string): Promise<{ ingredient_id: string }[]> {
+  const { data, error } = await supabase.from('dish_ingredients').select('ingredient_id').eq('household_id', householdId)
+  if (error) fail('cargar los ingredientes', error)
+  return data as { ingredient_id: string }[]
 }

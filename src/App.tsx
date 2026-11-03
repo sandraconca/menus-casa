@@ -5,7 +5,9 @@ import TabLayout from './components/TabLayout'
 import { AuthProvider } from './lib/auth'
 import { supabaseConfigured } from './lib/supabase'
 import Ajustes from './pages/Ajustes'
+import EditarPlato from './pages/EditarPlato'
 import Equilibrio from './pages/Equilibrio'
+import FichaPlato from './pages/FichaPlato'
 import Historial from './pages/Historial'
 import ImportarPlatos from './pages/ImportarPlatos'
 import ImportarRecetas from './pages/ImportarRecetas'
@@ -39,7 +41,9 @@ export default function App() {
           <Route element={<PlainLayout />}>
             <Route path="platos/nuevo" element={<PlatoForm />} />
             <Route path="platos/importar" element={<ImportarPlatos />} />
-            <Route path="platos/:id" element={<PlatoForm />} />
+            <Route path="platos/:id" element={<FichaPlato />} />
+            <Route path="platos/:id/editar" element={<EditarPlato />} />
+            <Route path="platos/:id/clasificacion" element={<PlatoForm />} />
             <Route path="historial/:week" element={<SemanaPasada />} />
             <Route path="equilibrio" element={<Equilibrio />} />
             <Route path="ajustes" element={<Ajustes />} />

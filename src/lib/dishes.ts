@@ -3,7 +3,7 @@ import { normalizeName, type Dish, type DishFields } from './catalog'
 import { supabase } from './supabase'
 
 const COLUMNS =
-  'id, name, slot_fit, carb, protein, veg_level, heaviness, effort, main_ingredient, tags, preference, notes, active, role, ingredients_status, servings_base'
+  'id, name, slot_fit, carb, protein, veg_level, heaviness, effort, main_ingredient, tags, preference, notes, active, role, ingredients_status, servings_base, recipe_steps'
 
 /** Traduce los errores de Supabase a un mensaje para la pantalla. */
 function fail(error: { code?: string; message: string }): never {
@@ -23,8 +23,19 @@ export async function getDish(id: string): Promise<Dish | null> {
   return data as Dish | null
 }
 
-export async function createDish(householdId: string, dish: DishFields): Promise<void> {
-  const { error } = await supabase.from('dishes').insert({ ...dish, household_id: householdId })
+/** Crea el plato y devuelve su id. */
+export async function createDish(householdId: string, dish: DishFields): Promise<string> {
+  const { data, error } = await supabase.from('dishes').insert({ ...dish, household_id: householdId }).select('id').single()
+  if (error) fail(error)
+  return (data as { id: string }).id
+}
+
+/** Nombre, pasos y estado de los ingredientes (editor del plato). */
+export async function updateDishRecipe(
+  id: string,
+  patch: Pick<Dish, 'name' | 'recipe_steps' | 'ingredients_status'>,
+): Promise<void> {
+  const { error } = await supabase.from('dishes').update(patch).eq('id', id)
   if (error) fail(error)
 }
 

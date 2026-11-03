@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import CategoryTag from '../components/CategoryTag'
 import { PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
@@ -27,7 +27,7 @@ export default function Platos() {
   const [slot, setSlot] = useState<SlotFilter>(null)
   const [category, setCategory] = useState<Category | null>(null)
   const [showInactive, setShowInactive] = useState(false)
-  // Platos con los ingredientes sin revisar (?pendientes=1 viene del importador de recetas).
+  // Platos con la receta sin revisar (?pendientes=1 viene del importador de recetas).
   const [params] = useSearchParams()
   const [pending, setPending] = useState(params.get('pendientes') === '1')
 
@@ -122,10 +122,11 @@ export default function Platos() {
           <FilterChip
             on={pending}
             onClick={() => setPending(!pending)}
-            className="bg-[#FFF4D6] text-[#7A5600]"
-            onClassName="bg-[#FFF4D6] text-[#7A5600] ring-[1.5px] ring-current ring-inset"
+            className="flex items-center gap-1.5 bg-[#FFF4D6] font-bold text-[#6E4B00]"
+            onClassName="flex items-center gap-1.5 bg-[#FFF4D6] font-bold text-[#6E4B00] ring-[1.5px] ring-current ring-inset"
           >
-            {`Ingredientes pendientes (${pendingCount})`}
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#F2B33D]" />
+            {`Pendientes · ${pendingCount}`}
           </FilterChip>
         )}
         {CATEGORIES.map((c) => (
@@ -194,7 +195,7 @@ function FilterChip({
   onClick: () => void
   className: string
   onClassName: string
-  children: string
+  children: ReactNode
 }) {
   return (
     <button
@@ -220,7 +221,12 @@ function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }
           <li key={d.id} className="border-t border-[#EEF0F3] first:border-t-0">
             <Link to={`/platos/${d.id}`} className="flex min-h-[60px] items-center gap-2.5 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <span className="text-[15px] leading-[1.3] font-semibold">{d.name}</span>
+                <span className="flex items-center gap-[7px] text-[15px] leading-[1.3] font-semibold">
+                  {d.ingredients_status === 'pendiente' && (
+                    <span role="img" aria-label="Receta pendiente" className="h-2 w-2 shrink-0 rounded-full bg-[#F2B33D]" />
+                  )}
+                  {d.name}
+                </span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-soft">
                   {SLOT_FIT_LABEL[d.slot_fit]} · {CARB_LABEL[d.carb]}
                   {d.role === 'acompanamiento' && (

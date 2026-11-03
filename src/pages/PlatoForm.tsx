@@ -1,7 +1,7 @@
-// Nuevo plato (/platos/nuevo) y editar plato (/platos/:id), como docs/mockup/NuevoPlato.dc.html.
+// Nuevo plato (/platos/nuevo) y clasificación de uno existente (/platos/:id/clasificacion, desde el editor),
+// como docs/mockup/NuevoPlato.dc.html. Ingredientes y pasos van en EditarPlato.
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import DishIngredients from '../components/DishIngredients'
 import { Chip, Field, Segmented, inputClass } from '../components/controls'
 import { ChevronDownIcon, CloseIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
@@ -89,9 +89,10 @@ export default function PlatoForm() {
       if (others.some((d) => normalizeName(d.name) === normalizeName(result.dish.name))) {
         throw new Error('Ya hay un plato con ese nombre.')
       }
-      if (id) await updateDish(id, result.dish)
-      else await createDish(householdId, result.dish)
-      navigate('/platos')
+      if (id) {
+        await updateDish(id, result.dish)
+        navigate(`/platos/${id}/editar`)
+      } else navigate(`/platos/${await createDish(householdId, result.dish)}`)
     } catch (err) {
       setErrors([(err as Error).message])
       setBusy(false)
@@ -114,13 +115,13 @@ export default function PlatoForm() {
     <div className="flex flex-1 flex-col bg-surface">
       <header className="flex items-center gap-1 px-4 pt-5 pb-2">
         <Link
-          to="/platos"
+          to={id ? `/platos/${id}/editar` : '/platos'}
           aria-label="Cerrar"
           className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft"
         >
           <CloseIcon size={22} />
         </Link>
-        <h1 className="m-0 text-xl font-bold tracking-[-0.2px]">{id ? 'Editar plato' : 'Nuevo plato'}</h1>
+        <h1 className="m-0 text-xl font-bold tracking-[-0.2px]">{id ? 'Clasificación' : 'Nuevo plato'}</h1>
       </header>
 
       {loading ? null : (
@@ -198,19 +199,6 @@ export default function PlatoForm() {
             />
             <span className="text-[12.5px] text-ink-soft">Cada ingrediente sale como mucho una vez por semana (pollo y atún, sin límite).</span>
           </Field>
-
-          {original ? (
-            <DishIngredients
-              dishId={original.id}
-              servings={original.servings_base}
-              status={original.ingredients_status}
-              onStatus={(ingredients_status) => setOriginal({ ...original, ingredients_status })}
-            />
-          ) : (
-            <p className="m-0 rounded-[14px] bg-bg px-3.5 py-3 text-[13.5px] text-ink-soft">
-              Guarda el plato y vuelve a abrirlo para añadir sus ingredientes.
-            </p>
-          )}
 
           <button
             type="button"

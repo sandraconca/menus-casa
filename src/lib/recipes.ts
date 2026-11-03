@@ -55,10 +55,17 @@ export function normalizeUnit(quantity: number, unit: string): { quantity: numbe
   return { quantity: Math.round(quantity * u.factor * 1000) / 1000, unit: u.unit }
 }
 
-/** "1,5 kg" → "1,5 kg" con coma; cantidades sin definir → "al gusto". */
+const FRACTIONS: Record<string, string> = { '0.25': '¼', '0.5': '½', '0.75': '¾' }
+
+/** "1500 g" → "1,5 kg"; "0,5 ud" → "½ ud"; cantidades sin definir → "al gusto". */
 export function formatQuantity(quantity: number | null, unit: Unit | null): string {
   if (quantity === null || unit === null) return 'al gusto'
   const n = (q: number) => q.toLocaleString('es-ES', { maximumFractionDigits: 2 })
+  if (unit === 'ud') {
+    const whole = Math.floor(quantity)
+    const frac = FRACTIONS[String(Math.round((quantity - whole) * 100) / 100)]
+    if (frac) return `${whole || ''}${frac} ud`
+  }
   if (unit === 'g' && quantity >= 1000) return `${n(quantity / 1000)} kg`
   if (unit === 'ml' && quantity >= 1000) return `${n(quantity / 1000)} l`
   return `${n(quantity)} ${unit}`
@@ -200,4 +207,68 @@ export function planRecipeImport(
     }
   }
   return plan
+}
+
+// ── Ficha y editor del plato ────────────────────────────────────────────────────
+
+/** Pasos de «Cómo se hace»: uno por línea, sin vacías ni la numeración que se haya escrito a mano. */
+export function recipeSteps(text: string | null): string[] {
+  return (text ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.trim().replace(/^\d+\s*[.)-]\s*/, '').trim())
+    .filter(Boolean)
+}
+
+/** En cuántos platos sale cada ingrediente (para el buscador de «Añadir ingrediente»). */
+export function usageCounts(links: Pick<DishIngredient, 'ingredient_id'>[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const l of links) counts.set(l.ingredient_id, (counts.get(l.ingredient_id) ?? 0) + 1)
+  return counts
+}
+
+/** Una fila del editor: `id` si ya estaba guardada; `qty` tal como se escribe; unit null = al gusto. */
+export type DraftRow = { id?: string; ingredientId: string; qty: string; unit: Unit | null; note: string | null }
+
+export const draftRow = (l: DishIngredient): DraftRow => ({
+  id: l.id,
+  ingredientId: l.ingredient_id,
+  qty: l.quantity === null ? '' : l.quantity.toLocaleString('es-ES', { maximumFractionDigits: 3, useGrouping: false }),
+  unit: l.quantity === null ? null : l.unit,
+  note: l.note,
+})
+
+export type RecipeChanges = {
+  inserts: { ingredientId: string; quantity: number | null; unit: Unit | null; note: string | null }[]
+  updates: { id: string; quantity: number | null; unit: Unit | null }[]
+  deletes: string[]
+  /** Filas con la cantidad mal escrita (por id de ingrediente). */
+  invalid: string[]
+}
+
+/** Qué guardar al pulsar «Guardar» en el editor: comparado con lo que había. */
+export function recipeChanges(saved: DishIngredient[], draft: DraftRow[]): RecipeChanges {
+  const out: RecipeChanges = { inserts: [], updates: [], deletes: [], invalid: [] }
+  const kept = new Set<string>()
+  for (const row of draft) {
+    let quantity: number | null = null
+    let unit: Unit | null = null
+    if (row.unit !== null) {
+      quantity = parseQuantity(row.qty)
+      unit = row.unit
+      if (quantity === null) {
+        out.invalid.push(row.ingredientId)
+        continue
+      }
+    }
+    if (!row.id) {
+      out.inserts.push({ ingredientId: row.ingredientId, quantity, unit, note: row.note })
+      continue
+    }
+    kept.add(row.id)
+    const before = saved.find((l) => l.id === row.id)
+    const beforeUnit = before?.quantity === null ? null : (before?.unit ?? null)
+    if (!before || before.quantity !== quantity || beforeUnit !== unit) out.updates.push({ id: row.id, quantity, unit })
+  }
+  out.deletes = saved.filter((l) => !kept.has(l.id) && !draft.some((r) => r.id === l.id)).map((l) => l.id)
+  return out
 }

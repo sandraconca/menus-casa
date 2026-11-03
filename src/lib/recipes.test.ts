@@ -9,7 +9,12 @@ import {
   parseQuantity,
   parseSection,
   planRecipeImport,
+  recipeChanges,
+  recipeSteps,
+  usageCounts,
   validateRecipeCsv,
+  type DishIngredient,
+  type DraftRow,
 } from './recipes'
 
 const HEADER = 'plato;ingrediente;cantidad;unidad;seccion;basico;nota'
@@ -34,7 +39,10 @@ describe('nombres y unidades', () => {
     expect(normalizeUnit(2, 'unidades')).toEqual({ quantity: 2, unit: 'ud' })
     expect(normalizeUnit(1, 'pizca')).toBeNull()
     expect(formatQuantity(1500, 'g')).toBe('1,5 kg')
-    expect(formatQuantity(0.5, 'ud')).toBe('0,5 ud')
+    expect(formatQuantity(0.5, 'ud')).toBe('½ ud')
+    expect(formatQuantity(1.25, 'ud')).toBe('1¼ ud')
+    expect(formatQuantity(0.3, 'ud')).toBe('0,3 ud')
+    expect(formatQuantity(12, 'ud')).toBe('12 ud')
     expect(formatQuantity(null, null)).toBe('al gusto')
   })
 
@@ -136,5 +144,43 @@ describe('planRecipeImport', () => {
     expect(plan.dishIds).toEqual([id('Tortilla francesa'), id('Lentejas')])
     expect(plan.rows).toHaveLength(4)
     expect(plan.reviewed).toEqual(['Cocido (pollo, verduras, garbanzos, fideos)'])
+  })
+})
+
+describe('ficha y editor', () => {
+  it('pasos: uno por línea, sin vacías ni numeración escrita a mano', () => {
+    expect(recipeSteps('1. Precalienta el horno.\r\n\n  2) Corta las patatas  \nHornea')).toEqual([
+      'Precalienta el horno.',
+      'Corta las patatas',
+      'Hornea',
+    ])
+    expect(recipeSteps(null)).toEqual([])
+    expect(recipeSteps('  \n ')).toEqual([])
+  })
+
+  it('en cuántos platos sale cada ingrediente', () => {
+    expect(usageCounts([{ ingredient_id: 'a' }, { ingredient_id: 'b' }, { ingredient_id: 'a' }])).toEqual(new Map([['a', 2], ['b', 1]]))
+  })
+
+  it('al guardar: añade, cambia y quita solo lo necesario; al gusto = sin cantidad', () => {
+    const saved: DishIngredient[] = [
+      { id: 'l1', dish_id: 'd', ingredient_id: 'cebolla', quantity: 0.5, unit: 'ud', note: null },
+      { id: 'l2', dish_id: 'd', ingredient_id: 'sal', quantity: null, unit: null, note: 'al gusto' },
+      { id: 'l3', dish_id: 'd', ingredient_id: 'arroz', quantity: 200, unit: 'g', note: null },
+      { id: 'l4', dish_id: 'd', ingredient_id: 'queso', quantity: 50, unit: 'g', note: null },
+    ]
+    const draft: DraftRow[] = [
+      { id: 'l1', ingredientId: 'cebolla', qty: '0,5', unit: 'ud', note: null },
+      { id: 'l2', ingredientId: 'sal', qty: '', unit: null, note: 'al gusto' },
+      { id: 'l3', ingredientId: 'arroz', qty: '250', unit: 'g', note: null },
+      { ingredientId: 'perejil', qty: '', unit: null, note: null },
+      { ingredientId: 'tomate', qty: '0', unit: 'g', note: null },
+    ]
+    expect(recipeChanges(saved, draft)).toEqual({
+      inserts: [{ ingredientId: 'perejil', quantity: null, unit: null, note: null }],
+      updates: [{ id: 'l3', quantity: 250, unit: 'g' }],
+      deletes: ['l4'],
+      invalid: ['tomate'],
+    })
   })
 })
