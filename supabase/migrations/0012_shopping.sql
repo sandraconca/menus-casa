@@ -2,11 +2,17 @@
 -- Lo que hay que comprar NO se guarda: la app lo calcula siempre desde el menú y las recetas. Aquí solo
 -- van las decisiones (ya tengo, en el carro, quitado, básico pedido) y lo añadido a mano, para que
 -- cambiar el menú actualice la lista sin perderlas.
+-- Se puede ejecutar más de una vez: lo que ya exista se deja como está.
 
-alter table weekly_menus add constraint weekly_menus_household_id_id unique (household_id, id);
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'weekly_menus_household_id_id') then
+    alter table weekly_menus add constraint weekly_menus_household_id_id unique (household_id, id);
+  end if;
+end $$;
 
 -- Una lista por menú semanal; se crea al tocar algo por primera vez.
-create table shopping_lists (
+create table if not exists shopping_lists (
   id uuid primary key default gen_random_uuid(),
   household_id uuid not null references households on delete cascade,
   menu_id uuid not null,
@@ -19,7 +25,7 @@ create table shopping_lists (
 );
 
 -- Decisiones por ingrediente de la lista.
-create table shopping_list_ingredients (
+create table if not exists shopping_list_ingredients (
   id uuid primary key default gen_random_uuid(),
   household_id uuid not null references households on delete cascade,
   list_id uuid not null,
@@ -45,7 +51,7 @@ create table shopping_list_ingredients (
 );
 
 -- Lo añadido a mano (papel de cocina, fruta…).
-create table shopping_list_extras (
+create table if not exists shopping_list_extras (
   id uuid primary key default gen_random_uuid(),
   household_id uuid not null references households on delete cascade,
   list_id uuid not null,
@@ -57,16 +63,19 @@ create table shopping_list_extras (
   foreign key (household_id, list_id) references shopping_lists (household_id, id) on delete cascade
 );
 
-create index shopping_list_extras_list on shopping_list_extras (list_id);
+create index if not exists shopping_list_extras_list on shopping_list_extras (list_id);
 
 alter table shopping_lists enable row level security;
 alter table shopping_list_ingredients enable row level security;
 alter table shopping_list_extras enable row level security;
 
+drop policy if exists shopping_lists_member on shopping_lists;
 create policy shopping_lists_member on shopping_lists for all
   using (is_member(household_id)) with check (is_member(household_id));
+drop policy if exists shopping_list_ingredients_member on shopping_list_ingredients;
 create policy shopping_list_ingredients_member on shopping_list_ingredients for all
   using (is_member(household_id)) with check (is_member(household_id));
+drop policy if exists shopping_list_extras_member on shopping_list_extras;
 create policy shopping_list_extras_member on shopping_list_extras for all
   using (is_member(household_id)) with check (is_member(household_id));
 
