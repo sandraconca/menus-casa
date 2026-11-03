@@ -1,7 +1,7 @@
 import { Outlet, useLocation } from 'react-router'
 import BottomNav from './BottomNav'
 
-// Pantallas con barra de navegación inferior: Inicio, Semana, Platos e Historial.
+// Pantallas con barra de navegación inferior: Inicio, Semana, Compra y Platos.
 export default function TabLayout() {
   const home = useLocation().pathname === '/'
   return (

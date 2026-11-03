@@ -92,7 +92,7 @@ reales sirven y con OK tras ver la muestra, catálogo y preferencias (fase 3) ·
 Simplificaciones: raciones y comensales = 2 sin selector; básicos fuera de la lista salvo que se pidan (sección
 plegada «¿Te falta algún básico?»); «Ya tengo» cubre todo con un toque (parcial en el detalle); lo comprado baja
 al final de su sección, atenuado; barra inferior Inicio · Semana · Compra · Platos y el Historial pasa a un
-recuadro de Inicio. Paso A hecho (ver especificación, sección 8).
+recuadro de Inicio. Pasos A y B hechos (ver especificación, secciones 8 y 9).
 
 Texto original:
 

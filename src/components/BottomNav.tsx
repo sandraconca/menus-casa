@@ -4,8 +4,8 @@ import Icon, { type IconName } from './Icon'
 const tabs: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Inicio', icon: 'inicio' },
   { to: '/semana', label: 'Semana', icon: 'semana' },
+  { to: '/compra', label: 'Compra', icon: 'compra' },
   { to: '/platos', label: 'Platos', icon: 'platos' },
-  { to: '/historial', label: 'Historial', icon: 'historial' },
 ]
 
 // `home` cambia el color del borde superior para que case con el fondo beige de Inicio.

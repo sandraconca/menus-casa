@@ -302,3 +302,26 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   sobrantes). Crea los ingredientes que falten (los existentes conservan sección y básico), sustituye la
   composición de los platos pendientes, no toca los revisados y deja los importados como pendientes.
 - «Pizza integral» (la genérica) queda desactivada en 0010.
+
+## 9. Lista de la compra sin catálogo (03/11/2026, paso B)
+
+- Migración `0012_shopping.sql`: `shopping_lists` (una por menú semanal, `diners` = 2 sin selector),
+  `shopping_list_ingredients` (decisiones por ingrediente: `have_qty`/`have_unit`/`have_all` = «ya tengo»,
+  `bought`/`bought_qty` = en el carro, `excluded` = quitado, `wanted` = básico pedido) y
+  `shopping_list_extras` (lo añadido a mano, con sección). RLS, grants y Realtime. La lista se crea al tocar algo.
+- Lo que pide el menú NO se guarda: `src/shopping/list.ts` (puro, con tests) lo recalcula siempre desde los huecos
+  planificados con plato (también pasados o bloqueados, y su acompañamiento; un plato repetido cuenta cada vez),
+  escalando cantidad × comensales / raciones del plato y sumando por ingrediente y unidad (g, ml y ud no se
+  mezclan). «Al gusto» queda sin cantidad. Recalcular no duplica ni descuenta dos veces.
+- Pendiente = máx(0, necesario − ya tengo). «Todo» guarda la necesidad de ese momento: si el menú pide más, la
+  diferencia vuelve a faltar. Con «al gusto» o varias unidades solo hay «Nada» o «Todo».
+- «En el carro» guarda lo que faltaba al marcarlo; si luego hace falta más, vuelve a «por coger» con aviso.
+- Pantalla `/compra?w=AAAA-MM-DD` (ListaCompra.dc.html; por defecto esta semana, y desde Semana la semana que se
+  ve): progreso, avisos de recetas por revisar y de platos sin ingredientes, secciones plegables (en el carro y
+  «ya lo tenéis» al final, atenuados), «¿Te falta algún básico?» (básicos que pide el menú), «Añadir algo» y
+  «Quitados (N)». Detalle del artículo en hoja inferior (DetalleArticulo.dc.html): de dónde sale (día, plato y
+  cantidad), «¿Tenéis ya en casa?» Nada / Una parte (− / +, de 1 en 1 en ud y de 50 en 50 en g y ml) / Todo,
+  «Hay que comprar», «Quitar de la lista» y «Hecho».
+- Barra inferior: Inicio · Semana · Compra · Platos. Historial se abre desde su recuadro de Inicio, con «volver».
+- Cada cambio guarda solo sus campos (upsert parcial): lo que toca el otro móvil en otro campo no se pisa; si los
+  dos tocan el mismo campo, gana el último.

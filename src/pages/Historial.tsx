@@ -70,9 +70,9 @@ export default function Historial() {
 
   return (
     <main className="flex flex-1 flex-col pb-6">
-      <PageHeader title="Historial" />
+      <PageHeader title="Historial" backTo="/" backLabel="Volver a Inicio" />
       {saved > 0 && (
-        <span className="-mt-2.5 px-4 pb-3 text-[13px] text-ink-soft">
+        <span className="-mt-1 pb-3 pl-[64px] text-[13px] text-ink-soft">
           {saved === 1 ? '1 semana guardada' : `${saved} semanas guardadas`}
         </span>
       )}

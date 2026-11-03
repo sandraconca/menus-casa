@@ -1,0 +1,215 @@
+// Hojas de la lista de la compra: detalle de un artículo (docs/mockup/DetalleArticulo.dc.html),
+// algo añadido a mano y «Añadir algo».
+import { useState, type FormEvent } from 'react'
+import { SECTIONS, formatQuantity, parseQuantity, type Section } from '../lib/recipes'
+import { dayShort } from '../lib/week'
+import { formatAmounts, haveDecision, type Decision, type Extra, type HaveMode, type Line } from '../shopping/list'
+import Sheet from './Sheet'
+
+const HAVE_OPTIONS: { value: HaveMode; label: string }[] = [
+  { value: 'nada', label: 'Nada' },
+  { value: 'parte', label: 'Una parte' },
+  { value: 'todo', label: 'Todo' },
+]
+const STEP = { g: 50, ml: 50, ud: 1 } as const
+const r3 = (n: number) => Math.round(n * 1000) / 1000
+const showNumber = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 3, useGrouping: false })
+
+const secondary = 'h-[52px] flex-1 rounded-2xl border border-[#DDE1E7] bg-surface text-[14.5px] font-bold text-[#3E4757]'
+const primary = 'h-[52px] flex-1 rounded-2xl bg-accent text-[15px] font-bold text-white disabled:opacity-60'
+
+type ItemProps = { line: Line; onDecide: (patch: Partial<Decision>) => void; onClose: () => void }
+
+export function ItemSheet({ line, onDecide, onClose }: ItemProps) {
+  const { need, single } = line
+  const unit = single?.unit
+  const [mode, setMode] = useState<HaveMode>(line.have)
+  const [qty, setQty] = useState(line.have === 'parte' && line.decision.have_qty !== null ? showNumber(line.decision.have_qty) : '')
+  const value = parseQuantity(qty) ?? 0
+
+  function setHave(next: HaveMode, amount = value) {
+    setMode(next)
+    if (next === 'parte' && single) {
+      // Primera vez: un paso (o la mitad, si la necesidad es menor).
+      const start = amount > 0 ? amount : STEP[single.unit] < single.quantity ? STEP[single.unit] : r3(single.quantity / 2)
+      setQty(showNumber(start))
+      onDecide(haveDecision(line, 'parte', start))
+    } else onDecide(haveDecision(line, next))
+  }
+
+  function step(delta: number) {
+    if (!single) return
+    const next = r3(Math.min(Math.max(value + delta, 0), single.quantity))
+    setQty(showNumber(next))
+    onDecide(haveDecision(line, 'parte', next))
+  }
+
+  const pendingText = line.pending.length || (need.toTaste && line.have !== 'todo') ? formatAmounts(line.pending, need.toTaste && line.have !== 'todo') : 'Nada'
+
+  return (
+    <Sheet label={need.ingredient.name} subtitle={need.ingredient.section} title={need.ingredient.name} onClose={onClose}>
+      <p className="m-0 text-[15px] font-semibold text-ink-soft">
+        Necesitáis <strong className="text-ink">{formatAmounts(need.amounts, need.toTaste)}</strong>
+      </p>
+
+      <h2 className="mt-[18px] mb-1 text-[13px] font-semibold text-ink-soft">De dónde sale</h2>
+      <ul className="m-0 list-none p-0">
+        {need.sources.map((s, i) => (
+          <li key={i} className="flex items-center gap-2.5 border-t border-[#EEF0F3] py-2 text-sm first:border-t-0">
+            <span className="w-[34px] shrink-0 text-xs font-bold text-ink-soft uppercase">{dayShort(s.date)}</span>
+            <span className="min-w-0 flex-1 font-semibold">{s.dishName}</span>
+            <span className="font-bold whitespace-nowrap">{formatQuantity(s.quantity, s.unit)}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mt-[18px] mb-2 text-[13px] font-semibold text-ink-soft">¿Tenéis ya en casa?</h2>
+      <div role="group" aria-label="Ya tengo" className="grid grid-cols-3 gap-1 rounded-[14px] bg-[#EEF0F3] p-1">
+        {HAVE_OPTIONS.filter((o) => o.value !== 'parte' || single).map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={mode === o.value}
+            onClick={() => setHave(o.value)}
+            className={`h-[42px] rounded-[10px] text-sm ${mode === o.value ? 'bg-surface font-bold text-ink' : 'font-semibold text-[#4A5262]'}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {!single && (
+        <p className="mt-2 mb-0 text-[12.5px] text-ink-soft">
+          {need.toTaste ? 'Va «al gusto»' : 'Va en varias unidades'}: solo «Nada» o «Todo».
+        </p>
+      )}
+
+      {mode === 'parte' && single && (
+        <div className="mt-2.5 flex items-center justify-between gap-3">
+          <label htmlFor="tenemos" className="text-sm text-[#3E4757]">
+            Tenemos
+          </label>
+          <div className="flex items-center gap-1.5">
+            <button type="button" aria-label="Menos" onClick={() => step(-STEP[single.unit])} className="h-11 w-11 rounded-xl border border-[#DDE1E7] text-xl font-semibold text-[#3E4757]">
+              −
+            </button>
+            <span className="flex items-baseline justify-center gap-1">
+              <input
+                id="tenemos"
+                inputMode="decimal"
+                value={qty}
+                onChange={(e) => setQty(e.target.value)}
+                onBlur={() => onDecide(haveDecision(line, 'parte', value))}
+                className="w-14 rounded-lg border border-transparent text-right text-base font-bold outline-none focus:border-[#DDE1E7]"
+              />
+              <span className="text-base font-bold">{unit}</span>
+            </span>
+            <button type="button" aria-label="Más" onClick={() => step(STEP[single.unit])} className="h-11 w-11 rounded-xl border border-[#DDE1E7] text-xl font-semibold text-[#3E4757]">
+              +
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-[14px] bg-[#E8F5EA] px-4 py-3.5 text-[#22562B]">
+        <span className="text-[15px] font-semibold">Hay que comprar</span>
+        <span className="text-right text-xl font-bold">{pendingText}</span>
+      </div>
+      <p className="mt-3 mb-0 flex min-h-[52px] items-center rounded-[14px] border-[1.5px] border-dashed border-[#C9CED6] px-3.5 py-2.5 text-[13px] leading-[1.4] text-ink-soft">
+        Producto de Mercadona y precio: llegarán más adelante.
+      </p>
+
+      <div className="mt-5 flex gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            onDecide({ excluded: true })
+            onClose()
+          }}
+          className={secondary}
+        >
+          Quitar de la lista
+        </button>
+        <button type="button" onClick={onClose} className={primary}>
+          Hecho
+        </button>
+      </div>
+    </Sheet>
+  )
+}
+
+type ExtraProps = { extra: Extra; onRemove: () => void; onClose: () => void }
+
+export function ExtraSheet({ extra, onRemove, onClose }: ExtraProps) {
+  return (
+    <Sheet label={extra.name} subtitle={extra.section} title={extra.name} onClose={onClose}>
+      <p className="m-0 text-sm text-ink-soft">Añadido a mano a la lista de esta semana.</p>
+      <div className="mt-5 flex gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            onRemove()
+            onClose()
+          }}
+          className={secondary}
+        >
+          Quitar de la lista
+        </button>
+        <button type="button" onClick={onClose} className={primary}>
+          Hecho
+        </button>
+      </div>
+    </Sheet>
+  )
+}
+
+type AddProps = { onAdd: (name: string, section: Section) => void; onClose: () => void }
+
+export function AddExtraSheet({ onAdd, onClose }: AddProps) {
+  const [name, setName] = useState('')
+  const [section, setSection] = useState<Section>('Otros')
+  const clean = name.trim().replace(/\s+/g, ' ')
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!clean) return
+    onAdd(clean, section)
+    onClose()
+  }
+
+  return (
+    <Sheet label="Añadir a la lista" title="Añadir a la lista" onClose={onClose}>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <input
+          aria-label="Qué añadir"
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Papel de cocina, plátanos…"
+          autoComplete="off"
+          className="h-12 rounded-[14px] border-[1.5px] border-accent px-3.5 text-base outline-none"
+        />
+        <div className="flex flex-col gap-2">
+          <span className="text-[13px] font-semibold text-[#3E4757]">Sección</span>
+          <div className="flex flex-wrap gap-2">
+            {SECTIONS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={section === s}
+                onClick={() => setSection(s)}
+                className={`h-11 rounded-full px-3.5 text-[13.5px] font-semibold ${
+                  section === s ? 'bg-ink text-white' : 'border border-[#E3E6EB] bg-surface text-ink'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+        <button type="submit" disabled={!clean} className={`${primary} flex-none`}>
+          Añadir
+        </button>
+      </form>
+    </Sheet>
+  )
+}

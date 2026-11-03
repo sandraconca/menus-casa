@@ -112,3 +112,11 @@ export async function listIngredientUses(householdId: string): Promise<{ ingredi
   if (error) fail('cargar los ingredientes', error)
   return data as { ingredient_id: string }[]
 }
+
+/** Ingredientes de varios platos a la vez (lista de la compra). */
+export async function listLinksForDishes(dishIds: string[]): Promise<DishIngredient[]> {
+  if (!dishIds.length) return []
+  const { data, error } = await supabase.from('dish_ingredients').select(LINK_COLUMNS).in('dish_id', dishIds)
+  if (error) fail('cargar los ingredientes de la semana', error)
+  return (data as DishIngredient[]).map((d) => ({ ...d, quantity: d.quantity === null ? null : Number(d.quantity) }))
+}

@@ -6,6 +6,7 @@ import { AuthProvider } from './lib/auth'
 import { supabaseConfigured } from './lib/supabase'
 import Ajustes from './pages/Ajustes'
 import EditarPlato from './pages/EditarPlato'
+import Compra from './pages/Compra'
 import Equilibrio from './pages/Equilibrio'
 import FichaPlato from './pages/FichaPlato'
 import Historial from './pages/Historial'
@@ -35,8 +36,8 @@ export default function App() {
           <Route element={<TabLayout />}>
             <Route index element={<Inicio />} />
             <Route path="semana" element={<Semana />} />
+            <Route path="compra" element={<Compra />} />
             <Route path="platos" element={<Platos />} />
-            <Route path="historial" element={<Historial />} />
           </Route>
           <Route element={<PlainLayout />}>
             <Route path="platos/nuevo" element={<PlatoForm />} />
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="platos/:id" element={<FichaPlato />} />
             <Route path="platos/:id/editar" element={<EditarPlato />} />
             <Route path="platos/:id/clasificacion" element={<PlatoForm />} />
+            <Route path="historial" element={<Historial />} />
             <Route path="historial/:week" element={<SemanaPasada />} />
             <Route path="equilibrio" element={<Equilibrio />} />
             <Route path="ajustes" element={<Ajustes />} />

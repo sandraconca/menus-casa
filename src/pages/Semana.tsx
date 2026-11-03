@@ -173,6 +173,15 @@ export default function Semana() {
             ))}
           </div>
 
+          <Link
+            to={`/compra?w=${weekStart}`}
+            className="mx-4 mt-3 flex min-h-14 items-center gap-3 rounded-2xl border border-[#ECEEF2] bg-surface px-3.5 py-2"
+          >
+            <Icon name="compra" size={36} className="text-icon-ink" />
+            <span className="flex-1 text-[15px] font-bold">Lista de la compra</span>
+            <ChevronRightIcon size={18} className="text-ink-soft" />
+          </Link>
+
           {canRegenerate && (
             <button
               onClick={week.generate}

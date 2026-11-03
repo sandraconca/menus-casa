@@ -4,13 +4,15 @@
 const sources = import.meta.glob<string>('../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true })
 
 export const ICON_NAMES = [
-  'inicio', 'semana', 'equilibrio', 'platos', 'historial', 'nuevo', 'ajustes', 'sugerencia',
+  'inicio', 'semana', 'compra', 'equilibrio', 'platos', 'historial', 'nuevo', 'ajustes', 'sugerencia',
   'pescado', 'carne', 'ave', 'embutido', 'huevo', 'legumbre', 'verdura', 'queso', 'otro',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
 // Los var() se pasan de atributo a style: en atributos de presentación no todos los navegadores los aceptan.
-const toStyle = (svg: string) => svg.replace(/fill="(var\([^"]+\))"/g, 'style="fill:$1"')
+// Fuera los <metadata>: algunos SVG traen un certificado enorme que acabaría en el texto de los enlaces.
+const toStyle = (svg: string) =>
+  svg.replace(/<metadata>[\s\S]*?<\/metadata>/g, '').replace(/fill="(var\([^"]+\))"/g, 'style="fill:$1"')
 
 const markup = new Map<string, string>(
   Object.entries(sources).map(([path, svg]) => [path.replace(/^.*\/(.+)\.svg$/, '$1'), toStyle(svg)]),
