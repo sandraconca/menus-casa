@@ -68,6 +68,17 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* iPhone: con letra de menos de 16 px, Safari amplía la página al tocar un campo y la deja descuadrada.
+   Solo en iOS (-webkit-touch-callout), para no cambiar el diseño en el ordenador. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 /* Iconos «tinta y acuarela» (components/Icon.tsx) */

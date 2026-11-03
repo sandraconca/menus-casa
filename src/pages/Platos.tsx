@@ -81,7 +81,7 @@ export default function Platos() {
           placeholder="Buscar plato"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none"
+          className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
         />
       </div>
 

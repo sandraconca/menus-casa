@@ -313,7 +313,7 @@ function LimitSelect({ value, label, onChange, muted }: { value: number | null; 
       aria-label={label}
       value={value === null ? 'null' : String(value)}
       onChange={(e) => onChange(e.target.value === 'null' ? null : Number(e.target.value))}
-      className={`h-11 rounded-[10px] border border-[#DDE1E7] px-3 text-sm font-bold text-ink ${muted ? 'bg-bg' : 'bg-surface'}`}
+      className={`h-11 rounded-[10px] border border-[#DDE1E7] px-3 text-base font-bold text-ink ${muted ? 'bg-bg' : 'bg-surface'}`}
     >
       {options.map((o) => (
         <option key={String(o)} value={o === null ? 'null' : String(o)}>

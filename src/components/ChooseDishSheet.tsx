@@ -155,7 +155,7 @@ export default function ChooseDishSheet({
                 placeholder="Escribe para elegir cualquier plato"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="min-w-0 flex-1 border-none bg-transparent text-[15px] text-ink outline-none"
+                className="min-w-0 flex-1 border-none bg-transparent text-base text-ink outline-none"
               />
             </label>
 
