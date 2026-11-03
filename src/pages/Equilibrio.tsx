@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { AlertIcon, CheckCircleIcon, ChevronLeftIcon, SlidersIcon } from '../components/icons'
 import { balanceRows, findFix, hardIssues, mainIssue } from '../lib/balance'
 import { useWeek } from '../lib/useWeek'
@@ -7,6 +7,8 @@ import { dayLong, isMonday, isoDate, mondayOf, weekRange } from '../lib/week'
 
 export default function Equilibrio() {
   const [params] = useSearchParams()
+  // Cambio recién hecho desde «Proponer» del Historial.
+  const change = (useLocation().state as { change?: string } | null)?.change
   const today = isoDate(new Date())
   const w = params.get('w')
   const weekStart = isMonday(w) ? w : mondayOf(today)
@@ -36,6 +38,12 @@ export default function Equilibrio() {
       {week.error && (
         <p role="alert" className="mx-4 mt-2 rounded-[14px] bg-[#FDECEA] px-3.5 py-3 text-sm text-[#8A1C12]">
           {week.error}
+        </p>
+      )}
+
+      {change && (
+        <p role="status" className="mx-4 mt-2 rounded-[14px] bg-[#E3F4E1] px-3.5 py-3 text-sm leading-[1.45] text-[#2C6A27]">
+          {change}
         </p>
       )}
 

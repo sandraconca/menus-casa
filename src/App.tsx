@@ -13,6 +13,7 @@ import Login from './pages/Login'
 import PlatoForm from './pages/PlatoForm'
 import Platos from './pages/Platos'
 import Semana from './pages/Semana'
+import SemanaPasada from './pages/SemanaPasada'
 
 export default function App() {
   if (!supabaseConfigured) {
@@ -38,6 +39,7 @@ export default function App() {
             <Route path="platos/nuevo" element={<PlatoForm />} />
             <Route path="platos/importar" element={<ImportarPlatos />} />
             <Route path="platos/:id" element={<PlatoForm />} />
+            <Route path="historial/:week" element={<SemanaPasada />} />
             <Route path="equilibrio" element={<Equilibrio />} />
             <Route path="ajustes" element={<Ajustes />} />
           </Route>

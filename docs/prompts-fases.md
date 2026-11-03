@@ -67,6 +67,21 @@ Enséñame 2 semanas de ejemplo generadas con esos platos y su puntuación desgl
   comidas fuera (default_slots) y exportar platos a CSV.
 - Sincronización en tiempo real con Supabase Realtime para que los dos móviles vean los cambios al momento.
 
+Orden acordado (03/11/2026): 2a Historial · 2b Ajustes · 2c Realtime, cada una con su commit.
+
+2a · Historial, además:
+- Con pocos datos: estado vacío ("Aún no hay semanas guardadas") y resumen "Últimas N semanas" con las que haya
+  (máx. 5). La semana en curso sale marcada "en curso" y no cuenta en el resumen.
+- "Proponer": abre la lista de huecos sin bloquear de la semana actual (o de la siguiente si a la actual le quedan
+  menos de 3 días); se elige el hueco, el plato queda bloqueado y se muestra el cambio en Equilibrio.
+
+2b · Ajustes, además:
+- Editor de excepciones de max_main_per_week: lista ingrediente + máximo (1, 2, 3 o sin límite), con añadir y
+  quitar filas.
+- Importancia baja/media/alta = pesos 3/6/12; si el peso actual no es uno de esos, se conserva el peso y se marca
+  la importancia más cercana.
+- Botón "Restaurar valores por defecto" en reglas, con confirmación.
+
 ---
 
 ## 3 · Lista de la compra (cuando haga falta)

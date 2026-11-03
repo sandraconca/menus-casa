@@ -1,5 +1,6 @@
 // Acceso a weekly_menus, menu_slots, rules y default_slots. Las políticas RLS limitan los datos al hogar.
 import type { HistoryEntry, Rule, Slot } from '../generator'
+import type { WeekRecord } from './history'
 import { supabase } from './supabase'
 import { addDays, type DefaultSlot } from './week'
 
@@ -88,7 +89,7 @@ export async function loadHistory(weekStart: string): Promise<HistoryEntry[]> {
 export async function createMenu(
   householdId: string,
   weekStart: string,
-  seed: number,
+  seed: number | null,
   score: number,
 ): Promise<Menu | null> {
   const { data, error } = await supabase
@@ -99,6 +100,37 @@ export async function createMenu(
   if (error?.code === '23505') return null
   if (error) fail('crear la semana', error)
   return data as Menu
+}
+
+/** La fila de la semana, creándola si no existe (también si el otro móvil la crea a la vez). */
+export async function ensureMenu(householdId: string, weekStart: string, score: number): Promise<Menu> {
+  const saved = await loadWeek(householdId, weekStart)
+  if (saved) return saved.menu
+  const created = await createMenu(householdId, weekStart, null, score)
+  if (created) return created
+  const again = await loadWeek(householdId, weekStart)
+  if (!again) throw new Error('No se ha podido crear la semana.')
+  return again.menu
+}
+
+/** Todas las semanas guardadas con sus huecos (para el Historial). */
+export async function listWeeks(householdId: string): Promise<WeekRecord[]> {
+  const { data: menus, error } = await supabase
+    .from('weekly_menus')
+    .select('id, week_start')
+    .eq('household_id', householdId)
+  if (error) fail('cargar el historial', error)
+  if (!menus.length) return []
+  const { data: rows, error: e2 } = await supabase
+    .from('menu_slots')
+    .select('menu_id, date, meal, status, dish_id, side_dish_id, locked')
+    .in('menu_id', menus.map((m) => m.id))
+  if (e2) fail('cargar el historial', e2)
+  return menus.map((m) => ({
+    menuId: m.id,
+    weekStart: m.week_start,
+    slots: (rows as (SlotRow & { menu_id: string })[]).filter((r) => r.menu_id === m.id).map(toSlot),
+  }))
 }
 
 /** Guarda huecos (inserta o actualiza por fecha y toma). */

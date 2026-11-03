@@ -125,3 +125,16 @@ export function cleanName(name: string): string {
 export function searchKey(text: string): string {
   return normalizeName(text).normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
+
+/** Color de relleno de cada categoría (cuadrícula y barras del Historial). */
+export const CATEGORY_FILL: Record<Category, string> = {
+  pescado: 'bg-cat-pescado',
+  carne: 'bg-cat-carne',
+  ave: 'bg-cat-ave',
+  embutido: 'bg-cat-embutido',
+  huevo: 'bg-cat-huevo',
+  legumbre: 'bg-cat-legumbre',
+  queso: 'bg-cat-queso',
+  verdura: 'bg-cat-verdura',
+  otro: 'bg-cat-otro',
+}
