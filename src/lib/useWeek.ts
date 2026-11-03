@@ -1,5 +1,5 @@
 // Estado de una semana del menú (Semana, Equilibrio e Inicio): carga, genera y guarda cambios.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { generateWeek, scoreWeek, slotKey, suggestAlternatives, type Rule, type Slot, type WeekInput } from '../generator'
 import { useHouseholdId } from './auth'
 import type { Dish } from './catalog'
@@ -14,6 +14,7 @@ import {
   saveSlots,
   type Menu,
 } from './menus'
+import { supabase } from './supabase'
 import { freezePast, isoDate, newWeekSlots, restoreLocks, type DefaultSlot } from './week'
 
 type Base = { dishes: Dish[]; rules: Rule[]; defaults: DefaultSlot[] }
@@ -52,6 +53,35 @@ export function useWeek(weekStart: string) {
     setDiscarded(new Map())
     reload().catch((e: Error) => setError(e.message))
   }, [reload])
+
+  // Cambios del otro móvil (Supabase Realtime, migración 0009): se recarga la semana. Los avisos llegan
+  // de uno en uno (también los de los propios cambios), así que se agrupan; si hay un guardado en
+  // marcha se espera a que termine.
+  const busyRef = useRef(false)
+  useEffect(() => {
+    busyRef.current = busy
+  }, [busy])
+  const menuId = week?.menu?.id ?? null
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const later = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => (busyRef.current ? later() : void reload().catch(() => {})), 400)
+    }
+    const channel = supabase.channel(`semana:${householdId}:${weekStart}`).on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'weekly_menus', filter: `household_id=eq.${householdId}` },
+      (p) => (p.new as { week_start?: string }).week_start === weekStart && later(),
+    )
+    if (menuId) {
+      channel.on('postgres_changes', { event: '*', schema: 'public', table: 'menu_slots', filter: `menu_id=eq.${menuId}` }, later)
+    }
+    channel.subscribe()
+    return () => {
+      clearTimeout(timer)
+      void supabase.removeChannel(channel)
+    }
+  }, [householdId, weekStart, menuId, reload])
 
   const input: WeekInput | null = useMemo(
     () => (base && week ? { dishes: base.dishes, rules: base.rules, history: week.history, slots: week.slots } : null),
