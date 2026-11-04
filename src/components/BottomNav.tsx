@@ -8,30 +8,26 @@ const tabs: { to: string; label: string; icon: IconName }[] = [
   { to: '/platos', label: 'Platos', icon: 'platos' },
 ]
 
-// `home` cambia el color del borde superior para que case con el fondo beige de Inicio.
-export default function BottomNav({ home = false }: { home?: boolean }) {
+// Barra inferior translúcida del rediseño premium.
+export default function BottomNav() {
   return (
     <nav
       aria-label="Principal"
-      className={`sticky bottom-0 mt-auto grid grid-cols-4 border-t bg-surface pb-[max(8px,env(safe-area-inset-bottom))] ${
-        home ? 'border-line-home' : 'border-[#ECEEF2]'
-      }`}
+      className="sticky bottom-0 z-30 mt-auto grid h-[84px] grid-cols-4 border-t border-[rgba(43,33,27,0.08)] bg-[rgba(255,252,247,0.88)] px-2 pt-1.5 pb-[max(30px,env(safe-area-inset-bottom))] backdrop-blur-[20px]"
     >
       {tabs.map(({ to, label, icon }) => (
         <NavLink
           key={to}
           to={to}
           end={to === '/'}
-          className={({ isActive }) =>
-            `flex h-[68px] flex-col items-center justify-center gap-0.5 text-xs ${
-              isActive ? 'font-bold text-accent' : 'font-semibold text-ink-soft'
-            }`
-          }
+          className="flex flex-col items-center justify-center gap-0"
         >
           {({ isActive }) => (
             <>
-              <Icon name={icon} size={30} wash={isActive} />
-              {label}
+              <Icon name={icon} size={28} wash={isActive} washColor="#F8E1E1" />
+              <span className={`text-[10.5px] leading-[1.2] ${isActive ? 'font-bold text-red' : 'font-semibold text-ink-muted'}`}>
+                {label}
+              </span>
             </>
           )}
         </NavLink>

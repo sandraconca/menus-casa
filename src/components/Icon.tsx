@@ -1,5 +1,6 @@
 // Iconos «tinta y acuarela» (src/assets/icons/README.md), pintados en línea para que funcionen
 // currentColor (trazo), --wash (mancha) y --accent (detalles de color).
+import type { CSSProperties } from 'react'
 
 const sources = import.meta.glob<string>('../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true })
 
@@ -23,12 +24,14 @@ type Props = {
   size?: number
   /** Mancha de acuarela detrás del dibujo. */
   wash?: boolean
+  /** Color de la mancha; si no se indica, se usa el de cada SVG. */
+  washColor?: string
   className?: string
   /** Texto alternativo; sin él, el icono es decorativo. */
   title?: string
 }
 
-export default function Icon({ name, size = 24, wash = true, className, title }: Props) {
+export default function Icon({ name, size = 24, wash = true, washColor, className, title }: Props) {
   return (
     <span
       role={title ? 'img' : undefined}
@@ -36,7 +39,7 @@ export default function Icon({ name, size = 24, wash = true, className, title }:
       aria-hidden={title ? undefined : true}
       data-wash={wash}
       className={`icon inline-block shrink-0 ${className ?? ''}`}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, ...(washColor ? { '--wash': washColor } : {}) } as CSSProperties}
       dangerouslySetInnerHTML={{ __html: markup.get(name) ?? '' }}
     />
   )
