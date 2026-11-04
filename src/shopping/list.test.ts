@@ -180,6 +180,29 @@ describe('ya tengo y en el carro', () => {
     })
   })
 
+  it('en el carro con varias unidades: guarda cada pendiente y se invalida si crece', () => {
+    const need: Need = {
+      ingredient: ing('mezcla'),
+      amounts: [
+        { unit: 'g', quantity: 100 },
+        { unit: 'ud', quantity: 2 },
+      ],
+      toTaste: false,
+      sources: [],
+    }
+    const line = lineOf(need)
+    const bought = decision(boughtDecision(line, true))
+    expect(bought.bought_amounts).toEqual([
+      { unit: 'g', quantity: 100 },
+      { unit: 'ud', quantity: 2 },
+    ])
+    const more: Need = { ...need, amounts: [
+      { unit: 'g', quantity: 150 },
+      { unit: 'ud', quantity: 2 },
+    ] }
+    expect(lineOf(more, bought)).toMatchObject({ bought: false, boughtStale: true })
+  })
+
   it('en el carro: si después hace falta más, deja de contar como cogido', () => {
     const line = lineOf(arroz)
     const bought = decision(boughtDecision(line, true))

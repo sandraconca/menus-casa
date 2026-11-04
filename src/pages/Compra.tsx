@@ -79,6 +79,17 @@ export default function Compra() {
   function toggle(item: Item) {
     if (item.kind === 'extra') return shop.toggleExtra(item.extra)
     const { line } = item
+    const group = purchaseByIngredient.get(line.need.ingredient.id)
+    // Un producto compartido se compra una vez: la marca de «en el carro» se aplica a todos sus
+    // ingredientes para que no queden envases/importes duplicados en la lista.
+    if (group && group.origins.length > 1) {
+      const next = !line.bought
+      for (const origin of group.origins) {
+        const other = allLines.find((l) => l.need.ingredient.id === origin.ingredientId)
+        if (other) shop.decide(other.need.ingredient.id, boughtDecision(other, next))
+      }
+      return
+    }
     shop.decide(line.need.ingredient.id, boughtDecision(line, !line.bought))
   }
 

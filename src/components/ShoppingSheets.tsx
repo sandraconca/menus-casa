@@ -233,7 +233,7 @@ function PurchaseBox({
 
       {canEquivalence && (
         <div className="mt-2 rounded-[10px] bg-[#F1F3F6] p-2.5">
-          <p className="m-0 text-[12.5px] font-semibold">Falta el peso de una pieza</p>
+          <p className="m-0 text-[12.5px] font-semibold">Falta la equivalencia de una pieza</p>
           <div className="mt-1.5 flex items-center gap-2">
             <span className="text-[12.5px] text-ink-soft">1 ud ≈</span>
             <input
