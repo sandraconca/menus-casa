@@ -1,64 +1,75 @@
 @import 'tailwindcss';
 
-@import '@fontsource/plus-jakarta-sans/latin-400.css';
-@import '@fontsource/plus-jakarta-sans/latin-500.css';
-@import '@fontsource/plus-jakarta-sans/latin-600.css';
-@import '@fontsource/plus-jakarta-sans/latin-700.css';
 @import '@fontsource/fredoka/latin-600.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
 
-/* Tokens de diseño sacados de docs/mockup/ */
+/* Tokens de docs/diseno-premium.md */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Inter', sans-serif;
 
-  /* Fondos */
-  --color-bg: #f7f8fa;
-  --color-bg-home: #f0ede9;
-  --color-surface: #ffffff;
-  --color-line-home: #e4dfd8;
+  --color-bg: #fbf4e4;
+  --color-bg-home: #fbf4e4;
+  --color-surface: #fffcf7;
+  --color-card: #fffcf7;
+  --color-line-home: #efe7db;
+  --color-hairline: #efe7db;
 
-  /* Acento y texto */
-  --color-accent: #d9472b;
-  --color-ink: #1d2433;
-  --color-ink-soft: #5b6475;
-  --color-ink-muted: #4a5262;
-  /* Tinta por defecto de los iconos «tinta y acuarela» */
-  --color-icon-ink: #2e2a28;
+  --color-accent: #a3132a;
+  --color-red: #a3132a;
+  --color-red-tint: #f8e1e1;
+  --color-blue: #2448b8;
+  --color-blue-tint: #e3e9f8;
+  --color-yellow: #e4be1a;
+  --color-yellow-tint: #fcf2cc;
+  --color-yellow-ink: #6b5210;
 
-  /* Título de Inicio */
-  --color-forest: #1e4d34;
-  --color-forest-soft: #2f6146;
+  --color-ink: #2b211b;
+  --color-ink-soft: #7b6d63;
+  --color-ink-muted: #9a8e85;
+  --color-icon-ink: #2b211b;
+  --color-secondary-ink: #4a3f37;
 
-  /* Etiquetas por proteína: fondo (tag-*) y texto (tag-*-ink) */
-  --color-tag-pescado: #e2f0fb;
-  --color-tag-pescado-ink: #1d5c87;
-  --color-tag-carne: #fce4ea;
-  --color-tag-carne-ink: #962744;
-  --color-tag-embutido: #f6e6f7;
-  --color-tag-embutido-ink: #7c2d86;
-  --color-tag-ave: #ffeed6;
-  --color-tag-ave-ink: #874a00;
-  --color-tag-huevo: #fff5c2;
-  --color-tag-huevo-ink: #6b5700;
-  --color-tag-legumbre: #e3f4e1;
-  --color-tag-legumbre-ink: #2c6a27;
-  --color-tag-verdura: #ddf4ec;
-  --color-tag-verdura-ink: #1c6650;
-  --color-tag-queso: #eeedf8;
-  --color-tag-queso-ink: #4b4790;
-  --color-tag-otro: #eef0f3;
-  --color-tag-otro-ink: #4a5262;
+  --color-forest: #a3132a;
+  --color-forest-soft: #7b6d63;
 
-  /* Colores sólidos por proteína (barras y cuadrícula del Historial) */
-  --color-cat-pescado: #5da7de;
-  --color-cat-ave: #f2a541;
-  --color-cat-carne: #e0607e;
-  --color-cat-embutido: #b86bc4;
-  --color-cat-huevo: #f5d04c;
-  --color-cat-legumbre: #6dbf5e;
-  --color-cat-verdura: #3db6a0;
-  --color-cat-queso: #8e88d8;
-  --color-cat-otro: #b8bec9;
+  --shadow-card: 0 1px 2px rgba(60, 40, 20, 0.06);
+  --shadow-card-lg: 0 1px 2px rgba(60, 40, 20, 0.06), 0 6px 20px rgba(60, 40, 20, 0.05);
+  --radius-card: 18px;
+  --radius-row: 16px;
+
+  /* Etiquetas y manchas por categoría */
+  --color-tag-pescado: #e5edf1;
+  --color-tag-pescado-ink: #2f5866;
+  --color-tag-carne: #f4e3e1;
+  --color-tag-carne-ink: #7a2a32;
+  --color-tag-embutido: #f1e1e6;
+  --color-tag-embutido-ink: #6e2e4a;
+  --color-tag-ave: #f6e6cf;
+  --color-tag-ave-ink: #7a5320;
+  --color-tag-huevo: #fbf0cf;
+  --color-tag-huevo-ink: #6b5210;
+  --color-tag-legumbre: #e3ecdf;
+  --color-tag-legumbre-ink: #3e5d34;
+  --color-tag-verdura: #e1eee7;
+  --color-tag-verdura-ink: #2c5c49;
+  --color-tag-queso: #f7edd2;
+  --color-tag-queso-ink: #6b4e1d;
+  --color-tag-otro: #eee8df;
+  --color-tag-otro-ink: #5a4a3f;
+
+  --color-cat-pescado: #5b8fa8;
+  --color-cat-ave: #c98a45;
+  --color-cat-carne: #b25a62;
+  --color-cat-embutido: #9b5e78;
+  --color-cat-huevo: #d4ae3a;
+  --color-cat-legumbre: #6e9a5b;
+  --color-cat-verdura: #4e9a7e;
+  --color-cat-queso: #b89b4e;
+  --color-cat-otro: #a89c90;
 }
 
 html,
@@ -69,6 +80,11 @@ body {
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 /* iPhone: con letra de menos de 16 px, Safari amplía la página al tocar un campo y la deja descuadrada.
