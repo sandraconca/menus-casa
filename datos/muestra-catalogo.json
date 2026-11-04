@@ -1,0 +1,1627 @@
+{
+  "generatedAt": "2026-11-04T09:48:31.564Z",
+  "source": {
+    "dataset": "datania/mercadona-catalog",
+    "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+    "date": "2026-11-02"
+  },
+  "items": [
+    {
+      "ingredient": "Macarrones",
+      "recipeUnit": "g",
+      "why": "Pasta seca por peso: el caso fácil.",
+      "product": {
+        "id": "6250",
+        "name": "Macarrón Hacendado",
+        "brand": "Hacendado",
+        "category": "Arroz, legumbres y pasta",
+        "shareUrl": "https://tienda.mercadona.es/product/6250/macarron-hacendado-paquete",
+        "format": {
+          "packaging": "Paquete",
+          "sellingMethod": "envase",
+          "size": 1,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 1000,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 1.2,
+          "packPriceApprox": false,
+          "referencePrice": 1.2,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.2,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/fb1aa0c038c08e68b8d2c7ac8900b9db.jpeg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/fb1aa0c038c08e68b8d2c7ac8900b9db.jpeg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/fb1aa0c038c08e68b8d2c7ac8900b9db.jpeg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:47:44.498Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 1.2,
+          "packPriceApprox": false,
+          "referencePrice": 1.2,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.2,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Macarrón Hacendado"
+      }
+    },
+    {
+      "ingredient": "Arroz basmati",
+      "recipeUnit": "g",
+      "why": "Arroz seco por peso.",
+      "product": {
+        "id": "5002",
+        "name": "Arroz basmati aromático Hacendado",
+        "brand": "Hacendado",
+        "category": "Arroz, legumbres y pasta",
+        "shareUrl": "https://tienda.mercadona.es/product/5002/arroz-basmati-aromatico-hacendado-paquete",
+        "format": {
+          "packaging": "Paquete",
+          "sellingMethod": "envase",
+          "size": 1,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 1000,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 2.1,
+          "packPriceApprox": false,
+          "referencePrice": 2.1,
+          "referenceFormat": "kg",
+          "bulkPrice": 2.1,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/ff02e0b326c0d33682f76e66cc825dda.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/ff02e0b326c0d33682f76e66cc825dda.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/ff02e0b326c0d33682f76e66cc825dda.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:47:46.804Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 2.1,
+          "packPriceApprox": false,
+          "referencePrice": 2.1,
+          "referenceFormat": "kg",
+          "bulkPrice": 2.1,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Arroz basmati aromático Hacendado"
+      }
+    },
+    {
+      "ingredient": "Huevos",
+      "recipeUnit": "ud",
+      "why": "Se vende por unidades (docena).",
+      "product": {
+        "id": "31504",
+        "name": "Huevos grandes L",
+        "brand": "",
+        "category": "Huevos, leche y mantequilla",
+        "shareUrl": "https://tienda.mercadona.es/product/31504/huevos-grandes-l-paquete",
+        "format": {
+          "packaging": "Paquete",
+          "sellingMethod": "envase",
+          "size": 12,
+          "sizeFormat": "ud",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 12,
+          "unit": "ud",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 3.05,
+          "packPriceApprox": false,
+          "referencePrice": 3.05,
+          "referenceFormat": "dc",
+          "bulkPrice": 0.25,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/707625e3e76b36f1834d56c1ed8aa8df.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/707625e3e76b36f1834d56c1ed8aa8df.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/707625e3e76b36f1834d56c1ed8aa8df.jpg?fit=crop&h=3600&w=3600",
+          "count": 3
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:47:49.143Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 3.05,
+          "packPriceApprox": false,
+          "referencePrice": 3.05,
+          "referenceFormat": "dc",
+          "bulkPrice": 0.25,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Huevos grandes L"
+      }
+    },
+    {
+      "ingredient": "Cebolla",
+      "recipeUnit": "ud",
+      "why": "La receta pide piezas y la tienda vende mallas por kilo.",
+      "product": {
+        "id": "69089",
+        "name": "Cebollas",
+        "brand": null,
+        "category": "Fruta y verdura",
+        "shareUrl": "https://tienda.mercadona.es/product/69089/cebollas-malla",
+        "format": {
+          "packaging": "Malla",
+          "sellingMethod": "envase",
+          "size": 1,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 1000,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 1.5,
+          "packPriceApprox": false,
+          "referencePrice": 1.5,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.5,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/d950590e426dca5e9531e1ff2809edb4.jpeg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/d950590e426dca5e9531e1ff2809edb4.jpeg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/d950590e426dca5e9531e1ff2809edb4.jpeg?fit=crop&h=3600&w=3600",
+          "count": 3
+        }
+      },
+      "conversion": {
+        "mode": "revisar",
+        "reason": "La receta cuenta unidades y el envase va por g: falta saber cuánto pesa una pieza."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:47:51.545Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 1.5,
+          "packPriceApprox": false,
+          "referencePrice": 1.5,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.5,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Cebollas"
+      }
+    },
+    {
+      "ingredient": "Pimiento rojo",
+      "recipeUnit": "ud",
+      "why": "Verdura por pieza con peso aproximado.",
+      "product": {
+        "id": "69310",
+        "name": "Pimiento rojo",
+        "brand": "",
+        "category": "Fruta y verdura",
+        "shareUrl": "https://tienda.mercadona.es/product/69310/pimiento-rojo-pieza",
+        "format": {
+          "packaging": "Pieza",
+          "sellingMethod": "envase",
+          "size": 0.3,
+          "sizeFormat": "kg",
+          "approxSize": true,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 300,
+          "unit": "g",
+          "basis": "peso aproximado"
+        },
+        "price": {
+          "packPrice": 0.87,
+          "packPriceApprox": true,
+          "referencePrice": 2.9,
+          "referenceFormat": "kg",
+          "bulkPrice": 2.9,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/6a280610f9bfadf9b78b2197c21acfae.jpeg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/6a280610f9bfadf9b78b2197c21acfae.jpeg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/6a280610f9bfadf9b78b2197c21acfae.jpeg?fit=crop&h=3600&w=3600",
+          "count": 1
+        }
+      },
+      "conversion": {
+        "mode": "aproximada",
+        "reason": "1 pieza = 1 unidad de la receta; el peso y el precio son aproximados."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:47:53.641Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 0.87,
+          "packPriceApprox": true,
+          "referencePrice": 2.9,
+          "referenceFormat": "kg",
+          "bulkPrice": 2.9,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Pimiento rojo"
+      }
+    },
+    {
+      "ingredient": "Aguacate",
+      "recipeUnit": "ud",
+      "why": "Fruta por pieza con peso aproximado.",
+      "product": {
+        "id": "3830",
+        "name": "Aguacate",
+        "brand": "",
+        "category": "Fruta y verdura",
+        "shareUrl": "https://tienda.mercadona.es/product/3830/aguacate-pieza",
+        "format": {
+          "packaging": "Pieza",
+          "sellingMethod": "envase",
+          "size": 0.21,
+          "sizeFormat": "kg",
+          "approxSize": true,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 210,
+          "unit": "g",
+          "basis": "peso aproximado"
+        },
+        "price": {
+          "packPrice": 1.18,
+          "packPriceApprox": true,
+          "referencePrice": 5.6,
+          "referenceFormat": "kg",
+          "bulkPrice": 5.6,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/b1dee7e254871996d81c69a656fa4304.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/b1dee7e254871996d81c69a656fa4304.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/b1dee7e254871996d81c69a656fa4304.jpg?fit=crop&h=3600&w=3600",
+          "count": 1
+        }
+      },
+      "conversion": {
+        "mode": "aproximada",
+        "reason": "1 pieza = 1 unidad de la receta; el peso y el precio son aproximados."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:47:55.852Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 1.18,
+          "packPriceApprox": true,
+          "referencePrice": 5.6,
+          "referenceFormat": "kg",
+          "bulkPrice": 5.6,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Aguacate"
+      }
+    },
+    {
+      "ingredient": "Tomate cherry",
+      "recipeUnit": "g",
+      "why": "Bandeja de peso fijo.",
+      "product": {
+        "id": "69990",
+        "name": "Tomates cherry",
+        "brand": null,
+        "category": "Fruta y verdura",
+        "shareUrl": "https://tienda.mercadona.es/product/69990/tomates-cherry-bandeja",
+        "format": {
+          "packaging": "Bandeja",
+          "sellingMethod": "envase",
+          "size": 0.5,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 500,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 2.2,
+          "packPriceApprox": false,
+          "referencePrice": 4.4,
+          "referenceFormat": "kg",
+          "bulkPrice": 4.4,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/686833b9bfd1cc7f410c39199a347a85.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/686833b9bfd1cc7f410c39199a347a85.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/686833b9bfd1cc7f410c39199a347a85.jpg?fit=crop&h=3600&w=3600",
+          "count": 3
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:47:58.070Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 2.2,
+          "packPriceApprox": false,
+          "referencePrice": 4.4,
+          "referenceFormat": "kg",
+          "bulkPrice": 4.4,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Tomates cherry"
+      }
+    },
+    {
+      "ingredient": "Patatas",
+      "recipeUnit": "g",
+      "why": "Malla grande: sobra mucho para una semana.",
+      "product": {
+        "id": "69166",
+        "name": "Patatas",
+        "brand": null,
+        "category": "Fruta y verdura",
+        "shareUrl": "https://tienda.mercadona.es/product/69166/patatas-malla",
+        "format": {
+          "packaging": "Malla",
+          "sellingMethod": "envase",
+          "size": 3,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 3000,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 4.65,
+          "packPriceApprox": false,
+          "referencePrice": 1.55,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.55,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/9a13af8fac3aa3f71d6b8098d7e9b176.jpeg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/9a13af8fac3aa3f71d6b8098d7e9b176.jpeg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/9a13af8fac3aa3f71d6b8098d7e9b176.jpeg?fit=crop&h=3600&w=3600",
+          "count": 3
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:00.677Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 4.65,
+          "packPriceApprox": false,
+          "referencePrice": 1.55,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.55,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Patatas"
+      }
+    },
+    {
+      "ingredient": "Albóndigas de cerdo",
+      "recipeUnit": "ud",
+      "why": "La receta cuenta albóndigas; la bandeja dice cuántas trae.",
+      "product": {
+        "id": "2871",
+        "name": "Albóndigas de cerdo",
+        "brand": null,
+        "category": "Carne",
+        "shareUrl": "https://tienda.mercadona.es/product/2871/albondigas-cerdo-bandeja",
+        "format": {
+          "packaging": "Bandeja",
+          "sellingMethod": "envase",
+          "size": 0.84,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": 24,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 840,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 4.55,
+          "packPriceApprox": false,
+          "referencePrice": 5.417,
+          "referenceFormat": "kg",
+          "bulkPrice": 5.42,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/087eaf211a0fc38ef1ced35ff9b44a18.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/087eaf211a0fc38ef1ced35ff9b44a18.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/087eaf211a0fc38ef1ced35ff9b44a18.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "La ficha dice que trae 24 unidades."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:02.878Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 4.55,
+          "packPriceApprox": false,
+          "referencePrice": 5.417,
+          "referenceFormat": "kg",
+          "bulkPrice": 5.42,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Albóndigas de cerdo"
+      }
+    },
+    {
+      "ingredient": "Pechuga de pollo",
+      "recipeUnit": "g",
+      "why": "Carne de peso variable: el precio del envase es aproximado.",
+      "product": {
+        "id": "2787",
+        "name": "Filetes pechuga de pollo",
+        "brand": null,
+        "category": "Carne",
+        "shareUrl": "https://tienda.mercadona.es/product/2787/filetes-pechuga-pollo-bandeja",
+        "format": {
+          "packaging": "Bandeja",
+          "sellingMethod": "envase",
+          "size": 0.56,
+          "sizeFormat": "kg",
+          "approxSize": true,
+          "variableWeight": true,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 560,
+          "unit": "g",
+          "basis": "peso aproximado"
+        },
+        "price": {
+          "packPrice": 4.31,
+          "packPriceApprox": true,
+          "referencePrice": 7.7,
+          "referenceFormat": "kg",
+          "bulkPrice": 7.7,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/cfbe3b741d3a64cc637efe0c7bf0bb93.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/cfbe3b741d3a64cc637efe0c7bf0bb93.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/cfbe3b741d3a64cc637efe0c7bf0bb93.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "aproximada",
+        "reason": "Peso variable: el contenido y el precio del envase son aproximados."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:05.079Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 4.31,
+          "packPriceApprox": true,
+          "referencePrice": 7.7,
+          "referenceFormat": "kg",
+          "bulkPrice": 7.7,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Filetes pechuga de pollo"
+      }
+    },
+    {
+      "ingredient": "Carne picada mixta",
+      "recipeUnit": "g",
+      "why": "Bandeja de peso fijo.",
+      "product": {
+        "id": "2869",
+        "name": "Preparado de carne picada vacuno y cerdo",
+        "brand": null,
+        "category": "Carne",
+        "shareUrl": "https://tienda.mercadona.es/product/2869/preparado-carne-picada-vacuno-cerdo-bandeja",
+        "format": {
+          "packaging": "Bandeja",
+          "sellingMethod": "envase",
+          "size": 0.5,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 500,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 4.1,
+          "packPriceApprox": false,
+          "referencePrice": 8.2,
+          "referenceFormat": "kg",
+          "bulkPrice": 8.2,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/3ff4619c75302a2ae20831ae3ffe6c1c.jpeg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/3ff4619c75302a2ae20831ae3ffe6c1c.jpeg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/3ff4619c75302a2ae20831ae3ffe6c1c.jpeg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:07.348Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 4.1,
+          "packPriceApprox": false,
+          "referencePrice": 8.2,
+          "referenceFormat": "kg",
+          "bulkPrice": 8.2,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Preparado de carne picada vacuno y cerdo"
+      }
+    },
+    {
+      "ingredient": "Salmón fresco",
+      "recipeUnit": "g",
+      "why": "Pescado de peso variable.",
+      "product": {
+        "id": "87204",
+        "name": "Porción de  salmón",
+        "brand": "",
+        "category": "Marisco y pescado",
+        "shareUrl": "https://tienda.mercadona.es/product/87204/filete-salmon-bandeja",
+        "format": {
+          "packaging": "Bandeja",
+          "sellingMethod": "envase",
+          "size": 0.35,
+          "sizeFormat": "kg",
+          "approxSize": true,
+          "variableWeight": true,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 350,
+          "unit": "g",
+          "basis": "peso aproximado"
+        },
+        "price": {
+          "packPrice": 8.22,
+          "packPriceApprox": true,
+          "referencePrice": 23.5,
+          "referenceFormat": "kg",
+          "bulkPrice": 23.5,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/b072fbeed617fa30e152c33cd8eb8fbb.jpeg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/b072fbeed617fa30e152c33cd8eb8fbb.jpeg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/b072fbeed617fa30e152c33cd8eb8fbb.jpeg?fit=crop&h=3600&w=3600",
+          "count": 3
+        }
+      },
+      "conversion": {
+        "mode": "aproximada",
+        "reason": "Peso variable: el contenido y el precio del envase son aproximados."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:09.545Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 8.22,
+          "packPriceApprox": true,
+          "referencePrice": 23.5,
+          "referenceFormat": "kg",
+          "bulkPrice": 23.5,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Porción de  salmón"
+      }
+    },
+    {
+      "ingredient": "Atún al natural",
+      "recipeUnit": "g",
+      "why": "Multipack de latas con peso escurrido.",
+      "product": {
+        "id": "18018",
+        "name": "Atún claro al natural Hacendado",
+        "brand": "Hacendado",
+        "category": "Conservas, caldos y cremas",
+        "shareUrl": "https://tienda.mercadona.es/product/18018/atun-claro-natural-hacendado",
+        "format": {
+          "packaging": null,
+          "sellingMethod": "envase",
+          "size": 0.48,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": true,
+          "packSize": 0.06,
+          "totalUnits": 6,
+          "drainedWeight": 0.36,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 360,
+          "unit": "g",
+          "basis": "peso escurrido"
+        },
+        "price": {
+          "packPrice": 4.2,
+          "packPriceApprox": false,
+          "referencePrice": 11.667,
+          "referenceFormat": "kg",
+          "bulkPrice": 8.75,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/956d1c5ec266d8ac6c94e6aa70335047.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/956d1c5ec266d8ac6c94e6aa70335047.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/956d1c5ec266d8ac6c94e6aa70335047.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Se cuenta el peso escurrido, no el neto."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:11.743Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 4.2,
+          "packPriceApprox": false,
+          "referencePrice": 11.667,
+          "referenceFormat": "kg",
+          "bulkPrice": 8.75,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Atún claro al natural Hacendado"
+      }
+    },
+    {
+      "ingredient": "Garbanzo cocido",
+      "recipeUnit": "g",
+      "why": "Tarro con peso escurrido.",
+      "product": {
+        "id": "26029",
+        "name": "Garbanzo cocido Hacendado",
+        "brand": "Hacendado",
+        "category": "Arroz, legumbres y pasta",
+        "shareUrl": "https://tienda.mercadona.es/product/26029/garbanzo-cocido-hacendado-tarro",
+        "format": {
+          "packaging": "Tarro",
+          "sellingMethod": "envase",
+          "size": 0.57,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": 0.4,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 400,
+          "unit": "g",
+          "basis": "peso escurrido"
+        },
+        "price": {
+          "packPrice": 0.8,
+          "packPriceApprox": false,
+          "referencePrice": 2,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.4,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/b8b807948038c4b64791632f799e9bd8.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/b8b807948038c4b64791632f799e9bd8.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/b8b807948038c4b64791632f799e9bd8.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Se cuenta el peso escurrido, no el neto."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:13.953Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 0.8,
+          "packPriceApprox": false,
+          "referencePrice": 2,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.4,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Garbanzo cocido Hacendado"
+      }
+    },
+    {
+      "ingredient": "Tomate triturado",
+      "recipeUnit": "g",
+      "why": "Conserva de peso fijo.",
+      "product": {
+        "id": "16043",
+        "name": "Tomate triturado Hacendado",
+        "brand": "Hacendado",
+        "category": "Conservas, caldos y cremas",
+        "shareUrl": "https://tienda.mercadona.es/product/16043/tomate-triturado-hacendado-freir-bote",
+        "format": {
+          "packaging": "Bote",
+          "sellingMethod": "envase",
+          "size": 0.8,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 800,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 1,
+          "packPriceApprox": false,
+          "referencePrice": 1.25,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.25,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/117a2a2230b103f17b50e07a73a8fc38.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/117a2a2230b103f17b50e07a73a8fc38.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/117a2a2230b103f17b50e07a73a8fc38.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:16.135Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 1,
+          "packPriceApprox": false,
+          "referencePrice": 1.25,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.25,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Tomate triturado Hacendado"
+      }
+    },
+    {
+      "ingredient": "Queso feta",
+      "recipeUnit": "g",
+      "why": "Queso en salmuera con peso escurrido.",
+      "product": {
+        "id": "51197",
+        "name": "Queso feta mezcla Hacendado en dados",
+        "brand": "Hacendado",
+        "category": "Charcutería y quesos",
+        "shareUrl": "https://tienda.mercadona.es/product/51197/queso-feta-mezcla-hacendado-dados-tarrina",
+        "format": {
+          "packaging": "Tarrina",
+          "sellingMethod": "envase",
+          "size": 0.37,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": 0.15,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 150,
+          "unit": "g",
+          "basis": "peso escurrido"
+        },
+        "price": {
+          "packPrice": 2.4,
+          "packPriceApprox": false,
+          "referencePrice": 16,
+          "referenceFormat": "kg",
+          "bulkPrice": 6.49,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/32a48eaa259c9728b5f4e60333eb2fea.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/32a48eaa259c9728b5f4e60333eb2fea.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/32a48eaa259c9728b5f4e60333eb2fea.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Se cuenta el peso escurrido, no el neto."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:18.592Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 2.4,
+          "packPriceApprox": false,
+          "referencePrice": 16,
+          "referenceFormat": "kg",
+          "bulkPrice": 6.49,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Queso feta mezcla Hacendado en dados"
+      }
+    },
+    {
+      "ingredient": "Nata líquida para cocinar",
+      "recipeUnit": "ml",
+      "why": "Líquido en pack de 3 briks.",
+      "product": {
+        "id": "10199",
+        "name": "Nata ligera para cocinar Hacendado",
+        "brand": "Hacendado",
+        "category": "Huevos, leche y mantequilla",
+        "shareUrl": "https://tienda.mercadona.es/product/10199/nata-ligera-cocinar-hacendado-pack-3",
+        "format": {
+          "packaging": "Pack-3",
+          "sellingMethod": "envase",
+          "size": 0.6,
+          "sizeFormat": "l",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": true,
+          "packSize": 0.2,
+          "totalUnits": 3,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 600,
+          "unit": "ml",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 1.85,
+          "packPriceApprox": false,
+          "referencePrice": 3.084,
+          "referenceFormat": "L",
+          "bulkPrice": 3.08,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/a6cdade0714ab23e58433866c28b32a5.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/a6cdade0714ab23e58433866c28b32a5.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/a6cdade0714ab23e58433866c28b32a5.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:20.872Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 1.85,
+          "packPriceApprox": false,
+          "referencePrice": 3.084,
+          "referenceFormat": "L",
+          "bulkPrice": 3.08,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Nata ligera para cocinar Hacendado"
+      }
+    },
+    {
+      "ingredient": "Caldo de verduras",
+      "recipeUnit": "ml",
+      "why": "Líquido en brik de litro.",
+      "product": {
+        "id": "18480",
+        "name": "Caldo de verduras casero Gallina blanca",
+        "brand": "Gallina blanca",
+        "category": "Conservas, caldos y cremas",
+        "shareUrl": "https://tienda.mercadona.es/product/18480/caldo-verduras-casero-gallina-blanca-brik",
+        "format": {
+          "packaging": "Brik",
+          "sellingMethod": "envase",
+          "size": 1,
+          "sizeFormat": "l",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 1000,
+          "unit": "ml",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 1.8,
+          "packPriceApprox": false,
+          "referencePrice": 1.8,
+          "referenceFormat": "L",
+          "bulkPrice": 1.8,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/b283b11cc154409be6e4f6e21bc191b1.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/b283b11cc154409be6e4f6e21bc191b1.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/b283b11cc154409be6e4f6e21bc191b1.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:23.116Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 1.8,
+          "packPriceApprox": false,
+          "referencePrice": 1.8,
+          "referenceFormat": "L",
+          "bulkPrice": 1.8,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Caldo de verduras casero Gallina blanca"
+      }
+    },
+    {
+      "ingredient": "Edamame",
+      "recipeUnit": "g",
+      "why": "Congelado por peso.",
+      "product": {
+        "id": "70740",
+        "name": "Edamame soja verde Hacendado ultracongelada",
+        "brand": "Hacendado",
+        "category": "Congelados",
+        "shareUrl": "https://tienda.mercadona.es/product/70740/edamame-soja-verde-hacendado-ultracongelada-paquete",
+        "format": {
+          "packaging": "Paquete",
+          "sellingMethod": "envase",
+          "size": 0.5,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 500,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 1.75,
+          "packPriceApprox": false,
+          "referencePrice": 3.5,
+          "referenceFormat": "kg",
+          "bulkPrice": 3.5,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/27f612682e80ebb45cef1f645911e827.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/27f612682e80ebb45cef1f645911e827.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/27f612682e80ebb45cef1f645911e827.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "Misma unidad que la receta y contenido fijo."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:25.370Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 1.75,
+          "packPriceApprox": false,
+          "referencePrice": 3.5,
+          "referenceFormat": "kg",
+          "bulkPrice": 3.5,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Edamame soja verde Hacendado ultracongelada"
+      }
+    },
+    {
+      "ingredient": "Arroz blanco congelado",
+      "recipeUnit": "ud",
+      "why": "Congelado: la receta cuenta bolsitas.",
+      "product": {
+        "id": "61302",
+        "name": "Arroz para microondas Hacendado ultracongelado",
+        "brand": "Hacendado",
+        "category": "Congelados",
+        "shareUrl": "https://tienda.mercadona.es/product/61302/arroz-precocido-hacendado-ultracongelado-paquete",
+        "format": {
+          "packaging": "Paquete",
+          "sellingMethod": "envase",
+          "size": 1,
+          "sizeFormat": "kg",
+          "approxSize": false,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": 0.167,
+          "totalUnits": 6,
+          "drainedWeight": null,
+          "minAmount": null,
+          "step": null
+        },
+        "usable": {
+          "quantity": 1000,
+          "unit": "g",
+          "basis": "contenido"
+        },
+        "price": {
+          "packPrice": 1.9,
+          "packPriceApprox": false,
+          "referencePrice": 1.9,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.9,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/6e9554aa659c51ead8bc8f8a4ff4cfda.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/6e9554aa659c51ead8bc8f8a4ff4cfda.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/6e9554aa659c51ead8bc8f8a4ff4cfda.jpg?fit=crop&h=3600&w=3600",
+          "count": 2
+        }
+      },
+      "conversion": {
+        "mode": "automática",
+        "reason": "La ficha dice que trae 6 unidades."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:27.561Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": 1.9,
+          "packPriceApprox": false,
+          "referencePrice": 1.9,
+          "referenceFormat": "kg",
+          "bulkPrice": 1.9,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Arroz para microondas Hacendado ultracongelado"
+      }
+    },
+    {
+      "ingredient": "Gambón crudo congelado",
+      "recipeUnit": "g",
+      "why": "Congelado a granel: se pide por peso.",
+      "product": {
+        "id": "24147",
+        "name": "Gambón congelado",
+        "brand": "",
+        "category": "Congelados › Marisco y pescado",
+        "shareUrl": "https://tienda.mercadona.es/product/24147/gambon-congelado-granel",
+        "format": {
+          "packaging": "Granel",
+          "sellingMethod": "granel",
+          "size": null,
+          "sizeFormat": "kg",
+          "approxSize": true,
+          "variableWeight": false,
+          "isPack": false,
+          "packSize": null,
+          "totalUnits": null,
+          "drainedWeight": null,
+          "minAmount": 0.15,
+          "step": 0.15
+        },
+        "usable": {
+          "quantity": null,
+          "unit": null,
+          "basis": "a granel: se pide el peso"
+        },
+        "price": {
+          "packPrice": null,
+          "packPriceApprox": true,
+          "referencePrice": 12.95,
+          "referenceFormat": "kg",
+          "bulkPrice": 12.95,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "availability": {
+          "published": true,
+          "unavailableFrom": null,
+          "unavailableWeekdays": [],
+          "status": null
+        },
+        "photos": {
+          "thumbnail": "https://prod-mercadona.imgix.net/images/8a6cce24488444736497d91a7a5ec404.jpg?fit=crop&h=300&w=300",
+          "regular": "https://prod-mercadona.imgix.net/images/8a6cce24488444736497d91a7a5ec404.jpg?fit=crop&h=600&w=600",
+          "zoom": "https://prod-mercadona.imgix.net/images/8a6cce24488444736497d91a7a5ec404.jpg?fit=crop&h=3600&w=3600",
+          "count": 3
+        }
+      },
+      "conversion": {
+        "mode": "aproximada",
+        "reason": "Se pide por peso (mínimo 0,15 kg, de 0,15 en 0,15); el peso servido varía."
+      },
+      "source": {
+        "dataset": "datania/mercadona-catalog",
+        "revision": "a4300ad31298aee5075b493d22e4e9fdc0eec8d3",
+        "date": "2026-11-02",
+        "warehouse": "desconocido"
+      },
+      "live": {
+        "checkedAt": "2026-11-04T09:48:29.752Z",
+        "ok": true,
+        "published": true,
+        "price": {
+          "packPrice": null,
+          "packPriceApprox": true,
+          "referencePrice": 12.95,
+          "referenceFormat": "kg",
+          "bulkPrice": 12.95,
+          "previousPackPrice": null,
+          "currency": "EUR"
+        },
+        "name": "Gambón congelado"
+      }
+    }
+  ]
+}

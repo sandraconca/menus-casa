@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import PlainLayout from './components/PlainLayout'
 import RequireAuth, { Notice } from './components/RequireAuth'
@@ -19,6 +20,9 @@ import Platos from './pages/Platos'
 import Semana from './pages/Semana'
 import SemanaPasada from './pages/SemanaPasada'
 
+// Muestra del catálogo (paso C1): solo con npm run dev; en el build esta rama desaparece.
+const MuestraCatalogo = import.meta.env.DEV ? lazy(() => import('./pages/dev/MuestraCatalogo')) : null
+
 export default function App() {
   if (!supabaseConfigured) {
     return (
@@ -32,6 +36,9 @@ export default function App() {
     <AuthProvider>
       <Routes>
         <Route path="login" element={<Login />} />
+        {MuestraCatalogo && (
+          <Route path="dev/muestra" element={<Suspense fallback={null}><MuestraCatalogo /></Suspense>} />
+        )}
         <Route element={<RequireAuth />}>
           <Route element={<TabLayout />}>
             <Route index element={<Inicio />} />
