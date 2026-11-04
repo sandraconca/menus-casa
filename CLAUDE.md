@@ -4,8 +4,8 @@
 PWA (web instalable en el móvil) para que una pareja organice el menú semanal de comidas y cenas.
 A partir de una base de platos clasificados, genera una semana equilibrada y variada.
 Usuarias/os: 2 personas, cada una desde su móvil (iPhone o Android), datos sincronizados.
-Alcance actual: menú, recetas, lista con catálogo de Mercadona (A, B y C2 publicados) y D1-D4 en local.
-D2-D4 dependen de la migración 0015, que aún no está aplicada; no se publican hasta confirmarlo.
+Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2 y D1-D4 publicados).
+Los productos añadidos a mano están en local y dependen de 0016, aún no aplicada.
 
 Plan de producto completo (documento): (documento privado)
 Nombre de la app: **Menú para dos**.
@@ -44,18 +44,19 @@ public/                       iconos PWA
 ```
 
 ## Estado (04/11/2026)
-- Publicado en Vercel (`<URL de producción>`, commit 3fac781): C2 completo y búsqueda progresiva.
-- En local, rama `fase-d` (sin publicar): D1-D4. `src/shopping/purchase.ts` calcula envases/coste; la lista
-  muestra necesario/ya tengo/comprar, cantidad editable, total con fecha, agrupación por producto, «Tengo todo»
-  por cantidades e indicador de guardado. 217 pruebas y compilación correctas.
-- D2-D4 dependen de `supabase/migrations/0015_purchase.sql` y de
-  `supabase/checks/0015_purchase_checks.sql`. **0015 no está aplicada**: no publicar `fase-d` hasta que lo esté.
+- Publicado en Vercel (`<URL de producción>`, commit 9f2067d): C2, búsqueda y D1-D4. 0015 está
+  aplicada y sus comprobaciones fueron confirmadas; la cantidad manual va por lista + contexto + producto y las
+  equivalencias por producto + contexto + formato.
+- En local, rama `fase-extra` (sin publicar): productos añadidos a mano con catálogo, foto, cantidad de compra,
+  desglose menú/extra y acumulación. 228 pruebas y compilación correctas.
+- Esta mejora depende de `supabase/migrations/0016_extra_products.sql` y de
+  `supabase/checks/0016_extra_products_checks.sql`. **0016 no está aplicada**: no publicar `fase-extra` hasta
+  que el usuario confirme las comprobaciones.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
-  alimentos. Cantidad manual por lista + contexto + producto; equivalencias por producto + contexto + formato.
-- Estado remoto comprobado con la clave pública: 0013 está aplicada (las tablas y `catalog_activate` responden)
-  y 0014 también (las columnas `invalid_ids`/`invalid_count`/`invalid_sample` resuelven). Las filas del catálogo,
-  la importación real y la app publicada no se pudieron verificar sin una sesión autenticada. No dar por hecho
-  el estado remoto.
+  alimentos. Los extras no crean platos ni ingredientes ficticios.
+- Estado remoto comprobado con la clave pública: 0013, 0014 y 0015 están aplicadas (sus tablas/columnas resuelven).
+  Las filas del catálogo, la importación real y la app publicada no se pudieron verificar sin sesión autenticada.
+  No dar por hecho el estado remoto.
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.
 
 ## Principios

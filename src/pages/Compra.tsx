@@ -4,15 +4,16 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import ProductPhoto from '../components/ProductPhoto'
 import ProductPicker from '../components/ProductPicker'
-import { AddExtraSheet, ExtraSheet, ItemSheet } from '../components/ShoppingSheets'
+import { AddChoiceSheet, AddExtraSheet, ExtraSheet, ItemSheet, ProductExtraSheet } from '../components/ShoppingSheets'
 import { AlertIcon, CheckIcon, ChevronDownIcon, CloseIcon, PlusIcon } from '../components/icons'
 import type { CatalogRow } from '../lib/products'
 import { formatQuantity, type Section } from '../lib/recipes'
-import { euro, shortDate } from '../mercadona/format'
+import { euro, offerText, shortDate } from '../mercadona/format'
 import { useShopping } from '../lib/useShopping'
 import { isMonday, isoDate, mondayOf, weekRange } from '../lib/week'
+import { extraQuantityText } from '../shopping/extras'
 import { boughtDecision, formatAmounts, itemState, type Extra, type Item, type Line } from '../shopping/list'
-import type { PurchaseLine } from '../shopping/purchase'
+import type { ExtraBreakdown, PurchaseLine } from '../shopping/purchase'
 import { weekProductId } from '../shopping/products'
 
 const banner = 'mx-4 mt-2.5 flex items-center gap-2.5 rounded-[14px] bg-[#FFF4D6] px-3.5 py-3 text-[#5C3F00]'
@@ -42,7 +43,9 @@ export default function Compra() {
   const [openItem, setOpenItem] = useState<string | null>(null)
   const [picking, setPicking] = useState<string | null>(null)
   const [openExtra, setOpenExtra] = useState<Extra | null>(null)
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState<'choice' | 'text' | null>(null)
+  const [pickingExtra, setPickingExtra] = useState<{ mode: 'new' } | { mode: 'edit'; extra: Extra } | null>(null)
+  const [productExtra, setProductExtra] = useState<{ product: CatalogRow; extra?: Extra } | null>(null)
   const [showBasics, setShowBasics] = useState(false)
   const [showExcluded, setShowExcluded] = useState(false)
 
@@ -51,17 +54,21 @@ export default function Compra() {
   const itemLine = openItem ? allLines.find((l) => l.need.ingredient.id === openItem) : undefined
   const pickLine = picking ? allLines.find((l) => l.need.ingredient.id === picking) : undefined
   const purchaseByIngredient = new Map<string, PurchaseLine>()
+  const purchaseByProduct = new Map<string, PurchaseLine>()
   const purchasePrimary = new Set<string>()
   for (const p of shop.purchase?.lines ?? []) {
     for (const o of p.origins) purchaseByIngredient.set(o.ingredientId, p)
+    purchaseByProduct.set(p.product.id, p)
     if (p.origins[0]) purchasePrimary.add(p.origins[0].ingredientId)
   }
+  const extraBreakdown = (id: string): ExtraBreakdown | undefined =>
+    shop.purchase?.lines.flatMap((l) => l.extras).find((e) => e.id === id)
   const itemPurchase = itemLine ? (purchaseByIngredient.get(itemLine.need.ingredient.id) ?? null) : null
   const productOf = (line: Line) => {
     const id = weekProductId(line.decision)
     return id ? shop.products.get(id) : undefined
   }
-  const range = weekRange(weekStart).replace(' – ', ' al ')
+  const range = weekRange(weekStart).replace(' · ', ' al ')
   const issues = shop.issues
   const purchase = shop.purchase
   const dates = purchase?.priceDates ?? []
@@ -102,7 +109,7 @@ export default function Compra() {
             <button
               type="button"
               aria-label="Añadir algo a la lista"
-              onClick={() => setAdding(true)}
+              onClick={() => setAdding('choice')}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-white"
             >
               <PlusIcon size={20} />
@@ -215,8 +222,10 @@ export default function Compra() {
                           key={item.kind === 'line' ? item.line.need.ingredient.id : item.extra.id}
                           item={item}
                           product={item.kind === 'line' ? productOf(item.line) : undefined}
+                          extraProduct={item.kind === 'extra' && item.extra.product_id ? shop.products.get(item.extra.product_id) : undefined}
                           purchase={item.kind === 'line' ? purchaseByIngredient.get(item.line.need.ingredient.id) : undefined}
                           purchasePrimary={item.kind === 'line' ? purchasePrimary.has(item.line.need.ingredient.id) : true}
+                          extraBreakdown={item.kind === 'extra' ? extraBreakdown(item.extra.id) : undefined}
                           onToggle={() => toggle(item)}
                           onOpen={() => (item.kind === 'line' ? setOpenItem(item.line.need.ingredient.id) : setOpenExtra(item.extra))}
                         />
@@ -276,7 +285,7 @@ export default function Compra() {
 
             <button
               type="button"
-              onClick={() => setAdding(true)}
+              onClick={() => setAdding('choice')}
               className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-surface text-[14.5px] font-bold text-accent shadow-[inset_0_0_0_1px_#ECEEF2]"
             >
               <PlusIcon size={18} />
@@ -353,48 +362,125 @@ export default function Compra() {
           }}
         />
       )}
-      {openExtra && <ExtraSheet extra={openExtra} onRemove={() => shop.deleteExtra(openExtra)} onClose={() => setOpenExtra(null)} />}
-      {adding && <AddExtraSheet onAdd={shop.addExtra} onClose={() => setAdding(false)} />}
+      {pickingExtra && (
+        <ProductPicker
+          ingredientName={pickingExtra.mode === 'edit' ? pickingExtra.extra.name : ''}
+          currentId={pickingExtra.mode === 'edit' ? pickingExtra.extra.product_id : null}
+          habitualId={null}
+          catalog={shop.catalog}
+          onUse={(product) => {
+            const edit = pickingExtra.mode === 'edit' ? pickingExtra.extra : undefined
+            setPickingExtra(null)
+            setProductExtra({ product, extra: edit })
+          }}
+          onClose={() => setPickingExtra(null)}
+        />
+      )}
+      {productExtra && (
+        <ProductExtraSheet
+          key={productExtra.product.id}
+          product={productExtra.product}
+          initial={
+            productExtra.extra?.product_id === productExtra.product.id &&
+            productExtra.extra.buy_qty !== null &&
+            productExtra.extra.buy_unit
+              ? { qty: productExtra.extra.buy_qty, unit: productExtra.extra.buy_unit, section: productExtra.extra.section }
+              : null
+          }
+          title={productExtra.extra ? 'Cambiar producto' : 'Añadir producto'}
+          onSave={(qty, unit, section) => {
+            if (productExtra.extra) shop.setExtraProduct(productExtra.extra, productExtra.product, qty, unit, section)
+            else shop.addProductExtra(productExtra.product, qty, unit, section)
+            setProductExtra(null)
+          }}
+          onClose={() => setProductExtra(null)}
+        />
+      )}
+      {openExtra && (
+        <ExtraSheet
+          key={openExtra.id}
+          extra={openExtra}
+          product={openExtra.product_id ? (shop.products.get(openExtra.product_id) ?? null) : null}
+          onRemove={() => shop.deleteExtra(openExtra)}
+          onQuantity={(qty) => shop.setExtraQuantity(openExtra, qty)}
+          onSection={(section) => shop.setExtraSection(openExtra, section)}
+          onPickProduct={() => {
+            setOpenExtra(null)
+            setPickingExtra({ mode: 'edit', extra: openExtra })
+          }}
+          onClose={() => setOpenExtra(null)}
+        />
+      )}
+      {adding === 'choice' && (
+        <AddChoiceSheet
+          onSearch={() => {
+            setAdding(null)
+            setPickingExtra({ mode: 'new' })
+          }}
+          onText={() => setAdding('text')}
+          onClose={() => setAdding(null)}
+        />
+      )}
+      {adding === 'text' && <AddExtraSheet onAdd={shop.addExtra} onClose={() => setAdding(null)} />}
     </main>
   )
 }
 
 function buyText(p: PurchaseLine): string {
   if (p.packages !== null) return `${p.packages} ${p.packages === 1 ? 'paquete' : 'paquetes'}`
-  if (p.purchaseQty !== null) return `${p.approximate ? '≈ ' : ''}${formatQuantity(p.purchaseQty, p.unit)}`
+  if (p.purchaseQty !== null) return `${p.approximate ? 'H ' : ''}${formatQuantity(p.purchaseQty, p.unit)}`
   return 'Revisar'
 }
 
 function ItemRow({
   item,
   product,
+  extraProduct,
   purchase,
   purchasePrimary,
+  extraBreakdown,
   onToggle,
   onOpen,
 }: {
   item: Item
   product?: CatalogRow
+  extraProduct?: CatalogRow
   purchase?: PurchaseLine
   purchasePrimary: boolean
+  extraBreakdown?: ExtraBreakdown
   onToggle: () => void
   onOpen: () => void
 }) {
   const state = itemState(item)
   const name = item.kind === 'line' ? item.line.need.ingredient.name : item.extra.name
   const done = state === 'bought'
-  const baseSub = item.kind === 'line' ? lineSub(item.line, product) : { text: 'Añadido a mano', tone: 'text-ink-soft' }
-  const sub = purchase
-    ? {
-        text: purchasePrimary
-          ? `${baseSub.text} · ${purchase.cost === null ? 'precio pendiente' : euro(purchase.cost)}${purchase.origins.length > 1 ? ' · comparte producto' : ''}${purchase.status === 'review' ? ' · revisar compra' : ''}`
-          : `${baseSub.text} · incluido en otro ingrediente`,
-        tone: purchase.status === 'review' ? 'text-[#8A5A00]' : baseSub.tone,
-      }
-    : baseSub
+  const baseSub =
+    item.kind === 'line'
+      ? lineSub(item.line, product)
+      : extraProduct
+        ? { text: offerText(extraProduct), tone: 'text-[#3E4757]' }
+        : { text: 'Añadido a mano', tone: 'text-ink-soft' }
+  const sub =
+    item.kind === 'extra'
+      ? extraBreakdown
+        ? {
+            text: `${baseSub.text} · ${extraBreakdown.cost === null ? 'precio pendiente' : euro(extraBreakdown.cost)}${extraBreakdown.approximate ? ' · ≈' : ''}`,
+            tone: extraBreakdown.cost === null ? 'text-[#8A5A00]' : baseSub.tone,
+          }
+        : baseSub
+      : purchase
+        ? {
+            text: purchasePrimary
+              ? `${baseSub.text} · ${purchase.cost === null ? 'precio pendiente' : euro(purchase.cost)}${purchase.origins.length > 1 ? ' · comparte producto' : ''}${purchase.status === 'review' ? ' · revisar compra' : ''}`
+              : `${baseSub.text} · incluido en otro ingrediente`,
+            tone: purchase.status === 'review' ? 'text-[#8A5A00]' : baseSub.tone,
+          }
+        : baseSub
   const qty =
     item.kind === 'extra'
-      ? ''
+      ? extraBreakdown
+        ? extraQuantityText(extraBreakdown.qty, extraBreakdown.unit)
+        : ''
       : purchase
         ? purchasePrimary
           ? buyText(purchase)
@@ -420,7 +506,7 @@ function ItemRow({
         </button>
       )}
       <button type="button" onClick={onOpen} className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 py-[9px] text-left">
-        {product && <ProductPhoto url={product.thumbnail_url} alt={product.name} size={52} />}
+        {(product ?? extraProduct) && <ProductPhoto url={(product ?? extraProduct)!.thumbnail_url} alt={(product ?? extraProduct)!.name} size={52} />}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className={`text-[15px] font-semibold ${done ? 'line-through' : ''}`}>{name}</span>
           <span className={`truncate text-xs ${sub.tone}`}>{sub.text}</span>

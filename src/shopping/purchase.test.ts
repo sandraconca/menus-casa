@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CatalogProduct } from '../mercadona/adapter'
 import type { Ingredient } from '../lib/recipes'
 import { NO_DECISION, type Amount, type Decision, type Need } from './list'
-import { equivalenceKey, formatFingerprint, purchaseFor, purchaseKey, type Equivalence, type ManualPurchase } from './purchase'
+import { equivalenceKey, formatFingerprint, purchaseFor, purchaseKey, type Equivalence, type ExtraPurchase, type ManualPurchase } from './purchase'
 
 const base: CatalogProduct = {
   context: 'datania',
@@ -55,7 +55,11 @@ const dec = (productId: string, patch: Partial<Decision> = {}): Decision => ({
   product_state: 'elegido',
   ...patch,
 })
-const run = (needs: Need[], products: CatalogProduct[], opts: { decisions?: Map<string, Decision>; manual?: Map<string, ManualPurchase>; equivalences?: Map<string, Equivalence> } = {}) =>
+const run = (
+  needs: Need[],
+  products: CatalogProduct[],
+  opts: { decisions?: Map<string, Decision>; manual?: Map<string, ManualPurchase>; equivalences?: Map<string, Equivalence>; extras?: ExtraPurchase[] } = {},
+) =>
   purchaseFor({
     listId: 'l1',
     context: 'datania',
@@ -64,7 +68,18 @@ const run = (needs: Need[], products: CatalogProduct[], opts: { decisions?: Map<
     decisions: opts.decisions ?? new Map(needs.map((n) => [n.ingredient.id, dec(products[0]?.id ?? 'p')])),
     manual: opts.manual ?? new Map(),
     equivalences: opts.equivalences ?? new Map(),
+    extras: opts.extras ?? [],
   })
+
+const extra = (product: CatalogProduct, qty: number, unit: 'envases' | 'g' | 'ml' | 'ud' = 'envases'): ExtraPurchase => ({
+  id: `x-${product.id}`,
+  name: product.name,
+  section: 'Despensa',
+  product,
+  qty,
+  unit,
+  format: formatFingerprint(product),
+})
 
 describe('purchaseFor: formatos y redondeo', () => {
   it('envase fijo: 1 kg en paquetes de 500 g son 2 paquetes, no 3', () => {
@@ -298,5 +313,107 @@ describe('purchaseFor: avisos y líneas sin producto', () => {
     })
     expect(r.totalKnown).toBe(5)
     expect(r.priceDates).toEqual(['2026-11-02'])
+  })
+})
+
+describe('purchaseFor: productos añadidos a mano', () => {
+  it('un extra sin menú compra envases y calcula su importe', () => {
+    const p = prod({ id: 'cereales', name: 'Cereales', usable_qty: 500, pack_price: 2 })
+    const r = run([], [p], { extras: [extra(p, 2)] })
+    expect(r.lines).toHaveLength(1)
+    expect(r.lines[0]).toMatchObject({
+      packages: 2,
+      purchaseQty: 1000,
+      cost: 4,
+      menu: { packages: 0, purchaseQty: 0, cost: 0 },
+      extraCost: 4,
+      status: 'auto',
+    })
+    expect(r.lines[0].extras).toHaveLength(1)
+    expect(r.totalKnown).toBe(4)
+  })
+
+  it('suma extra y menú del mismo producto en un único importe', () => {
+    const p = prod({ id: 'cereales', name: 'Cereales', usable_qty: 500, pack_price: 2 })
+    const r = run([need(ing('cereales'), [{ unit: 'g', quantity: 600 }])], [p], {
+      decisions: new Map([['cereales', dec('cereales')]]),
+      extras: [extra(p, 2)],
+    })
+    expect(r.lines).toHaveLength(1)
+    expect(r.lines[0]).toMatchObject({
+      packages: 4,
+      purchaseQty: 2000,
+      cost: 8,
+      menu: { packages: 2, purchaseQty: 1000, cost: 4 },
+      extraCost: 4,
+    })
+    expect(r.lines[0].extras[0]).toMatchObject({ qty: 2, unit: 'envases', packages: 2, cost: 4 })
+  })
+
+  it('quitar el extra conserva lo necesario para el menú', () => {
+    const p = prod({ id: 'cereales', name: 'Cereales', usable_qty: 500, pack_price: 2 })
+    const withExtra = run([need(ing('cereales'), [{ unit: 'g', quantity: 600 }])], [p], {
+      decisions: new Map([['cereales', dec('cereales')]]),
+      extras: [extra(p, 2)],
+    })
+    const without = run([need(ing('cereales'), [{ unit: 'g', quantity: 600 }])], [p], {
+      decisions: new Map([['cereales', dec('cereales')]]),
+    })
+    expect(withExtra.lines[0].packages).toBe(4)
+    expect(without.lines[0].packages).toBe(2)
+    expect(without.lines[0].extras).toEqual([])
+  })
+
+  it('un ajuste manual del menú y un extra se suman sin sustituirse', () => {
+    const p = prod({ id: 'cereales', name: 'Cereales', usable_qty: 500, pack_price: 2 })
+    const manual = new Map<string, ManualPurchase>([
+      [purchaseKey('l1', 'datania', 'cereales'), { qty: 1, unit: 'envases', format: formatFingerprint(p) }],
+    ])
+    const r = run([need(ing('cereales'), [{ unit: 'g', quantity: 600 }])], [p], {
+      decisions: new Map([['cereales', dec('cereales')]]),
+      manual,
+      extras: [extra(p, 2)],
+    })
+    expect(r.lines[0]).toMatchObject({ packages: 3, cost: 6, manual: true, status: 'manual' })
+    expect(r.lines[0].menu.packages).toBe(1)
+  })
+
+  it('repetir el mismo producto acumula la cantidad extra', () => {
+    const p = prod({ id: 'cereales', name: 'Cereales', usable_qty: 500, pack_price: 2 })
+    const r = run([], [p], { extras: [extra(p, 1), extra(p, 2)] })
+    expect(r.lines).toHaveLength(1)
+    expect(r.lines[0].packages).toBe(3)
+    expect(r.lines[0].extras).toHaveLength(2)
+  })
+
+  it('un extra a granel respeta mínimo y paso; sin precio queda pendiente, no en cero', () => {
+    const p = prod({
+      id: 'granel',
+      name: 'Granel',
+      selling_method: 'granel',
+      size_format: 'kg',
+      usable_qty: null,
+      usable_unit: null,
+      usable_basis: null,
+      pack_price: null,
+      reference_price: 10,
+      bulk_price: 10,
+      min_amount: 0.15,
+      step: 0.15,
+    })
+    const r = run([], [p], { extras: [extra(p, 400, 'g')] })
+    expect(r.lines[0]).toMatchObject({ purchaseQty: 450, cost: 4.5, extraCost: 4.5 })
+    const sinPrecio = { ...p, bulk_price: null, reference_price: null }
+    const noPrice = run([], [sinPrecio], { extras: [extra(sinPrecio, 400, 'g')] })
+    expect(noPrice.lines[0].cost).toBeNull()
+    expect(noPrice.pendingPriceCount).toBe(1)
+  })
+
+  it('un extra con formato distinto se marca para revisar', () => {
+    const p = prod({ id: 'cereales', name: 'Cereales', usable_qty: 500, pack_price: 2 })
+    const stale = { ...extra(p, 1), format: 'formato-anterior' }
+    const r = run([], [p], { extras: [stale] })
+    expect(r.lines[0].status).toBe('review')
+    expect(r.lines[0].reasons.join(' ')).toContain('formato')
   })
 })

@@ -117,28 +117,94 @@ export async function applyHabituals(
   }
 }
 
+const EXTRA_COLUMNS = 'id, name, section, bought, product_id, context, buy_qty, buy_unit, buy_format, bought_qty'
+const EXTRA_BASE_COLUMNS = 'id, name, section, bought'
+
+const toExtra = (r: Record<string, unknown>): Extra => ({
+  id: String(r.id),
+  name: String(r.name),
+  section: r.section as Section,
+  bought: Boolean(r.bought),
+  product_id: r.product_id ? String(r.product_id) : null,
+  context: r.context ? String(r.context) : null,
+  buy_qty: num(r.buy_qty),
+  buy_unit: (r.buy_unit as Extra['buy_unit']) ?? null,
+  buy_format: r.buy_format ? String(r.buy_format) : null,
+  bought_qty: num(r.bought_qty),
+})
+
 export async function listExtras(listId: string): Promise<Extra[]> {
-  const { data, error } = await supabase
+  const first = await supabase
     .from('shopping_list_extras')
-    .select('id, name, section, bought')
+    .select(EXTRA_COLUMNS)
     .eq('list_id', listId)
     .order('created_at')
+  let data: unknown[] | null = first.data as unknown[] | null
+  let error = first.error
+  // Mientras 0016 no esté aplicada, los artículos de texto libre siguen funcionando.
+  if (error && /product_id|buy_qty|buy_unit|buy_format|bought_qty/.test(error.message)) {
+    const old = await supabase.from('shopping_list_extras').select(EXTRA_BASE_COLUMNS).eq('list_id', listId).order('created_at')
+    data = old.data as unknown[] | null
+    error = old.error
+  }
   if (error) fail('cargar lo añadido a mano', error)
-  return data as Extra[]
+  return (data as Record<string, unknown>[]).map(toExtra)
 }
 
 export async function addExtra(householdId: string, listId: string, name: string, section: Section): Promise<Extra> {
   const { data, error } = await supabase
     .from('shopping_list_extras')
     .insert({ household_id: householdId, list_id: listId, name, section })
-    .select('id, name, section, bought')
+    .select(EXTRA_BASE_COLUMNS)
     .single()
   if (error) fail('añadirlo a la lista', error)
-  return data as Extra
+  return toExtra(data as Record<string, unknown>)
 }
 
-export async function setExtraBought(id: string, bought: boolean): Promise<void> {
-  const { error } = await supabase.from('shopping_list_extras').update({ bought }).eq('id', id)
+export type ProductExtraFields = {
+  name: string
+  section: Section
+  productId: string
+  context: string
+  qty: number
+  unit: Extra['buy_unit']
+  format: string
+}
+
+export async function insertProductExtra(householdId: string, listId: string, e: ProductExtraFields): Promise<Extra> {
+  const { data, error } = await supabase
+    .from('shopping_list_extras')
+    .insert({
+      household_id: householdId,
+      list_id: listId,
+      name: e.name,
+      section: e.section,
+      product_id: e.productId,
+      context: e.context,
+      buy_qty: e.qty,
+      buy_unit: e.unit,
+      buy_format: e.format,
+      bought_qty: null,
+    })
+    .select(EXTRA_COLUMNS)
+    .single()
+  if (error) fail('añadir el producto a la lista', error)
+  return toExtra(data as Record<string, unknown>)
+}
+
+export async function updateExtra(
+  id: string,
+  patch: Partial<Pick<Extra, 'name' | 'section' | 'buy_qty' | 'buy_unit' | 'buy_format' | 'product_id' | 'context' | 'bought' | 'bought_qty'>>,
+): Promise<void> {
+  const { error } = await supabase.from('shopping_list_extras').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id)
+  if (error) fail('guardar el artículo añadido', error)
+}
+
+export async function setExtraBought(extra: Extra, bought: boolean): Promise<void> {
+  const { error } = await supabase
+    .from('shopping_list_extras')
+    .update({ bought, bought_qty: bought ? extra.buy_qty : null, updated_at: new Date().toISOString() })
+    .eq('id', extra.id)
   if (error) fail('guardar el cambio', error)
 }
 

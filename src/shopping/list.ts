@@ -218,14 +218,36 @@ export function formatAmounts(amounts: Amount[], toTaste = false): string {
 
 // ── La lista ─────────────────────────────────────────────────────────────────────────────────────
 
-export type Extra = { id: string; name: string; section: Section; bought: boolean }
+export type ExtraUnit = 'envases' | 'g' | 'ml' | 'ud'
+
+export type Extra = {
+  id: string
+  name: string
+  section: Section
+  bought: boolean
+  /** Producto del catálogo, si el extra se eligió de Mercadona (no para texto libre). */
+  product_id: string | null
+  context: string | null
+  /** Cantidad de compra, no de receta. */
+  buy_qty: number | null
+  buy_unit: ExtraUnit | null
+  buy_format: string | null
+  /** Cantidad que había al marcarlo comprado; si sube, vuelve a quedar pendiente. */
+  bought_qty: number | null
+}
 
 export type Item = { kind: 'line'; line: Line } | { kind: 'extra'; extra: Extra }
 /** Orden dentro de la sección: por coger, en el carro, ya en casa. */
 export type ItemState = 'pending' | 'bought' | 'had'
 
+export function extraPending(extra: Extra): boolean {
+  if (!extra.bought) return true
+  if (extra.product_id && extra.buy_qty !== null && extra.bought_qty !== null) return extra.buy_qty > extra.bought_qty
+  return false
+}
+
 export const itemState = (item: Item): ItemState =>
-  item.kind === 'extra' ? (item.extra.bought ? 'bought' : 'pending') : !item.line.toBuy ? 'had' : item.line.bought ? 'bought' : 'pending'
+  item.kind === 'extra' ? (extraPending(item.extra) ? 'pending' : 'bought') : !item.line.toBuy ? 'had' : item.line.bought ? 'bought' : 'pending'
 const itemName = (item: Item) => (item.kind === 'extra' ? item.extra.name : item.line.need.ingredient.name)
 const RANK: Record<ItemState, number> = { pending: 0, bought: 1, had: 2 }
 

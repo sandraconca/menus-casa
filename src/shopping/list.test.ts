@@ -220,7 +220,10 @@ describe('buildList', () => {
 
   it('secciones en orden; básicos aparte salvo que se pidan; quitados aparte', () => {
     const list = buildList(week, new Map([['lenteja cocida', decision({ excluded: true })]]), [
-      { id: 'x1', name: 'Papel de cocina', section: 'Otros', bought: false },
+      {
+        id: 'x1', name: 'Papel de cocina', section: 'Otros', bought: false,
+        product_id: null, context: null, buy_qty: null, buy_unit: null, buy_format: null, bought_qty: null,
+      },
     ])
     expect(list.sections.map((s) => s.section)).toEqual(['Fruta y verdura', 'Refrigerados', 'Despensa', 'Otros'])
     expect(list.basics.map((l) => l.need.ingredient.id)).toEqual(['sal'])

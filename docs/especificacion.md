@@ -377,13 +377,14 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   y los borrados se escuchan sin filtro (Supabase no filtra los DELETE).
 - Búsqueda (mejora de C2): `src/mercadona/search.ts` (puro) + `searchProducts` en `src/lib/products.ts`.
   `ingredients.aliases` se lee en la lista y se pasa al selector; no se renombran ingredientes ni se fusionan.
-- D1 (hecho en local, sin interfaz ni Supabase): `src/shopping/purchase.ts` agrupa por producto antes de
-  redondear, conserva el origen por ingrediente, separa necesario/ya tenéis/comprar/coste y trata envases,
-  multipacks, escurrido, piezas, peso variable, granel y desconocidos. Cantidad manual por lista + contexto +
-  producto; equivalencias por producto + contexto + formato. 25 pruebas en `purchase.test.ts`.
-- D2-D4 (local en `fase-d`, **no publicados**): `0015_purchase.sql` crea `shopping_purchases` (clave lista +
-  contexto + producto) y `product_equivalences` (hogar + contexto + producto, con huella de formato), y añade
-  `have_amounts`/`bought_amounts` a las decisiones. La hoja muestra necesario, ya tengo y comprar; permite
-  editar la cantidad final o volver al automático; total estimado con fecha y líneas sin precio. «Tengo todo»
-  guarda cantidades y las unidades nuevas vuelven a faltar; indicador «Guardando…/Guardado». Plan y pasos de
-  aplicación en `docs/plan-paso-d.md`.
+- D1-D4 (publicados en `9f2067d`): `src/shopping/purchase.ts` agrupa por producto antes de redondear, conserva
+  el origen por ingrediente y separa necesario/ya tenéis/comprar/coste. `0015_purchase.sql` crea
+  `shopping_purchases` (lista + contexto + producto) y `product_equivalences` (hogar + contexto + producto +
+  formato), y añade `have_amounts`/`bought_amounts`. La hoja muestra las tres cantidades, cantidad editable y
+  vuelta al automático, coste con fecha, agrupación, «Tengo todo» por cantidades e indicador de guardado.
+  Plan en `docs/plan-paso-d.md`.
+- D5 (rama local `fase-extra`, pendiente de 0016): los artículos añadidos a mano pueden ser texto libre o un
+  producto del catálogo con foto, formato, cantidad de compra, sección e importe. `shopping_list_extras` guarda
+  `product_id`, `context`, `buy_qty`, `buy_unit`, `buy_format` y `bought_qty`; un índice único por lista y producto
+  acumula repeticiones. La compra agrupa el extra con el producto del menú y muestra «Para el menú» y «Añadido a
+  mano» con un único importe; quitar el extra conserva la parte del menú. No se crean ingredientes ni platos.

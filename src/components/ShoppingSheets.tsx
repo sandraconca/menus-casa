@@ -5,6 +5,7 @@ import type { CatalogInfo, CatalogRow } from '../lib/products'
 import { SECTIONS, formatQuantity, parseQuantity, type Section } from '../lib/recipes'
 import { euro, offerText, shortDate } from '../mercadona/format'
 import { dayShort } from '../lib/week'
+import { defaultExtraQuantity, sectionForCategory } from '../shopping/extras'
 import { formatAmounts, haveDecision, type Decision, type Extra, type HaveMode, type Line } from '../shopping/list'
 import type { PurchaseLine, PurchaseUnit } from '../shopping/purchase'
 import Icon from './Icon'
@@ -349,12 +350,109 @@ function ProductBox({ product, missing, isHabitual, catalog, catalogError, remov
   )
 }
 
-type ExtraProps = { extra: Extra; onRemove: () => void; onClose: () => void }
+function SectionPicker({ section, onChange }: { section: Section; onChange: (s: Section) => void }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-[13px] font-semibold text-[#3E4757]">Sección</span>
+      <div className="flex flex-wrap gap-2">
+        {SECTIONS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={section === s}
+            onClick={() => onChange(s)}
+            className={`h-11 rounded-full px-3.5 text-[13px] font-semibold ${section === s ? 'bg-ink text-white' : 'border border-[#E3E6EB] bg-surface text-ink'}`}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
-export function ExtraSheet({ extra, onRemove, onClose }: ExtraProps) {
+type ExtraProps = {
+  extra: Extra
+  product: CatalogRow | null
+  onRemove: () => void
+  onQuantity: (qty: number) => void
+  onSection: (section: Section) => void
+  onPickProduct: () => void
+  onClose: () => void
+}
+
+export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, onPickProduct, onClose }: ExtraProps) {
+  const [qty, setQty] = useState(extra.buy_qty !== null ? showNumber(extra.buy_qty) : '')
+  const unit = extra.buy_unit
+  const amount = parseQuantity(qty)
+  const valid = amount !== null && amount > 0 && (unit !== 'envases' || Number.isInteger(amount))
+
   return (
     <Sheet label={extra.name} subtitle={extra.section} title={extra.name} onClose={onClose}>
-      <p className="m-0 text-sm text-ink-soft">Añadido a mano a la lista de esta semana.</p>
+      {product ? (
+        <>
+          <div className="flex items-center gap-3 rounded-[14px] border border-[#ECEEF2] p-3">
+            <ProductPhoto url={product.thumbnail_url} alt={product.name} size={80} />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[15px] leading-tight font-bold">{product.name}</span>
+              <span className="text-[12.5px] leading-snug text-[#3E4757]">{offerText(product)}</span>
+              <span className="text-[11.5px] text-ink-soft">
+                Precio de referencia del {shortDate(product.price_date)}
+                {product.absent_since ? ' · ya no aparece en la copia' : ''}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-3 flex items-end gap-2">
+            <label className="flex min-w-0 flex-1 flex-col gap-1 text-[12px] font-semibold text-ink-soft">
+              Cantidad que quieres comprar
+              <div className="flex items-center gap-2">
+                <input
+                  inputMode={unit === 'envases' ? 'numeric' : 'decimal'}
+                  value={qty}
+                  onChange={(e) => setQty(e.target.value)}
+                  className="h-11 w-full rounded-xl border border-[#DDE1E7] bg-surface px-3 text-base font-bold text-ink outline-none focus:border-accent"
+                />
+                <span className="text-[14px] font-bold text-ink-soft">{unit === 'envases' ? 'envases' : unit}</span>
+              </div>
+            </label>
+            <button
+              type="button"
+              disabled={!valid}
+              onClick={() => valid && onQuantity(amount!)}
+              className="h-11 rounded-xl bg-accent px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
+            >
+              Guardar
+            </button>
+          </div>
+          <div className="mt-3">
+            <SectionPicker section={extra.section} onChange={onSection} />
+          </div>
+          {extra.bought && extra.buy_qty !== null && extra.bought_qty !== null && extra.buy_qty > extra.bought_qty && (
+            <p className="mt-3 mb-0 rounded-[10px] bg-[#FFF4D6] px-3 py-2 text-[12.5px] text-[#5C3F00]">
+              Aumentaste la cantidad después de marcarlo: vuelve a quedar pendiente.
+            </p>
+          )}
+          <button type="button" onClick={onPickProduct} className="mt-3 h-11 text-[13px] font-bold text-accent">
+            Cambiar producto
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="m-0 text-sm text-ink-soft">Añadido a mano a la lista de esta semana. Elige un producto si quieres foto, formato y precio.</p>
+          <button
+            type="button"
+            onClick={onPickProduct}
+            className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-dashed border-[#C9CED6] px-3.5 text-[14px] font-bold text-accent"
+          >
+            Elegir producto
+          </button>
+          <div className="mt-4">
+            <SectionPicker section={extra.section} onChange={onSection} />
+          </div>
+        </>
+      )}
+
       <div className="mt-5 flex gap-2.5">
         <button
           type="button"
@@ -370,6 +468,89 @@ export function ExtraSheet({ extra, onRemove, onClose }: ExtraProps) {
           Hecho
         </button>
       </div>
+    </Sheet>
+  )
+}
+
+type ChoiceProps = { onSearch: () => void; onText: () => void; onClose: () => void }
+
+export function AddChoiceSheet({ onSearch, onText, onClose }: ChoiceProps) {
+  return (
+    <Sheet label="Añadir a la lista" title="Añadir a la lista" onClose={onClose}>
+      <div className="flex flex-col gap-2.5">
+        <button
+          type="button"
+          onClick={onSearch}
+          className="flex min-h-[64px] flex-col items-start justify-center rounded-[14px] border-[1.5px] border-accent px-4 text-left"
+        >
+          <span className="text-[15px] font-bold text-accent">Buscar en Mercadona</span>
+          <span className="text-[12.5px] text-ink-soft">Foto, formato, precio y cantidad de compra</span>
+        </button>
+        <button
+          type="button"
+          onClick={onText}
+          className="flex min-h-[64px] flex-col items-start justify-center rounded-[14px] border border-[#DDE1E7] px-4 text-left"
+        >
+          <span className="text-[15px] font-bold text-ink">Añadir texto libre</span>
+          <span className="text-[12.5px] text-ink-soft">Para lo que no está en el catálogo o no es comida</span>
+        </button>
+      </div>
+    </Sheet>
+  )
+}
+
+type ProductExtraProps = {
+  product: CatalogRow
+  initial?: { qty: number; unit: PurchaseUnit; section: Section } | null
+  title?: string
+  onSave: (qty: number, unit: PurchaseUnit, section: Section) => void
+  onClose: () => void
+}
+
+export function ProductExtraSheet({ product, initial, title = 'Añadir producto', onSave, onClose }: ProductExtraProps) {
+  const defaults = defaultExtraQuantity(product)
+  const unit = initial?.unit ?? defaults.unit
+  const [qty, setQty] = useState(showNumber(initial?.qty ?? defaults.qty))
+  const [section, setSection] = useState<Section>(initial?.section ?? sectionForCategory(product.category))
+  const amount = parseQuantity(qty)
+  const valid = amount !== null && amount > 0 && (unit !== 'envases' || Number.isInteger(amount))
+
+  return (
+    <Sheet label={title} subtitle={product.name} title={title} onClose={onClose}>
+      <div className="flex items-center gap-3 rounded-[14px] border border-[#ECEEF2] p-3">
+        <ProductPhoto url={product.thumbnail_url} alt={product.name} size={80} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[15px] leading-tight font-bold">{product.name}</span>
+          <span className="text-[12.5px] leading-snug text-[#3E4757]">{offerText(product)}</span>
+          <span className="text-[11.5px] text-ink-soft">
+            Precio de referencia del {shortDate(product.price_date)}
+            {product.absent_since ? ' · ya no aparece en la copia' : ''}
+          </span>
+        </div>
+      </div>
+      <label className="mt-3 flex flex-col gap-1 text-[12px] font-semibold text-ink-soft">
+        Cantidad que quieres comprar
+        <div className="flex items-center gap-2">
+          <input
+            inputMode={unit === 'envases' ? 'numeric' : 'decimal'}
+            value={qty}
+            onChange={(e) => setQty(e.target.value)}
+            className="h-11 w-full rounded-xl border border-[#DDE1E7] bg-surface px-3 text-base font-bold text-ink outline-none focus:border-accent"
+          />
+          <span className="text-[14px] font-bold text-ink-soft">{unit === 'envases' ? 'envases' : unit}</span>
+        </div>
+      </label>
+      <div className="mt-3">
+        <SectionPicker section={section} onChange={setSection} />
+      </div>
+      <button
+        type="button"
+        disabled={!valid}
+        onClick={() => valid && onSave(amount!, unit, section)}
+        className={`${primary} mt-4`}
+      >
+        Añadir a la lista
+      </button>
     </Sheet>
   )
 }

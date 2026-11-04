@@ -94,7 +94,12 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
         {!error && empty && results?.adequate.length === 0 && results?.alternatives.length === 0 && (
           <p className="m-0 rounded-[14px] bg-[#FFF4D6] p-3 text-[13px] text-[#5C3F00]">El catálogo aún no está importado.</p>
         )}
-        {!error && !empty && results && results.adequate.length === 0 && results.alternatives.length === 0 && (
+        {!error && !empty && results && results.adequate.length === 0 && results.alternatives.length === 0 && term.trim().length === 0 && (
+          <p className="m-0 rounded-[14px] bg-[#FFF4D6] p-3 text-[13px] text-[#5C3F00]">
+            Escribe un nombre para buscar en Mercadona.
+          </p>
+        )}
+        {!error && !empty && results && results.adequate.length === 0 && results.alternatives.length === 0 && term.trim().length > 0 && (
           <p className="m-0 rounded-[14px] bg-[#FFF4D6] p-3 text-[13px] text-[#5C3F00]">
             Nada con «{term.trim()}». Prueba con otra palabra o amplía la búsqueda.
           </p>
