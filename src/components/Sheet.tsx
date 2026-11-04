@@ -23,7 +23,7 @@ export default function Sheet({ label, title, subtitle, onClose, children }: Pro
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[600px] flex-col rounded-t-3xl bg-surface px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))]"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[600px] flex-col rounded-t-3xl bg-surface px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-3xl"
       >
         <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#D9DDE4]" />
         <div className="mt-2 flex items-start justify-between gap-2">
