@@ -28,19 +28,11 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center bg-bg-home px-4 pt-[max(40px,env(safe-area-inset-top))] pb-8">
-      <h1 className="m-0 font-display text-[40px] leading-[1.1] font-semibold tracking-[-0.3px] text-forest">
-        Menú para dos
-      </h1>
-      <img
-        src="/img/hipopotamos.jpg"
-        alt="Dos hipopótamos cocineros con gorro de chef"
-        width={160}
-        height={159}
-        className="mt-4 block h-[159px] w-[160px] rounded-3xl object-cover"
-      />
+    <div className="flex min-h-dvh flex-col items-center bg-bg px-4 pt-[max(56px,env(safe-area-inset-top))] pb-8">
+      <img src="/img/logo-gordis.png" alt="Gordi's" className="block h-auto w-[300px] max-w-full object-contain" />
+      <span className="mt-2 text-[13px] font-medium text-ink-soft">Menú semanal para dos</span>
 
-      <form onSubmit={submit} className="mt-6 flex w-full max-w-sm flex-col gap-4 rounded-[22px] bg-surface p-5">
+      <form onSubmit={submit} className="mt-8 flex w-full max-w-sm flex-col gap-4 rounded-[18px] bg-card p-5 shadow-[var(--shadow-card-lg)]">
         <div className="flex flex-col gap-2">
           <label htmlFor="email" className="text-[13px] font-semibold text-[#4A3F37]">
             Email
@@ -78,7 +70,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={busy}
-          className="h-[54px] rounded-2xl bg-accent text-base font-bold text-white disabled:opacity-60"
+          className="h-11 rounded-full bg-red text-[14.5px] font-semibold text-white disabled:opacity-60"
         >
           {busy ? 'Entrando…' : 'Entrar'}
         </button>

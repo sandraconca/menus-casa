@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['img/hipopotamos.jpg', 'apple-touch-icon.png', 'favicon.png'],
+      includeAssets: ['img/logo-gordis.png', 'img/icono-gordis/pwa-192x192.png', 'img/icono-gordis/apple-touch-icon.png'],
       manifest: {
         name: 'Menú para dos',
         short_name: 'Menú para dos',
@@ -20,12 +20,12 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#F0EDE9',
-        theme_color: '#F0EDE9',
+        background_color: '#FBF4E4',
+        theme_color: '#FBF4E4',
         icons: [
-          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'img/icono-gordis/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'img/icono-gordis/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'img/icono-gordis/maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

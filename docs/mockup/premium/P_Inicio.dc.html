@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio · premium</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#2B211B;text-decoration:none}a:hover{color:#2B211B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF4E4; font-family: 'Inter', system-ui, sans-serif; color: #2B211B; position: relative; overflow: hidden">
+
+  <div style="padding: 60px 20px 0; display: flex; flex-direction: column; align-items: center; gap: 10px">
+    <h1 style="margin: 0; display: block"><img src="../../../public/img/logo-gordis.png" alt="Gordi's" style="width: 300px; height: 156px; object-fit: contain; display: block"></h1>
+    <span style="font-size: 13px; font-weight: 500; color: #7B6D63">Miércoles, 4 de noviembre · Menú de la semana</span>
+  </div>
+
+  <a href="P_Semana.dc.html" style="margin: 22px 16px 0; padding: 14px 14px 6px; border-radius: 20px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06), 0 6px 20px rgba(60, 40, 20, 0.05); display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 6px">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: {{accent}}">Hoy</span>
+      <span style="font-size: 13px; font-weight: 600; color: {{accent}}">Ver semana ›</span>
+    </div>
+    <sc-for list="{{today}}" as="m" hint-placeholder-count="2">
+      <div style="min-height: 52px; display: flex; align-items: center; gap: 12px; border-top: {{m.border}}">
+        <dc-import name="Icono" icon="{{m.icon}}" size="32" ink="#2B211B" wash-color="{{m.wash}}" hint-size="32px,32px"></dc-import>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.name}}</span>
+          <span style="font-size: 12.5px; color: #7B6D63">{{m.meta}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </a>
+
+  <div style="margin: 12px 16px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+    <sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+      <a href="{{t.href}}" style="height: 96px; box-sizing: border-box; padding: 12px; border-radius: 18px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); display: flex; flex-direction: column; justify-content: space-between">
+        <dc-import name="Icono" icon="{{t.icon}}" size="32" ink="#2B211B" wash-color="{{t.wash}}" hint-size="32px,32px"></dc-import>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 13.5px; font-weight: 600">{{t.label}}</span>
+          <span style="font-size: 11.5px; color: #7B6D63">{{t.meta}}</span>
+        </div>
+      </a>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Principal" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 84px; box-sizing: border-box; padding: 6px 8px 30px; background: rgba(255, 252, 247, 0.88); backdrop-filter: blur(20px); border-top: 1px solid rgba(43, 33, 27, 0.08); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+      <a href="{{tb.href}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; font-size: 10.5px; font-weight: {{tb.weight}}; color: {{tb.color}}">
+        <dc-import name="Icono" icon="{{tb.icon}}" size="28" ink="{{tb.color}}" wash="{{tb.wash}}" wash-color="#F8E1E1" accent="{{tb.color}}" hint-size="28px,28px"></dc-import>
+        {{tb.label}}
+      </a>
+    </sc-for>
+    <span aria-hidden="true" style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: #2B211B"></span>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A3132A","options":["#A3132A","#2448B8","#2B211B","#C98A00"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#A3132A';
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off', color: on ? accent : '#9A8E85', weight: on ? 700 : 600 });
+    return {
+      accent,
+      today: [
+        { icon: 'pescado', wash: '#E5EDF1', name: 'Poke de salmón', meta: 'Comida · Pescado', border: 'none' },
+        { icon: 'ave', wash: '#F6E6CF', name: 'Pizza integral de pavo y piña', meta: 'Cena · Ave', border: '1px solid #EFE7DB' }
+      ],
+      tiles: [
+        { icon: 'semana', wash: '#F4E3E1', label: 'Semana', meta: '2 – 8 nov', href: 'P_Semana.dc.html' },
+        { icon: 'compra', wash: '#F6E6CF', label: 'Compra', meta: '35 por coger', href: 'P_Compra.dc.html' },
+        { icon: 'platos', wash: '#E3ECDF', label: 'Platos', meta: '36 guardados', href: 'Platos.dc.html' },
+        { icon: 'equilibrio', wash: '#FBF0CF', label: 'Equilibrio', meta: '6 de 7 reglas', href: 'Equilibrio.dc.html' },
+        { icon: 'historial', wash: '#EEDFE6', label: 'Historial', meta: '5 semanas', href: 'Historial.dc.html' },
+        { icon: 'ajustes', wash: '#EAE4D9', label: 'Ajustes', meta: 'Reglas', href: 'Ajustes.dc.html' }
+      ],
+      tabs: [
+        tab('inicio', 'Inicio', 'P_Inicio.dc.html', true),
+        tab('semana', 'Semana', 'P_Semana.dc.html', false),
+        tab('compra', 'Compra', 'P_Compra.dc.html', false),
+        tab('platos', 'Platos', 'Platos.dc.html', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -4,13 +4,13 @@
 PWA (web instalable en el móvil) para que una pareja organice el menú semanal de comidas y cenas.
 A partir de una base de platos clasificados, genera una semana equilibrada y variada.
 Usuarias/os: 2 personas, cada una desde su móvil (iPhone o Android), datos sincronizados.
-Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2 y D1-D4 publicados).
-Los productos añadidos a mano están en local y dependen de 0016, aún no aplicada.
+Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2, D1-D4 y D5 publicados).
+El rediseño visual premium está en local, pendiente de revisión y publicación.
 
 Plan de producto completo (documento): (documento privado)
 Nombre de la app: **Menú para dos**.
 Especificación técnica: `docs/especificacion.md` (léela antes de cualquier tarea).
-Diseño: `docs/mockup/*.dc.html` = referencia visual exacta de cada pantalla (HTML con estilos en línea).
+Diseño: `docs/diseno-premium.md` y `docs/mockup/premium/` = referencia visual actual (sustituye a la anterior).
 Prompts por fase: `docs/prompts-fases.md`.
 Platos iniciales ya clasificados: `datos/platos.csv` (36 platos; recetas en `datos/recetas.csv`).
 
@@ -30,7 +30,7 @@ docs/especificacion.md        modelo de datos, reglas y algoritmo
 datos/platos.csv              36 platos clasificados para importar (separador ; , UTF-8)
 datos/platos_plantilla.csv    plantilla vacía con 3 ejemplos
 docs/mockup/                  pantallas de diseño (.dc.html)
-public/img/hipopotamos.jpg    ilustración de Inicio (obra de la dueña: usar tal cual)
+public/img/logo-gordis.png   logo de Gordi's (obra de la dueña: usar tal cual)
 supabase/migrations/          SQL numerado: 0001_init.sql, 0002_...
 src/generator/                generador: funciones PURAS + tests (sin Supabase, sin React)
 src/shopping/                 cálculo puro de la lista y de los productos (tests)
@@ -44,19 +44,15 @@ public/                       iconos PWA
 ```
 
 ## Estado (04/11/2026)
-- Publicado en Vercel (`<URL de producción>`, commit 9f2067d): C2, búsqueda y D1-D4. 0015 está
-  aplicada y sus comprobaciones fueron confirmadas; la cantidad manual va por lista + contexto + producto y las
-  equivalencias por producto + contexto + formato.
-- En local, rama `fase-extra` (sin publicar): productos añadidos a mano con catálogo, foto, cantidad de compra,
-  desglose menú/extra y acumulación. 228 pruebas y compilación correctas.
-- Esta mejora depende de `supabase/migrations/0016_extra_products.sql` y de
-  `supabase/checks/0016_extra_products_checks.sql`. **0016 no está aplicada**: no publicar `fase-extra` hasta
-  que el usuario confirme las comprobaciones.
+- Publicado en Vercel (`<URL de producción>`, commit d6be427): C2, búsqueda, D1-D4 y D5 (extras).
+  0016 está aplicada y las comprobaciones fueron confirmadas. El coste estimado ya no suma líneas quitadas ni
+  básicos no pedidos.
+- En local, rama `rework-premium` (sin publicar): rework visual completo en 6 commits (tokens y tipografía,
+  barra inferior, Inicio, Semana, resto de pantallas e iconos PWA). 229 pruebas y compilación correctas.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
   alimentos. Los extras no crean platos ni ingredientes ficticios.
-- Estado remoto comprobado con la clave pública: 0013, 0014 y 0015 están aplicadas (sus tablas/columnas resuelven).
-  Las filas del catálogo, la importación real y la app publicada no se pudieron verificar sin sesión autenticada.
-  No dar por hecho el estado remoto.
+- La Compra queda como referencia para el paso B; en este rework solo se ha adaptado el marco visual compartido,
+  no su flujo ni su diseño interno.
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.
 
 ## Principios

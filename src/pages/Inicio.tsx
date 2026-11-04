@@ -120,14 +120,16 @@ export default function Inicio() {
 
         {rows && rows.length > 0 && (
           <GroupedList>
-            <GroupedRow first className="flex min-h-[52px] items-center gap-3 px-4">
-              <Icon name="equilibrio" size={28} washColor={TILE_WASH.equilibrio} />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="text-[15px] font-semibold">Equilibrio de la semana</span>
-                <span className="text-[12px] text-ink-soft">{rows.filter((r) => r.ok).length} de {rows.length} reglas en orden</span>
-              </div>
-              <span className="text-[13px] text-red">Ver ›</span>
-            </GroupedRow>
+            <Link to="/equilibrio" className="block active:opacity-80">
+              <GroupedRow first className="flex min-h-[52px] items-center gap-3 px-4">
+                <Icon name="equilibrio" size={28} washColor={TILE_WASH.equilibrio} />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-[15px] font-semibold">Equilibrio de la semana</span>
+                  <span className="text-[12px] text-ink-soft">{rows.filter((r) => r.ok).length} de {rows.length} reglas en orden</span>
+                </div>
+                <span className="text-[13px] text-red">Ver ›</span>
+              </GroupedRow>
+            </Link>
           </GroupedList>
         )}
       </main>

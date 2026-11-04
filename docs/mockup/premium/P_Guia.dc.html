@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía visual premium</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#2B211B;text-decoration:none}a:hover{color:#2B211B}
+</style>
+</helmet>
+<div style="width: 880px; height: 1040px; box-sizing: border-box; padding: 48px; background: #FBF4E4; font-family: 'Inter', system-ui, sans-serif; color: #2B211B; display: flex; flex-direction: column; gap: 32px">
+
+  <header style="display: flex; align-items: center; gap: 24px">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Fredoka', 'Inter', sans-serif; font-size: 38px; font-weight: 600; color: #A3132A">Guía visual</h1>
+      <span style="font-size: 15px; color: #7B6D63">Rojo, amarillo y azul del logo sobre un fondo vainilla.</span>
+    </div>
+    <img src="../../../public/img/logo-gordis.png" alt="Logo Gordi's" style="width: 220px; height: 114px; object-fit: contain">
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Paleta</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{palette}}" as="p" hint-placeholder-count="8">
+        <div style="border-radius: 16px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); overflow: hidden; display: flex; flex-direction: column">
+          <div style="height: 64px; background: {{p.hex}}; border-bottom: 1px solid #EFE7DB"></div>
+          <div style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600">{{p.name}}</span>
+            <span style="font-size: 12px; color: #7B6D63; font-variant-numeric: tabular-nums">{{p.hex}} · {{p.use}}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Tipografía</h2>
+      <div style="padding: 18px 20px; border-radius: 18px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+          <span style="font-family: 'Fredoka', 'Inter', sans-serif; font-size: 31px; font-weight: 600; color: #A3132A">Semana</span>
+          <span style="font-size: 12px; color: #7B6D63">Fredoka 31 · títulos</span>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid #EFE7DB; padding-top: 12px">
+          <span style="font-size: 15px; font-weight: 600">Poke de salmón</span>
+          <span style="font-size: 12px; color: #7B6D63">Inter 15 · nombres</span>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid #EFE7DB; padding-top: 12px">
+          <span style="font-size: 12.5px; color: #7B6D63">Comida · Pescado</span>
+          <span style="font-size: 12px; color: #7B6D63">Inter 12–13 · detalles</span>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid #EFE7DB; padding-top: 12px">
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #A3132A">Hoy · Refrigerados</span>
+          <span style="font-size: 12px; color: #7B6D63">Inter 11 mayúsculas · etiquetas</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Componentes</h2>
+      <div style="padding: 18px 20px; border-radius: 18px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button style="height: 44px; padding: 0 20px; border: none; border-radius: 22px; background: #A3132A; color: #FFFFFF; font-family: inherit; font-size: 14.5px; font-weight: 600">Generar semana</button>
+          <button style="height: 44px; padding: 0 20px; border: 1px solid #E2D8CA; border-radius: 22px; background: #FFFCF7; color: #2B211B; font-family: inherit; font-size: 14.5px; font-weight: 600">Editar plato</button>
+        </div>
+        <div style="height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: 20px; background: #FCF2CC; color: #6B5210; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600">
+          <span style="width: 8px; height: 8px; border-radius: 999px; background: #E4BE1A"></span>Aviso: falta 1 legumbre
+        </div>
+        <div style="height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: 20px; background: #E3E9F8; color: #2448B8; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600">
+          <span style="width: 8px; height: 8px; border-radius: 999px; background: #2448B8"></span>Todo en orden: 7 de 7 reglas
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; border-top: 1px solid #EFE7DB; padding-top: 12px">
+          <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #CFC5B8"></span>
+          <span style="width: 22px; height: 22px; border-radius: 999px; background: #2448B8; display: flex; align-items: center; justify-content: center">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" style="stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </span>
+          <span style="font-size: 13px; color: #7B6D63">Casillas redondas, azul al marcar</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Iconos con las nuevas manchas</h2>
+    <div style="padding: 16px 20px; border-radius: 18px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{icons}}" as="ic" hint-placeholder-count="11">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <dc-import name="Icono" icon="{{ic.icon}}" size="40" ink="#2B211B" wash-color="{{ic.wash}}" accent="#A3132A" hint-size="40px,40px"></dc-import>
+          <span style="font-size: 11px; font-weight: 600; color: #4A3F37">{{ic.label}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      palette: [
+        { name: 'Vainilla', hex: '#FBF4E4', use: 'fondo' },
+        { name: 'Tarjeta', hex: '#FFFCF7', use: 'paneles' },
+        { name: 'Tinta', hex: '#2B211B', use: 'texto' },
+        { name: 'Tinta suave', hex: '#7B6D63', use: 'detalles' },
+        { name: 'Rojo Gordi\'s', hex: '#A3132A', use: 'títulos y acción' },
+        { name: 'Azul cinta', hex: '#2448B8', use: 'hecho y progreso' },
+        { name: 'Amarillo', hex: '#E4BE1A', use: 'avisos' },
+        { name: 'Rojo claro', hex: '#F8E1E1', use: 'pestaña activa' }
+      ],
+      icons: [
+        { icon: 'semana', label: 'Semana', wash: '#F4E3E1' },
+        { icon: 'compra', label: 'Compra', wash: '#F6E6CF' },
+        { icon: 'platos', label: 'Platos', wash: '#E3ECDF' },
+        { icon: 'equilibrio', label: 'Equilibrio', wash: '#FBF0CF' },
+        { icon: 'historial', label: 'Historial', wash: '#EEDFE6' },
+        { icon: 'pescado', label: 'Pescado', wash: '#E5EDF1' },
+        { icon: 'carne', label: 'Carne', wash: '#F4E3E1' },
+        { icon: 'ave', label: 'Ave', wash: '#F6E6CF' },
+        { icon: 'huevo', label: 'Huevo', wash: '#FBF0CF' },
+        { icon: 'legumbre', label: 'Legumbre', wash: '#E3ECDF' },
+        { icon: 'verdura', label: 'Verdura', wash: '#E1EEE7' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

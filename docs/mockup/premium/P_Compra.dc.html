@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Compra · premium</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#2B211B;text-decoration:none}a:hover{color:#2B211B}
+</style>
+</helmet>
+<div style="width: 390px; height: 1780px; box-sizing: border-box; background: #FBF4E4; font-family: 'Inter', system-ui, sans-serif; color: #2B211B; position: relative; overflow: hidden">
+
+  <header style="padding: 58px 16px 0 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px">
+    <div style="display: flex; flex-direction: column">
+      <a href="P_Semana.dc.html" style="font-size: 13px; font-weight: 500; color: #7B6D63">Semana del 2 al 8 nov · 13 platos</a>
+      <h1 style="margin: 2px 0 0; font-family: 'Fredoka', 'Inter', sans-serif; font-size: 31px; font-weight: 600; letter-spacing: 0.2px; line-height: 1.1; color: #A3132A">Compra</h1>
+    </div>
+    <button aria-label="Añadir algo a la lista" style="width: 36px; height: 36px; margin-bottom: 2px; border-radius: 999px; border: none; background: {{accent}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+    </button>
+  </header>
+
+  <div style="margin: 14px 16px 0; padding: 12px 14px; border-radius: 16px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <span style="font-size: 14px; font-weight: 600">{{done}} de {{total}} en el carro</span>
+      <span style="font-size: 12px; color: #7B6D63">{{left}} por coger</span>
+    </div>
+    <div aria-hidden="true" style="height: 5px; border-radius: 3px; background: #EFE7DB; overflow: hidden">
+      <div style="height: 5px; width: {{pct}}; border-radius: 3px; background: #2448B8"></div>
+    </div>
+  </div>
+
+  <a href="Platos.dc.html" style="margin: 10px 16px 0; height: 40px; box-sizing: border-box; padding: 0 12px 0 14px; border-radius: 20px; background: #FCF2CC; color: #6B5210; display: flex; align-items: center; gap: 8px">
+    <span style="width: 8px; height: 8px; border-radius: 999px; background: #E4BE1A"></span>
+    <span style="flex: 1; font-size: 13px; font-weight: 600">3 recetas por revisar · cantidades orientativas</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+  </a>
+
+  <main style="padding: 6px 16px 0; display: flex; flex-direction: column">
+    <sc-for list="{{sections}}" as="s" hint-placeholder-count="3">
+      <section style="margin-top: 14px; display: flex; flex-direction: column">
+        <div style="padding: 0 6px 6px 4px; display: flex; align-items: center; gap: 8px">
+          <dc-import name="Icono" icon="{{s.icon}}" size="24" ink="#2B211B" wash-color="{{s.wash}}" hint-size="24px,24px"></dc-import>
+          <h2 style="flex: 1; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #7B6D63">{{s.name}}</h2>
+          <span style="font-size: 12px; color: #9A8E85">{{s.count}}</span>
+        </div>
+        <ul style="list-style: none; margin: 0; padding: 0 0 0 12px; border-radius: 16px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06)">
+          <sc-for list="{{s.items}}" as="it" hint-placeholder-count="5">
+            <li style="display: flex; align-items: center; opacity: {{it.opacity}}">
+              <button role="checkbox" aria-checked="{{it.aria}}" aria-label="{{it.name}} en el carro" style="width: 36px; height: 52px; flex-shrink: 0; border: none; background: transparent; padding: 0; display: flex; align-items: center">
+                <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: {{it.ring}}; background: {{it.fill}}; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{it.done}}" hint-placeholder-val="{{false}}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" style="stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                  </sc-if>
+                </span>
+              </button>
+              <a href="DetalleArticulo.dc.html" style="flex: 1; min-width: 0; min-height: 52px; box-sizing: border-box; padding: 8px 14px 8px 4px; border-top: {{it.border}}; display: flex; align-items: center; gap: 10px">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+                  <span style="font-size: 15px; font-weight: 500; text-decoration: {{it.deco}}">{{it.name}}</span>
+                  <span style="font-size: 12px; color: {{it.subColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.sub}}</span>
+                </span>
+                <span style="font-size: 14px; font-weight: 600; color: #4A3F37; white-space: nowrap; font-variant-numeric: tabular-nums; text-decoration: {{it.deco}}">{{it.qty}}</span>
+              </a>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+    </sc-for>
+
+    <section style="margin-top: 14px; border-radius: 16px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); padding: 0 0 0 12px">
+      <sc-for list="{{collapsed}}" as="c" hint-placeholder-count="3">
+        <button aria-expanded="false" style="width: 100%; min-height: 52px; border: none; background: transparent; padding: 0; font-family: inherit; display: flex; align-items: center; gap: 10px; text-align: left">
+          <dc-import name="Icono" icon="{{c.icon}}" size="24" ink="#2B211B" wash-color="{{c.wash}}" hint-size="24px,24px"></dc-import>
+          <span style="flex: 1; min-height: 52px; box-sizing: border-box; padding-right: 14px; border-top: {{c.border}}; display: flex; align-items: center; gap: 8px">
+            <span style="flex: 1; font-size: 15px; font-weight: 500; color: #2B211B">{{c.name}}</span>
+            <span style="font-size: 13px; color: #9A8E85">{{c.count}}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A8E85" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+          </span>
+        </button>
+      </sc-for>
+    </section>
+  </main>
+
+  <nav aria-label="Principal" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 84px; box-sizing: border-box; padding: 6px 8px 30px; background: rgba(255, 252, 247, 0.88); backdrop-filter: blur(20px); border-top: 1px solid rgba(43, 33, 27, 0.08); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+      <a href="{{tb.href}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10.5px; font-weight: {{tb.weight}}; color: {{tb.color}}">
+        <dc-import name="Icono" icon="{{tb.icon}}" size="28" ink="{{tb.color}}" wash="{{tb.wash}}" wash-color="#F8E1E1" accent="{{tb.color}}" hint-size="28px,28px"></dc-import>
+        {{tb.label}}
+      </a>
+    </sc-for>
+    <span aria-hidden="true" style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: #2B211B"></span>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A3132A","options":["#A3132A","#2448B8","#2B211B","#C98A00"]},"$preview":{"width":390,"height":1780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#A3132A';
+    // Cantidades sumadas de datos/recetas.csv · semana del 2 al 8 nov
+    const S = [
+      ['Fruta y verdura', 'verdura', '#E1EEE7', [
+        ['Cebolla', '3 ud', 'Lentejas, Puré, Fideos, BigMac, Cocido', ''],
+        ['Tomate cherry', '350 g', 'Poke, Pizza, BigMac', ''],
+        ['Patatas', '600 g', 'Revuelto, BigMac', ''],
+        ['Pimiento rojo', '1 ud', 'Lentejas, Fideos', ''],
+        ['Pimiento verde', '1 ud', 'Lentejas, Fideos', ''],
+        ['Lechuga', '½ ud', 'BigMac', ''],
+        ['Calabaza troceada', '600 g', 'Puré', 'done'],
+        ['Zanahoria', '4 ud', 'Lentejas, Puré, Cocido', 'done'],
+        ['Aguacate', '1 ud', 'Poke', 'done']
+      ]],
+      ['Carne y pescado', 'carne', '#F4E3E1', [
+        ['Salmón fresco', '300 g', 'Poke', ''],
+        ['Pechuga de pollo', '300 g', 'Fideos', ''],
+        ['Carne picada mixta', '300 g', 'BigMac', ''],
+        ['Preparado de cocido', '1 ud', 'Cocido', '']
+      ]],
+      ['Refrigerados', 'queso', '#F7EDD2', [
+        ['Huevos', '2 ud', 'Necesitáis 8 · tenéis 6', 'partial'],
+        ['Gulas', '400 g', 'Revuelto, Espaguetis', ''],
+        ['Pavo 92% (lonchas)', '260 g', 'Pizza, Sándwich, Tortilla', ''],
+        ['Queso mozzarella', '185 g', 'Pizza, Tortilla', ''],
+        ['Chorizo dulce', '120 g', 'Lentejas, Cocido', ''],
+        ['Queso feta', '80 g', 'Poke', ''],
+        ['Masa de pizza integral', '1 ud', 'Pizza', ''],
+        ['Queso gouda en lonchas', '4 ud', 'Sándwich', ''],
+        ['Queso cheddar en lonchas', '4 ud', 'BigMac', '']
+      ]]
+    ];
+    let total = 16, done = 0;
+    const sections = S.map(([name, icon, wash, items]) => {
+      const list = items.map((x, i) => {
+        const d = x[3] === 'done';
+        total += 1; if (d) done += 1;
+        return { name: x[0], qty: x[1], sub: x[2], done: d, aria: d ? 'true' : 'false',
+          ring: d ? 'none' : '1.5px solid #CFC5B8', fill: d ? '#2448B8' : 'transparent',
+          deco: d ? 'line-through' : 'none', opacity: d ? 0.45 : 1,
+          subColor: x[3] === 'partial' ? '#2448B8' : '#7B6D63',
+          border: i === 0 ? 'none' : '1px solid #EFE7DB' };
+      });
+      return { name, icon, wash, items: list, count: list.filter(i => !i.done).length + ' por coger' };
+    });
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off', color: on ? accent : '#9A8E85', weight: on ? 700 : 600 });
+    return {
+      accent, sections, total, done, left: total - done,
+      pct: Math.round(done / total * 100) + '%',
+      collapsed: [
+        { name: 'Despensa', count: '10', icon: 'otro', wash: '#EEE8DF', border: 'none' },
+        { name: 'Congelados', count: '6', icon: 'pescado', wash: '#E5EDF1', border: '1px solid #EFE7DB' },
+        { name: '¿Te falta algún básico?', count: '8', icon: 'ajustes', wash: '#EAE4D9', border: '1px solid #EFE7DB' }
+      ],
+      tabs: [
+        tab('inicio', 'Inicio', 'P_Inicio.dc.html', false),
+        tab('semana', 'Semana', 'P_Semana.dc.html', false),
+        tab('compra', 'Compra', 'P_Compra.dc.html', true),
+        tab('platos', 'Platos', 'Platos.dc.html', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
