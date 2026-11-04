@@ -136,6 +136,7 @@ describe('purchaseFor: formatos y redondeo', () => {
     expect(r.lines[0].cost).toBeNull()
     expect(r.lines[0].pricePending).toBe(true)
     expect(r.pendingPriceCount).toBe(1)
+    expect(r.reviewCount).toBe(0)
     expect(r.totalKnown).toBe(0)
   })
 })
@@ -192,6 +193,8 @@ describe('purchaseFor: agrupación y equivalencias', () => {
     })
     expect(r.lines[0]).toMatchObject({ purchaseQty: null, cost: null, status: 'review' })
     expect(r.lines[0].reasons.join(' ')).toContain('equivalencia')
+    expect(r.pendingPriceCount).toBe(0)
+    expect(r.reviewCount).toBe(1)
   })
 
   it('una equivalencia de otro formato no se aplica', () => {

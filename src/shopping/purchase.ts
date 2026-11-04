@@ -61,7 +61,10 @@ export type PurchaseResult = {
   /** Líneas sin producto o cuyo producto ya no está en el catálogo. */
   unassigned: Unassigned[]
   totalKnown: number
+  /** Líneas con cantidad calculada pero sin precio conocido. */
   pendingPriceCount: number
+  /** Líneas que necesitan revisión (equivalencia, formato, cantidad al gusto…). */
+  reviewCount: number
   priceDates: string[]
 }
 
@@ -377,7 +380,8 @@ export function purchaseFor(input: PurchaseInput): PurchaseResult {
     lines,
     unassigned,
     totalKnown,
-    pendingPriceCount: lines.filter((l) => l.pricePending).length,
+    pendingPriceCount: lines.filter((l) => l.purchaseQty !== null && l.cost === null).length,
+    reviewCount: lines.filter((l) => l.status === 'review').length,
     priceDates: [...new Set(lines.map((l) => l.priceDate))].sort(),
   }
 }

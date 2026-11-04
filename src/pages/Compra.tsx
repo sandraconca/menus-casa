@@ -161,11 +161,16 @@ export default function Compra() {
             <div className="mx-4 mt-1.5 rounded-2xl border border-[#ECEEF2] bg-surface px-4 py-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[14.5px] font-bold">Coste estimado</span>
-                <strong className="text-[17px]">{purchase.totalKnown === 0 && purchase.pendingPriceCount > 0 ? '—' : euro(purchase.totalKnown)}</strong>
+                <strong className="text-[17px]">{purchase.totalKnown === 0 && (purchase.pendingPriceCount > 0 || purchase.reviewCount > 0) ? '—' : euro(purchase.totalKnown)}</strong>
               </div>
               <p className="mt-0.5 mb-0 text-[12px] leading-snug text-ink-soft">
                 {priceDateText || 'sin fecha de precios'}
-                {purchase.pendingPriceCount > 0 ? ` · ${purchase.pendingPriceCount} ${purchase.pendingPriceCount === 1 ? 'línea' : 'líneas'} sin precio` : ' · todas con precio'}
+                {purchase.pendingPriceCount > 0
+                  ? ` · ${purchase.pendingPriceCount} ${purchase.pendingPriceCount === 1 ? 'línea' : 'líneas'} sin precio`
+                  : purchase.reviewCount === 0
+                    ? ' · todas con precio'
+                    : ''}
+                {purchase.reviewCount > 0 ? ` · ${purchase.reviewCount} por revisar` : ''}
               </p>
             </div>
           )}
