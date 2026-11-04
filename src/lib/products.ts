@@ -1,5 +1,7 @@
 // Catálogo de Mercadona (solo lectura) y producto habitual del hogar (migración 0013).
-import { searchText, type CatalogProduct } from '../mercadona/adapter'
+import type { CatalogProduct } from '../mercadona/adapter'
+import { parseSearch, rankProducts, type SearchResults } from '../mercadona/search'
+
 import type { Habitual } from '../shopping/products'
 import { supabase } from './supabase'
 
@@ -41,34 +43,51 @@ export async function getProducts(ids: string[]): Promise<Map<string, CatalogRow
   return new Map((data as Record<string, unknown>[]).map((r) => [String(r.id), toRow(r)]))
 }
 
-/** Palabras para buscar, en singular para que «patatas» encuentre «Patata» y «macarrones», «Macarrón». */
+/** Palabras del nombre, normalizadas y en singular (sin las vacías). */
 export function searchWords(term: string): string[] {
-  return searchText(term)
-    .replace(/[%_(),.*\\]/g, ' ')
-    .split(' ')
-    .filter((w) => w.length >= 2)
-    .map((w) => (w.length > 4 && /[rnld]es$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w))
-    .slice(0, 4)
+  return parseSearch(term).tokens
+}
+
+async function fetchProducts(terms: string[], mode: 'all' | 'any', limit: number): Promise<CatalogRow[]> {
+  if (terms.length === 0) return []
+  let q = supabase
+    .from('catalog_products')
+    .select('*')
+    .eq('context', CATALOG_CONTEXT)
+    .is('absent_since', null)
+    .eq('published', true)
+  if (mode === 'all') {
+    for (const t of terms) q = q.ilike('search', `%${t}%`)
+  } else {
+    q = q.or(terms.flatMap((t) => [`search.ilike.%${t}%`, `category.ilike.%${t}%`]).join(','))
+  }
+  const { data, error } = await q.order('name').limit(limit)
+  if (error) fail('buscar en el catálogo', error)
+  return (data as Record<string, unknown>[]).map(toRow)
 }
 
 /**
- * Busca por palabras (todas tienen que estar en el nombre). No elige nada:
- * devuelve candidatos ordenados, primero los que tienen las palabras en el nombre.
+ * Busca primero por las palabras que deben aparecer y, si no hay suficientes coincidencias
+ * adecuadas, amplía a cualquier término/alias/sinónimo. Ordena por relevancia antes de recortar.
+ * No elige nada: devuelve coincidencias y alternativas para revisar.
  */
-export async function searchProducts(term: string): Promise<CatalogRow[]> {
-  const words = searchWords(term)
-  if (words.length === 0) return []
-  let q = supabase.from('catalog_products').select('*').eq('context', CATALOG_CONTEXT).is('absent_since', null)
-  for (const w of words) q = q.ilike('search', `%${w}%`)
-  const { data, error } = await q.order('name').limit(60)
-  if (error) fail('buscar en el catálogo', error)
-  const rows = (data as Record<string, unknown>[]).map(toRow)
-  const score = (r: CatalogRow) => {
-    const name = searchText(r.name)
-    const inName = words.filter((w) => name.includes(w)).length
-    return (name.startsWith(words[0]) ? 100 : 0) + inName * 10 - name.length / 100
+export async function searchProducts(
+  term: string,
+  opts: { aliases?: string[]; section?: string | null; broaden?: boolean } = {},
+): Promise<SearchResults<CatalogRow>> {
+  const query = parseSearch(term, opts.aliases ?? [], opts.section ?? null)
+  if (query.terms.length === 0) return { adequate: [], alternatives: [], terms: [], broadened: false }
+
+  const specificTerms = query.required.length ? query.required : query.tokens
+  const specific = await fetchProducts(specificTerms, 'all', 120)
+  let results = rankProducts(specific, query)
+
+  if (opts.broaden || results.adequate.length < 3) {
+    const broad = await fetchProducts(query.terms, 'any', 400)
+    results = rankProducts([...specific, ...broad], query)
+    results.broadened = true
   }
-  return rows.sort((a, b) => score(b) - score(a)).slice(0, 40)
+  return results
 }
 
 export async function listHabituals(householdId: string): Promise<Habitual[]> {

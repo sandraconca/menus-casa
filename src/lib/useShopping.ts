@@ -309,7 +309,8 @@ export function useShopping(weekStart: string) {
       computed.needs.map((n) => n.ingredient.id),
       data.decisions,
       data.habituals,
-      new Set(data.products.keys()),
+      // La función pura filtra las fichas ausentes o no publicadas: no se aplican solas.
+      data.products.values(),
     ).filter((t) => !applied.current.has(`${menu}:${t.ingredientId}`))
     if (todo.length === 0) return
     for (const t of todo) applied.current.add(`${menu}:${t.ingredientId}`)

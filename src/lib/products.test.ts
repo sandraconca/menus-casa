@@ -15,4 +15,10 @@ describe('searchWords', () => {
     expect(searchWords('Pavo 92% (lonchas)')).toEqual(['pavo', '92', 'loncha'])
     expect(searchWords('a, y')).toEqual([])
   })
+
+  it('quita preposiciones y conserva la característica final', () => {
+    expect(searchWords('Filete de ternera')).toEqual(['filete', 'ternera'])
+    expect(searchWords('Queso gouda en lonchas')).toEqual(['queso', 'gouda', 'loncha'])
+    expect(searchWords('Pan de molde de centeno')).toEqual(['pan', 'molde', 'centeno'])
+  })
 })

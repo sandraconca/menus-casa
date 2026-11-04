@@ -282,6 +282,8 @@ export default function Compra() {
       {pickLine && (
         <ProductPicker
           ingredientName={pickLine.need.ingredient.name}
+          aliases={pickLine.need.ingredient.aliases}
+          section={pickLine.need.ingredient.section}
           currentId={weekProductId(pickLine.decision)}
           habitualId={shop.habituals.get(pickLine.need.ingredient.id)?.product_id ?? null}
           catalog={shop.catalog}

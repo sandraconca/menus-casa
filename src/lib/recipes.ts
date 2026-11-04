@@ -11,7 +11,15 @@ export type Section = (typeof SECTIONS)[number]
 
 export type IngredientsStatus = 'pendiente' | 'revisado'
 
-export type Ingredient = { id: string; name: string; name_norm: string; section: Section; is_basic: boolean }
+export type Ingredient = {
+  id: string
+  name: string
+  name_norm: string
+  section: Section
+  is_basic: boolean
+  /** Términos alternativos para buscar el producto (0010). Vacío si no se han definido. */
+  aliases: string[]
+}
 export type DishIngredient = {
   id: string
   dish_id: string

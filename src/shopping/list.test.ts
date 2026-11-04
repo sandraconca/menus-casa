@@ -20,6 +20,7 @@ const ing = (id: string, section: Ingredient['section'] = 'Despensa', is_basic =
   name_norm: id,
   section,
   is_basic,
+  aliases: [],
 })
 const INGREDIENTS = new Map(
   [ing('arroz'), ing('cebolla', 'Fruta y verdura'), ing('huevo', 'Refrigerados'), ing('sal', 'Despensa', true), ing('lenteja seca'), ing('lenteja cocida'), ing('perejil', 'Fruta y verdura')].map((i) => [i.id, i]),

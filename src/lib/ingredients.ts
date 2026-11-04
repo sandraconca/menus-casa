@@ -14,7 +14,7 @@ const LINK_COLUMNS = 'id, dish_id, ingredient_id, quantity, unit, note'
 export async function listIngredients(householdId: string): Promise<Ingredient[]> {
   const { data, error } = await supabase
     .from('ingredients')
-    .select('id, name, name_norm, section, is_basic')
+    .select('id, name, name_norm, section, is_basic, aliases')
     .eq('household_id', householdId)
   if (error) fail('cargar los ingredientes', error)
   return (data as Ingredient[]).sort((a, b) => a.name.localeCompare(b.name, 'es'))
@@ -28,7 +28,7 @@ export async function createIngredient(
   const { data, error } = await supabase
     .from('ingredients')
     .insert({ ...fields, name, name_norm: ingredientKey(name), household_id: householdId })
-    .select('id, name, name_norm, section, is_basic')
+    .select('id, name, name_norm, section, is_basic, aliases')
     .single()
   if (error) fail('crear el ingrediente', error)
   return data as Ingredient
