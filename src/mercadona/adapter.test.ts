@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adaptProduct, collectProducts, photoUrl, referenceUnit, searchText, subcategories, type CatalogProduct } from './adapter'
+import { adaptProduct, collectProducts, invalidProductIds, photoUrl, referenceUnit, searchText, subcategories, type CatalogProduct } from './adapter'
 import { offerText, shortDate } from './format'
 
 const ctx = { context: 'datania', categoryId: 122, category: 'Conservas, caldos y cremas › Atún', priceDate: '2026-11-02' }
@@ -119,6 +119,22 @@ describe('collectProducts (importación todo o nada)', () => {
   it('si muchas fichas no se entienden, no se importa nada', () => {
     const files = new Map<number, unknown>([[118, file(p('1'), { id: 'x' })], [120, file({ id: 'y' })]])
     expect(() => collectProducts(subs, files, opts)).toThrow(/no se entienden/)
+  })
+
+  it('devuelve el id de las fichas rechazadas para no confundirlas con ausencias', () => {
+    const sinPrecio = raw('2', 'Producto 2', 'Paquete', { unit_price: null, reference_price: null })
+    const r = collectProducts(
+      subs,
+      new Map<number, unknown>([[118, file(p('1'), sinPrecio)], [120, file(p('3'))]]),
+      { ...opts, maxInvalidShare: 1 },
+    )
+    expect(r.products.map((x) => x.id)).toEqual(['1', '3'])
+    expect(r.invalid).toEqual([{ id: '2', error: 'sin ningún precio' }])
+  })
+
+  it('prepara ids de rechazadas sin nulos ni duplicados para la activación', () => {
+    expect(invalidProductIds([{ id: '2' }, { id: null }, { id: '2' }])).toEqual(['2'])
+    expect(invalidProductIds([])).toEqual([])
   })
 })
 

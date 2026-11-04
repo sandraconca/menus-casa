@@ -9,7 +9,7 @@
 // La clave privilegiada se lee de .env.importador (no se sube a git) y no sale de este ordenador.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
-import { collectProducts, subcategories } from '../src/mercadona/adapter.ts'
+import { collectProducts, invalidProductIds, subcategories } from '../src/mercadona/adapter.ts'
 
 const DATASET = 'datania/mercadona-catalog'
 const CONTEXT = 'datania' // almacén desconocido: los precios son de referencia
@@ -80,11 +80,15 @@ for (const [i, s] of subs.entries()) {
 }
 log('')
 const { products, invalid, categoryIds } = collectProducts(subs, files, { context: CONTEXT, priceDate: sourceDate })
+// Las fichas rechazadas no son ausencias: se conserva su última ficha válida y no se marcan ausentes.
+const invalidIds = invalidProductIds(invalid)
 log(`Validado: ${products.length} productos de ${categoryIds.length} categorías; ${invalid.length} fichas descartadas.`)
+log('  Las descartadas conservan su última ficha válida y no se marcan ausentes.')
 for (const x of invalid.slice(0, 10)) log(`  descartada ${x.id ?? '?'}: ${x.error}`)
+if (invalid.length > 10) log(`  … y ${invalid.length - 10} más (sus ids se guardan en la importación)`)
 
 if (outFile) {
-  writeFileSync(outFile, JSON.stringify({ revision, sourceDate, categoryIds, products }, null, 1))
+  writeFileSync(outFile, JSON.stringify({ revision, sourceDate, categoryIds, products, invalid }, null, 1))
   log(`Guardado en ${outFile}`)
 }
 if (dryRun) {
@@ -113,10 +117,24 @@ for (const s of stale ?? []) {
 
 const { data: imp, error: impError } = await db
   .from('catalog_imports')
-  .insert({ context: CONTEXT, source: DATASET, source_revision: revision, source_date: sourceDate, warehouse: null, category_ids: categoryIds, expected_count: products.length })
+  .insert({
+    context: CONTEXT,
+    source: DATASET,
+    source_revision: revision,
+    source_date: sourceDate,
+    warehouse: null,
+    category_ids: categoryIds,
+    expected_count: products.length,
+    invalid_ids: invalidIds,
+    invalid_count: invalid.length,
+    invalid_sample: invalid.slice(0, 50),
+  })
   .select('id')
   .single()
-if (impError) throw new Error(`No se puede empezar la importación: ${impError.message}`)
+if (impError) {
+  const hint = /invalid_(ids|count|sample)/.test(impError.message) ? ' (¿has ejecutado 0014_catalog_invalid.sql?)' : ''
+  throw new Error(`No se puede empezar la importación: ${impError.message}${hint}`)
+}
 
 async function fail(message) {
   await db.from('catalog_staging').delete().eq('import_id', imp.id)

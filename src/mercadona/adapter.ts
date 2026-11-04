@@ -220,6 +220,11 @@ export function subcategories(tree: Tree, topIds = FOOD_CATEGORY_IDS): Subcatego
 
 export type ImportResult = { products: CatalogProduct[]; invalid: { id: string | null; error: string }[]; categoryIds: number[] }
 
+/** Ids únicos de fichas rechazadas (sin nulos), para que la activación no las confunda con ausencias. */
+export function invalidProductIds(invalid: { id: string | null }[]): string[] {
+  return [...new Set(invalid.flatMap((x) => (x.id ? [x.id] : [])))]
+}
+
 /**
  * Junta los productos de todas las subcategorías. Todo o nada: si falta una sola categoría
  * (descarga fallida o archivo raro), se lanza un error y no se importa nada.

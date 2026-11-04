@@ -7,9 +7,11 @@ El catálogo se carga desde tu ordenador. La clave secreta de Supabase solo est�
 ## 1. Preparar la base de datos (una sola vez)
 
 1. En Supabase, abre **SQL Editor**, pega el contenido de `supabase/migrations/0013_catalog.sql` y pulsa **Run**. Debe salir «Success».
-2. Pega el contenido de `supabase/checks/0013_catalog_checks.sql` y pulsa **Run**. Sale una tabla con 8 pruebas: todas deben tener `ok = true`. Las pruebas no cambian nada.
+2. Pega el contenido de `supabase/migrations/0014_catalog_invalid.sql` y pulsa **Run**. Debe salir «Success». Esta migración añade a la importación la lista de fichas rechazadas por validación y evita que se confundan con productos ausentes.
+3. Pega el contenido de `supabase/checks/0013_catalog_checks.sql` y pulsa **Run**. Sale una tabla con 8 pruebas: todas deben tener `ok = true`.
+4. Pega el contenido de `supabase/checks/0014_catalog_invalid_checks.sql` y pulsa **Run**. Debe salir una prueba con `ok = true`. Las pruebas no cambian nada.
 
-**Mientras 0013 no esté ejecutada, la pantalla Compra de la app publicada dará error.**
+**Mientras 0013 y 0014 no estén ejecutadas, la pantalla Compra o el importador darán error.**
 
 ## 2. Guardar la clave secreta (una sola vez)
 
@@ -48,3 +50,9 @@ El importador funciona en «todo o nada». Si falla la descarga, si falta alguna
 Tampoco se activa si trae muchos menos productos que la vez anterior, por si la copia de origen viniera incompleta.
 
 Los productos que dejan de aparecer no se borran: se marcan como ausentes y la app avisa en las líneas que los usan.
+
+### Fichas rechazadas y fichas ausentes no son lo mismo
+
+El adaptador puede descartar una ficha que no entiende (sin precio, sin nombre, método de venta desconocido…). Esa ficha **no** se marca como ausente: se conserva la última ficha válida del producto y el motivo queda guardado en la importación (`invalid_count` e `invalid_sample`). Así un fallo temporal de la fuente no hace desaparecer un producto que sigue a la venta. Si se descartan más del 5 % de las fichas, no se importa nada.
+
+La app aplica el producto habitual a una semana nueva solo si su ficha sigue disponible: ni ausente de la última copia ni marcada como no publicada por Mercadona. La asociación histórica se conserva, pero no se usa automáticamente.
