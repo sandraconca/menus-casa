@@ -342,6 +342,10 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   - `catalog_imports` + `catalog_staging` + `catalog_activate()`: el importador sube todo al área de carga y la
     función lo activa de una vez (todo o nada). Rechaza cargas incompletas o con menos del 80 % de productos que
     la anterior válida. Solo la puede ejecutar la clave privilegiada.
+  - `0014_catalog_invalid.sql`: una ficha que el adaptador rechaza (sin precio, sin nombre…) no es una ausencia.
+    Se guarda su id en `catalog_imports.invalid_ids` y su motivo en `invalid_sample`; `catalog_activate` no la
+    marca ausente y se conserva su última ficha válida. Solo se marca ausente lo que de verdad deja de venir.
+    La app tampoco aplica sola un habitual ausente o con `published = false`.
   - `household_products`: producto habitual por ingrediente (+ `piece_grams` para el paso D). RLS por hogar.
   - `shopping_list_ingredients.product_id` / `product_state`: producto de esa semana. null = sin elegir;
     `habitual` = se aplicó el habitual y queda fijo aunque luego cambie; `elegido` = a mano; `quitado` = el
@@ -354,15 +358,28 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   - Detalle del artículo: «Elegir producto» (o, con producto, foto, nombre, «1,80 € · Paquete de 500 g ·
     3,60 €/kg», «Precio de referencia del 2 nov · almacén sin determinar», «Cambiar» y «Quitar producto»).
     Avisos si ya no aparece en la copia o Mercadona lo marca como no disponible.
-  - Hoja «Elegir producto»: busca por el nombre del producto (sin tildes, plurales a singular), empieza con el
-    nombre del ingrediente y no elige nada sola. «Usar esta semana» y «Usar y guardar como habitual».
+  - Hoja «Elegir producto»: búsqueda determinista y progresiva. Normaliza tildes, quita palabras vacías
+    («de», «en»…), singulariza sin recortar palabras, usa `ingredients.aliases` y sinónimos controlados
+    (ternera/vacuno, alitas/alas, espagueti/spaghetti…). Primero exige las palabras del alimento; si no hay
+    coincidencias adecuadas, amplía a categoría y características. Separa **Coincidencias** de **Alternativas
+    para revisar**, con el motivo (congelado, preparado, no integral, no lonchas, otro corte…). No elige nada
+    sola. «Usar esta semana» y «Usar y guardar como habitual». Si cambia la búsqueda, la elección anterior deja
+    de estar visible y no se puede confirmar: hay que tocar un resultado de la búsqueda actual. El botón «Ver
+    más resultados» amplía manualmente sin perder el alimento principal.
   - En la lista, miniatura de 52 px y el nombre del producto bajo el del ingrediente.
-  - El habitual se aplica (y se guarda) en las líneas sin producto de cualquier semana que se abra. Cambiar de
-    producto desmarca «en el carro».
+  - El habitual se aplica (y se guarda) en las líneas sin producto de cualquier semana que se abra, solo si su
+    ficha sigue disponible en la última copia y está publicada. Si no, la asociación se conserva para cuando
+    vuelva, pero la línea queda sin producto y se elige otro. Cambiar de producto desmarca «en el carro».
   - Si el catálogo no responde, la lista se enseña igual (el catálogo se carga después).
 - Fotos: hueco cuadrado fijo, `object-contain`, carga diferida, icono si fallan. La PWA guarda las fotos vistas
   (400 como mucho, 60 días). Sin red se ven las fotos ya vistas, pero la lista en sí todavía necesita conexión.
 - Sincronización: los guardados van siempre a la semana donde se hicieron, una carga que llega tarde se descarta,
   y los borrados se escuchan sin filtro (Supabase no filtra los DELETE).
-- Pendiente para el paso D: envases, cantidad a comprar, coste, peso por pieza, «Tengo todo» cuando cambian las
-  unidades e indicador de «guardando».
+- Búsqueda (mejora de C2): `src/mercadona/search.ts` (puro) + `searchProducts` en `src/lib/products.ts`.
+  `ingredients.aliases` se lee en la lista y se pasa al selector; no se renombran ingredientes ni se fusionan.
+- D1 (hecho en local, sin interfaz ni Supabase): `src/shopping/purchase.ts` agrupa por producto antes de
+  redondear, conserva el origen por ingrediente, separa necesario/ya tenéis/comprar/coste y trata envases,
+  multipacks, escurrido, piezas, peso variable, granel y desconocidos. Cantidad manual por lista + contexto +
+  producto; equivalencias por producto + contexto + formato. 23 pruebas en `purchase.test.ts`.
+- Pendiente para D2-D4: migración 0015, «Tengo todo» por cantidades, indicador de guardado, interfaz y dos
+  sesiones. Plan en `docs/plan-paso-d.md`.
