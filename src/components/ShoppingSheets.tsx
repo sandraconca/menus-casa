@@ -5,7 +5,7 @@ import type { CatalogInfo, CatalogRow } from '../lib/products'
 import { SECTIONS, formatQuantity, parseQuantity, type Section } from '../lib/recipes'
 import { euro, offerText, shortDate } from '../mercadona/format'
 import { dayShort } from '../lib/week'
-import { defaultExtraQuantity, sectionForCategory } from '../shopping/extras'
+import { defaultExtraQuantity, extraQuantityText, sectionForCategory } from '../shopping/extras'
 import { formatAmounts, haveDecision, type Decision, type Extra, type HaveMode, type Line } from '../shopping/list'
 import type { PurchaseLine, PurchaseUnit } from '../shopping/purchase'
 import Icon from './Icon'
@@ -222,6 +222,38 @@ function PurchaseBox({
       )}
       {purchase.origins.length > 1 && (
         <p className="mt-1 mb-0 text-[12px] text-ink-soft">Se comparte con: {purchase.origins.map((o) => o.ingredientName).join(', ')}</p>
+      )}
+      {(purchase.extras.length > 0 || (purchase.menu.purchaseQty ?? 0) > 0) && (
+        <div className="mt-2 flex flex-col gap-1 rounded-[10px] bg-[#F7F8FA] px-3 py-2 text-[12px] text-[#3E4757]">
+          {(purchase.menu.purchaseQty ?? 0) > 0 && (
+            <div className="flex items-baseline justify-between gap-2">
+              <span>Para el menú:</span>
+              <strong className="text-right">
+                {purchase.menu.packages !== null
+                  ? `${purchase.menu.packages} ${purchase.menu.packages === 1 ? 'paquete' : 'paquetes'}`
+                  : purchase.menu.purchaseQty !== null
+                    ? formatQuantity(purchase.menu.purchaseQty, purchase.unit)
+                    : 'revisar'}
+                {' · '}
+                {purchase.menu.cost === null ? 'precio pendiente' : euro(purchase.menu.cost)}
+              </strong>
+            </div>
+          )}
+          {purchase.extras.map((e) => (
+            <div key={e.id} className="flex items-baseline justify-between gap-2">
+              <span className="min-w-0 truncate">Añadido a mano: {e.name}</span>
+              <strong className="shrink-0 text-right">
+                {e.packages !== null ? `${e.packages} ${e.packages === 1 ? 'envase' : 'envases'}` : extraQuantityText(e.qty, e.unit)}
+                {' · '}
+                {e.cost === null ? 'precio pendiente' : euro(e.cost)}
+              </strong>
+            </div>
+          ))}
+          <div className="mt-0.5 flex items-baseline justify-between border-t border-[#E3E6EB] pt-1 font-semibold">
+            <span>Total de esta línea:</span>
+            <strong>{purchase.cost === null ? 'precio pendiente' : euro(purchase.cost)}</strong>
+          </div>
+        </div>
       )}
       {purchase.basis === 'escurrido' && <p className="mt-1 mb-0 text-[12px] text-[#8A5A00]">Cantidad escurrida.</p>}
       {purchase.reasons.length > 0 && (
