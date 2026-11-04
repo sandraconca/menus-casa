@@ -1,30 +1,41 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import Icon, { type IconName } from '../components/Icon'
-import { ChevronRightIcon } from '../components/icons'
+import { GroupedList, GroupedRow } from '../components/Premium'
 import { balanceRows } from '../lib/balance'
-import { weekLabel, weekdayName } from '../lib/dates'
+import { CATEGORY_LABEL, dishCategory, type Category } from '../lib/catalog'
+import { useShopping } from '../lib/useShopping'
 import { useWeek } from '../lib/useWeek'
-import { isoDate, mondayOf } from '../lib/week'
+import { isoDate, mondayOf, weekRange } from '../lib/week'
 
-
-type TileProps = {
-  to: string
-  title: string
-  subtitle: ReactNode
-  icon: IconName
+const WASH: Record<Category, string> = {
+  pescado: '#E5EDF1',
+  carne: '#F4E3E1',
+  ave: '#F6E6CF',
+  embutido: '#F1E1E6',
+  huevo: '#FBF0CF',
+  legumbre: '#E3ECDF',
+  verdura: '#E1EEE7',
+  queso: '#F7EDD2',
+  otro: '#EEE8DF',
 }
 
-function Tile({ to, title, subtitle, icon }: TileProps) {
+const TILE_WASH = {
+  semana: '#F4E3E1',
+  compra: '#F6E6CF',
+  platos: '#E3ECDF',
+  equilibrio: '#FBF0CF',
+  historial: '#EEDFE6',
+  ajustes: '#EAE4D9',
+} as const
+
+function Tile({ to, title, subtitle, icon }: { to: string; title: string; subtitle: ReactNode; icon: IconName }) {
   return (
-    <Link
-      to={to}
-      className="flex min-h-[116px] flex-col justify-between gap-2.5 rounded-[22px] bg-surface p-4 active:opacity-80"
-    >
-      <Icon name={icon} size={48} className="-m-1 text-icon-ink" />
-      <div className="flex flex-col gap-0.5">
-        <span className="text-base font-bold">{title}</span>
-        <span className="text-[13px] text-ink-muted">{subtitle}</span>
+    <Link to={to} className="flex min-h-24 flex-col justify-between rounded-[18px] bg-card p-3 shadow-[var(--shadow-card)] active:opacity-80">
+      <Icon name={icon} size={32} washColor={TILE_WASH[icon as keyof typeof TILE_WASH]} />
+      <div className="flex flex-col">
+        <span className="text-[13.5px] leading-tight font-semibold">{title}</span>
+        <span className="text-[11.5px] leading-snug text-ink-soft">{subtitle}</span>
       </div>
     </Link>
   )
@@ -33,92 +44,92 @@ function Tile({ to, title, subtitle, icon }: TileProps) {
 export default function Inicio() {
   const now = new Date()
   const today = isoDate(now)
-  const week = useWeek(mondayOf(today))
+  const weekStart = mondayOf(today)
+  const week = useWeek(weekStart)
+  const shop = useShopping(weekStart)
   const byId = new Map(week.dishes.map((d) => [d.id, d]))
   const rows = week.input && week.score ? balanceRows(week.input, week.score) : null
-  const meal = (m: 'comida' | 'cena') => {
-    const s = week.slots.find((x) => x.date === today && x.meal === m)
-    if (!s) return '—'
-    if (s.status === 'fuera') return 'fuera'
-    if (s.status === 'libre') return 'libre'
-    const dish = s.dishId ? byId.get(s.dishId) : undefined
-    const side = s.sideDishId ? byId.get(s.sideDishId) : undefined
-    return dish ? (side ? `${dish.name} + ${side.name}` : dish.name) : 'sin plato'
-  }
-  const todayText = week.loading
-    ? 'Cargando…'
-    : !week.slots.length
-      ? <>Aún no hay menú · <span className="font-semibold text-accent">Generar</span></>
-      : `Hoy, ${weekdayName(now)}: ${meal('comida')} · ${meal('cena')}`
+  const dateText = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const dateLabel = dateText.charAt(0).toUpperCase() + dateText.slice(1)
+
+  const todayRows = (['comida', 'cena'] as const).map((meal) => {
+    const slot = week.slots.find((x) => x.date === today && x.meal === meal)
+    const dish = slot?.dishId ? byId.get(slot.dishId) : undefined
+    const side = slot?.sideDishId ? byId.get(slot.sideDishId) : undefined
+    const cat = dish ? dishCategory(dish.protein, dish.veg_level) : 'otro'
+    const label = meal === 'comida' ? 'Comida' : 'Cena'
+    const status = slot?.status === 'fuera' ? 'Comemos fuera' : slot?.status === 'libre' ? 'Libre' : null
+    return {
+      key: meal,
+      icon: cat as IconName,
+      wash: WASH[cat],
+      name: dish ? dish.name : status ?? 'Sin plato',
+      meta: dish ? `${label} · ${CATEGORY_LABEL[cat]}${side ? ` · + ${side.name}` : ''}` : label,
+      planned: Boolean(dish),
+    }
+  })
+
+  const listLeft = shop.list ? shop.list.total - shop.list.done : null
+  const dishes = week.dishes.filter((d) => d.active).length
+
   return (
     <>
-      <header className="flex flex-col items-center px-5 pt-[max(28px,env(safe-area-inset-top))] text-center">
-        <h1 className="m-0 font-display text-[40px] leading-[1.1] font-semibold tracking-[-0.3px] text-forest">
-          Menú para dos
-        </h1>
-        <span className="mt-1.5 text-sm font-medium text-forest-soft">{weekLabel(now)}</span>
+      <header className="flex flex-col items-center gap-2.5 px-5 pt-[max(46px,env(safe-area-inset-top))] text-center">
+        <img src="/img/logo-gordis.png" alt="Gordi's" className="block h-auto w-[300px] max-w-full object-contain" />
+        <span className="text-[13px] font-medium text-ink-soft">{dateLabel} · Menú de la semana</span>
       </header>
 
-      <div className="flex justify-center pt-2 pb-1">
-        <img
-          src="/img/hipopotamos.jpg"
-          alt="Dos hipopótamos cocineros con gorro de chef: uno sostiene una olla verde y el otro una cuchara"
-          width={236}
-          height={234}
-          className="block h-[234px] w-[236px] rounded-3xl object-cover"
-        />
-      </div>
-
-      <main className="flex flex-col gap-3 px-4 pt-2 pb-5">
-        <Link to="/semana" className="flex items-center gap-3.5 rounded-[22px] bg-surface p-4 active:opacity-80">
-          <Icon name="semana" size={48} className="text-icon-ink" />
-          <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-            <span className="text-[17px] font-bold">Semana actual</span>
-            <span className="text-[13px] leading-[1.4] text-ink-muted">
-              {todayText}
-            </span>
+      <main className="flex flex-col gap-3 px-4 pt-5 pb-5">
+        <Link to="/semana" className="flex flex-col rounded-[20px] bg-card px-3.5 pt-3.5 pb-1.5 shadow-[var(--shadow-card-lg)] active:opacity-80">
+          <div className="flex items-center justify-between px-0.5 pb-1.5">
+            <span className="text-[11px] font-bold tracking-[1px] text-red uppercase">Hoy</span>
+            <span className="text-[13px] font-semibold text-red">Ver semana ›</span>
           </div>
-          <ChevronRightIcon size={20} className="shrink-0 text-ink-soft" />
+          <div className="flex flex-col">
+            {todayRows.map((m, i) => (
+              <div key={m.key} className={`flex min-h-[52px] items-center gap-3 ${i ? 'border-t border-hairline' : ''}`}>
+                <Icon name={m.icon} size={32} washColor={m.wash} />
+                <div className="flex min-w-0 flex-1 flex-col gap-px">
+                  <span className="truncate text-[15px] font-semibold">{m.name}</span>
+                  <span className="truncate text-[12.5px] text-ink-soft">{m.meta}</span>
+                </div>
+                {!m.planned && week.slots.length > 0 && <span className="text-[11px] font-semibold text-ink-muted">Elegir</span>}
+              </div>
+            ))}
+            {week.slots.length === 0 && !week.loading && (
+              <div className="flex min-h-[52px] items-center text-[13px] text-ink-soft">
+                Aún no hay menú · <span className="ml-1 font-semibold text-red">Generar</span>
+              </div>
+            )}
+          </div>
         </Link>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-2.5">
+          <Tile to="/semana" title="Semana" subtitle={weekRange(weekStart)} icon="semana" />
+          <Tile to="/compra" title="Compra" subtitle={listLeft === null ? 'Lista semanal' : `${listLeft} por coger`} icon="compra" />
+          <Tile to="/platos" title="Platos" subtitle={`${dishes} guardados`} icon="platos" />
           <Tile
             to="/equilibrio"
             title="Equilibrio"
-            subtitle={rows ? `${rows.filter((r) => r.ok).length} de ${rows.length} reglas` : week.slots.length ? 'Sin platos esta semana' : 'Sin menú esta semana'}
+            subtitle={rows ? `${rows.filter((r) => r.ok).length} de ${rows.length} reglas` : 'Sin menú'}
             icon="equilibrio"
           />
-          <Tile
-            to="/platos"
-            title="Platos"
-            subtitle={`${week.dishes.filter((d) => d.active).length} guardados`}
-            icon="platos"
-          />
-          <Tile
-            to="/historial"
-            title="Historial"
-            subtitle="Semanas anteriores"
-            icon="historial"
-          />
-          <Tile
-            to="/platos/nuevo"
-            title="Nuevo plato"
-            subtitle="Alta rápida"
-            icon="nuevo"
-          />
+          <Tile to="/historial" title="Historial" subtitle="Semanas anteriores" icon="historial" />
+          <Tile to="/ajustes" title="Ajustes" subtitle="Reglas" icon="ajustes" />
         </div>
 
-        <Link
-          to="/ajustes"
-          className="flex min-h-[60px] items-center gap-3 rounded-[18px] bg-white/60 px-4 py-2.5 active:opacity-80"
-        >
-          <Icon name="ajustes" size={36} className="text-icon-ink" />
-          <div className="flex flex-1 flex-col">
-            <span className="text-[15px] font-bold">Ajustes</span>
-            <span className="text-[12.5px] text-[#3E4757]">Reglas y comidas fuera</span>
-          </div>
-          <ChevronRightIcon size={18} className="text-ink-soft" />
-        </Link>
+        {rows && rows.length > 0 && (
+          <GroupedList>
+            <GroupedRow first className="flex min-h-[52px] items-center gap-3 px-4">
+              <Icon name="equilibrio" size={28} washColor={TILE_WASH.equilibrio} />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[15px] font-semibold">Equilibrio de la semana</span>
+                <span className="text-[12px] text-ink-soft">{rows.filter((r) => r.ok).length} de {rows.length} reglas en orden</span>
+              </div>
+              <span className="text-[13px] text-red">Ver ›</span>
+            </GroupedRow>
+          </GroupedList>
+        )}
       </main>
     </>
   )
