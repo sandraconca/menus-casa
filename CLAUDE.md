@@ -4,8 +4,8 @@
 PWA (web instalable en el móvil) para que una pareja organice el menú semanal de comidas y cenas.
 A partir de una base de platos clasificados, genera una semana equilibrada y variada.
 Usuarias/os: 2 personas, cada una desde su móvil (iPhone o Android), datos sincronizados.
-Alcance actual: menú, recetas con ingredientes/cantidades, lista de la compra con catálogo de Mercadona
-(fases A, B y C2) y D1 (cálculo puro de envases y coste). D2-D4 están pendientes.
+Alcance actual: menú, recetas, lista con catálogo de Mercadona (A, B y C2 publicados) y D1-D4 en local.
+D2-D4 dependen de la migración 0015, que aún no está aplicada; no se publican hasta confirmarlo.
 
 Plan de producto completo (documento): (documento privado)
 Nombre de la app: **Menú para dos**.
@@ -44,12 +44,14 @@ public/                       iconos PWA
 ```
 
 ## Estado (04/11/2026)
-- Implementado y probado en local: fases A (recetas), B (lista sin catálogo), C2 (catálogo, selector, fotos,
-  producto habitual y búsqueda progresiva con alias/sinónimos) y D1 (cálculo puro de envases y coste).
-  213 pruebas y compilación de producción correctas. D1 no cambia interfaz ni Supabase.
+- Publicado en Vercel (`<URL de producción>`, commit 3fac781): C2 completo y búsqueda progresiva.
+- En local, rama `fase-d` (sin publicar): D1-D4. `src/shopping/purchase.ts` calcula envases/coste; la lista
+  muestra necesario/ya tengo/comprar, cantidad editable, total con fecha, agrupación por producto, «Tengo todo»
+  por cantidades e indicador de guardado. 214 pruebas y compilación correctas.
+- D2-D4 dependen de `supabase/migrations/0015_purchase.sql` y de
+  `supabase/checks/0015_purchase_checks.sql`. **0015 no está aplicada**: no publicar `fase-d` hasta que lo esté.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
-  alimentos. La cantidad manual de D1 se diseña por lista + contexto + producto, y las equivalencias por
-  producto + contexto + formato.
+  alimentos. Cantidad manual por lista + contexto + producto; equivalencias por producto + contexto + formato.
 - Estado remoto comprobado con la clave pública: 0013 está aplicada (las tablas y `catalog_activate` responden)
   y 0014 también (las columnas `invalid_ids`/`invalid_count`/`invalid_sample` resuelven). Las filas del catálogo,
   la importación real y la app publicada no se pudieron verificar sin una sesión autenticada. No dar por hecho

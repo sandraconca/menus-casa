@@ -381,5 +381,9 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   redondear, conserva el origen por ingrediente, separa necesario/ya tenéis/comprar/coste y trata envases,
   multipacks, escurrido, piezas, peso variable, granel y desconocidos. Cantidad manual por lista + contexto +
   producto; equivalencias por producto + contexto + formato. 23 pruebas en `purchase.test.ts`.
-- Pendiente para D2-D4: migración 0015, «Tengo todo» por cantidades, indicador de guardado, interfaz y dos
-  sesiones. Plan en `docs/plan-paso-d.md`.
+- D2-D4 (local en `fase-d`, **no publicados**): `0015_purchase.sql` crea `shopping_purchases` (clave lista +
+  contexto + producto) y `product_equivalences` (hogar + contexto + producto, con huella de formato), y añade
+  `have_amounts`/`bought_amounts` a las decisiones. La hoja muestra necesario, ya tengo y comprar; permite
+  editar la cantidad final o volver al automático; total estimado con fecha y líneas sin precio. «Tengo todo»
+  guarda cantidades y las unidades nuevas vuelven a faltar; indicador «Guardando…/Guardado». Plan y pasos de
+  aplicación en `docs/plan-paso-d.md`.

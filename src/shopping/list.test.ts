@@ -12,6 +12,7 @@ import {
   weekNeeds,
   type Decision,
   type DishInfo,
+  type Need,
 } from './list'
 
 const ing = (id: string, section: Ingredient['section'] = 'Despensa', is_basic = false): Ingredient => ({
@@ -149,6 +150,36 @@ describe('ya tengo y en el carro', () => {
     expect(lineOf(sal, decision(haveDecision(lineOf(sal), 'todo')))).toMatchObject({ have: 'todo', toBuy: false })
   })
 
+  it('«Todo» por cantidades deja pendiente la unidad nueva o la cantidad que crece', () => {
+    const need: Need = {
+      ingredient: ing('mezcla'),
+      amounts: [
+        { unit: 'g', quantity: 100 },
+        { unit: 'ud', quantity: 2 },
+      ],
+      toTaste: false,
+      sources: [],
+    }
+    const todo = decision(haveDecision(lineOf(need), 'todo'))
+    expect(todo.have_amounts).toEqual([
+      { unit: 'g', quantity: 100 },
+      { unit: 'ud', quantity: 2 },
+    ])
+    const more: Need = { ...need, amounts: [
+      { unit: 'g', quantity: 150 },
+      { unit: 'ud', quantity: 2 },
+      { unit: 'ml', quantity: 50 },
+    ] }
+    expect(lineOf(more, todo)).toMatchObject({
+      have: 'parte',
+      pending: [
+        { unit: 'g', quantity: 50 },
+        { unit: 'ml', quantity: 50 },
+      ],
+      toBuy: true,
+    })
+  })
+
   it('en el carro: si después hace falta más, deja de contar como cogido', () => {
     const line = lineOf(arroz)
     const bought = decision(boughtDecision(line, true))
@@ -156,7 +187,7 @@ describe('ya tengo y en el carro', () => {
     expect(lineOf(arroz, bought)).toMatchObject({ bought: true, boughtStale: false })
     const more = { ...arroz, amounts: [{ unit: 'g' as const, quantity: 700 }] }
     expect(lineOf(more, bought)).toMatchObject({ bought: false, boughtStale: true })
-    expect(boughtDecision(line, false)).toEqual({ bought: false, bought_qty: null })
+    expect(boughtDecision(line, false)).toEqual({ bought: false, bought_qty: null, bought_amounts: null })
   })
 })
 

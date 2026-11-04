@@ -91,8 +91,12 @@ export type Decision = {
   have_qty: number | null
   have_unit: Unit | null
   have_all: boolean
+  /** Lo que cubrió «Tengo todo», por unidad. Si el menú pide más, la diferencia vuelve a faltar. */
+  have_amounts: Amount[] | null
   bought: boolean
   bought_qty: number | null
+  /** Lo que faltaba al marcar «en el carro», por unidad (también con varias unidades). */
+  bought_amounts: Amount[] | null
   excluded: boolean
   wanted: boolean
   /** Producto de Mercadona de esta semana (src/shopping/products.ts). */
@@ -104,8 +108,10 @@ export const NO_DECISION: Decision = {
   have_qty: null,
   have_unit: null,
   have_all: false,
+  have_amounts: null,
   bought: false,
   bought_qty: null,
+  bought_amounts: null,
   excluded: false,
   wanted: false,
   product_id: null,
@@ -129,20 +135,41 @@ export type Line = {
   boughtStale: boolean
 }
 
+const amountSum = (amounts: Amount[], unit: Unit) => r3(amounts.filter((a) => a.unit === unit).reduce((n, a) => n + a.quantity, 0))
+
 export function lineOf(need: Need, decision: Decision = NO_DECISION): Line {
   const single = need.amounts.length === 1 && !need.toTaste ? need.amounts[0] : null
   let have: HaveMode = 'nada'
   let pending = need.amounts
-  if (single && decision.have_qty !== null && decision.have_unit === single.unit) {
-    const left = r3(Math.max(0, single.quantity - decision.have_qty))
-    pending = left > 0 ? [{ unit: single.unit, quantity: left }] : []
-    have = left === 0 ? 'todo' : decision.have_qty > 0 ? 'parte' : 'nada'
+  const snapshot = decision.have_amounts && decision.have_amounts.length > 0 ? decision.have_amounts : null
+
+  if (snapshot) {
+    // Se descuenta por unidad: una unidad nueva que no estaba en «Todo» vuelve a quedar pendiente.
+    let anyCovered = false
+    pending = need.amounts
+      .map((a) => {
+        const covered = amountSum(snapshot, a.unit)
+        if (covered > 0) anyCovered = true
+        return { unit: a.unit, quantity: r3(Math.max(0, a.quantity - covered)) }
+      })
+      .filter((a) => a.quantity > 0)
+    have = pending.length === 0 ? 'todo' : anyCovered ? 'parte' : 'nada'
   } else if (decision.have_all) {
     pending = []
     have = 'todo'
+  } else if (single && decision.have_qty !== null && decision.have_unit === single.unit) {
+    const left = r3(Math.max(0, single.quantity - decision.have_qty))
+    pending = left > 0 ? [{ unit: single.unit, quantity: left }] : []
+    have = left === 0 ? 'todo' : decision.have_qty > 0 ? 'parte' : 'nada'
   }
+
   const toBuy = pending.length > 0 || (need.toTaste && have !== 'todo')
-  const grew = Boolean(single && pending[0] && decision.bought_qty !== null && pending[0].quantity > decision.bought_qty)
+  let grew = false
+  if (decision.bought && decision.bought_amounts && decision.bought_amounts.length > 0) {
+    grew = pending.some((a) => a.quantity > amountSum(decision.bought_amounts!, a.unit))
+  } else {
+    grew = Boolean(single && pending[0] && decision.bought_qty !== null && pending[0].quantity > decision.bought_qty)
+  }
   return {
     need,
     decision,
@@ -158,16 +185,28 @@ export function lineOf(need: Need, decision: Decision = NO_DECISION): Line {
 /** Cambios para «¿Tenéis ya en casa?». `qty` solo cuenta con «parte». */
 export function haveDecision(line: Line, mode: HaveMode, qty = 0): Partial<Decision> {
   const { single } = line
-  if (mode === 'nada') return { have_qty: null, have_unit: null, have_all: false }
-  if (!single) return { have_qty: null, have_unit: null, have_all: mode === 'todo' }
-  const have = mode === 'todo' ? single.quantity : r3(Math.min(Math.max(qty, 0), single.quantity))
-  return { have_qty: have, have_unit: single.unit, have_all: mode === 'todo' }
+  if (mode === 'nada') return { have_qty: null, have_unit: null, have_all: false, have_amounts: null }
+  if (mode === 'todo') {
+    return {
+      have_qty: single?.quantity ?? null,
+      have_unit: single?.unit ?? null,
+      have_all: true,
+      have_amounts: line.need.amounts.map((a) => ({ unit: a.unit, quantity: a.quantity })),
+    }
+  }
+  if (!single) return { have_qty: null, have_unit: null, have_all: false, have_amounts: null }
+  const have = r3(Math.min(Math.max(qty, 0), single.quantity))
+  return { have_qty: have, have_unit: single.unit, have_all: false, have_amounts: [{ unit: single.unit, quantity: have }] }
 }
 
 /** Cambios al marcar o desmarcar «en el carro»: se guarda lo que faltaba en ese momento. */
 export function boughtDecision(line: Line, bought: boolean): Partial<Decision> {
   const left = line.single ? (line.pending[0]?.quantity ?? 0) : null
-  return { bought, bought_qty: bought ? left : null }
+  return {
+    bought,
+    bought_qty: bought ? left : null,
+    bought_amounts: bought ? line.pending.map((a) => ({ unit: a.unit, quantity: a.quantity })) : null,
+  }
 }
 
 /** "200 g + 1 ud", "al gusto"; con algo al gusto además de cantidades: "200 g + al gusto". */

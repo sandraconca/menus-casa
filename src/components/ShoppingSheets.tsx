@@ -1,11 +1,12 @@
 // Hojas de la lista de la compra: detalle de un artículo (docs/mockup/DetalleArticulo.dc.html),
 // algo añadido a mano y «Añadir algo».
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import type { CatalogInfo, CatalogRow } from '../lib/products'
 import { SECTIONS, formatQuantity, parseQuantity, type Section } from '../lib/recipes'
-import { offerText, shortDate } from '../mercadona/format'
+import { euro, offerText, shortDate } from '../mercadona/format'
 import { dayShort } from '../lib/week'
 import { formatAmounts, haveDecision, type Decision, type Extra, type HaveMode, type Line } from '../shopping/list'
+import type { PurchaseLine, PurchaseUnit } from '../shopping/purchase'
 import Icon from './Icon'
 import ProductPhoto from './ProductPhoto'
 import Sheet from './Sheet'
@@ -34,9 +35,18 @@ export type ItemProduct = {
   onRemove: () => void
 }
 
-type ItemProps = { line: Line; product: ItemProduct; onDecide: (patch: Partial<Decision>) => void; onClose: () => void }
+type ItemProps = {
+  line: Line
+  product: ItemProduct
+  purchase: PurchaseLine | null
+  onDecide: (patch: Partial<Decision>) => void
+  onManual: (qty: number, unit: PurchaseUnit) => void
+  onResetPurchase: () => void
+  onEquivalence: (grams: number) => void
+  onClose: () => void
+}
 
-export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
+export function ItemSheet({ line, product, purchase, onDecide, onManual, onResetPurchase, onEquivalence, onClose }: ItemProps) {
   const { need, single } = line
   const unit = single?.unit
   const [mode, setMode] = useState<HaveMode>(line.have)
@@ -96,6 +106,7 @@ export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
       {!single && (
         <p className="mt-2 mb-0 text-[12.5px] text-ink-soft">
           {need.toTaste ? 'Va «al gusto»' : 'Va en varias unidades'}: solo «Nada» o «Todo».
+          {line.have === 'parte' ? ' Ya tenéis una parte; «Todo» cubre lo que falta ahora y las unidades nuevas volverán a faltar.' : ''}
         </p>
       )}
 
@@ -131,6 +142,7 @@ export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
         <span className="text-right text-xl font-bold">{pendingText}</span>
       </div>
       <ProductBox {...product} removed={line.decision.product_state === 'quitado'} />
+      <PurchaseBox purchase={purchase} line={line} onManual={onManual} onReset={onResetPurchase} onEquivalence={onEquivalence} />
 
       <div className="mt-5 flex gap-2.5">
         <button
@@ -148,6 +160,131 @@ export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
         </button>
       </div>
     </Sheet>
+  )
+}
+
+function purchaseTitle(p: PurchaseLine): string {
+  if (p.packages !== null) return `${p.packages} ${p.packages === 1 ? 'paquete' : 'paquetes'}`
+  if (p.purchaseQty !== null) return `${p.approximate ? '≈ ' : ''}${formatQuantity(p.purchaseQty, p.unit)}`
+  return 'Revisar cantidad'
+}
+
+function PurchaseBox({
+  purchase,
+  line,
+  onManual,
+  onReset,
+  onEquivalence,
+}: {
+  purchase: PurchaseLine | null
+  line: Line
+  onManual: (qty: number, unit: PurchaseUnit) => void
+  onReset: () => void
+  onEquivalence: (grams: number) => void
+}) {
+  const [qty, setQty] = useState('')
+  const [grams, setGrams] = useState('')
+
+  useEffect(() => {
+    if (purchase?.packages !== null && purchase?.packages !== undefined) setQty(showNumber(purchase.packages))
+    else if (purchase?.purchaseQty !== null && purchase?.purchaseQty !== undefined) setQty(showNumber(purchase.purchaseQty))
+    else setQty('')
+  }, [purchase?.packages, purchase?.purchaseQty, purchase?.status])
+
+  if (!purchase) {
+    return <p className="mt-3 mb-0 rounded-[14px] bg-[#F1F3F6] px-3.5 py-3 text-[12.5px] leading-snug text-ink-soft">Elegid producto para calcular envases, cantidad y coste.</p>
+  }
+
+  const usesPackages = purchase.packages !== null
+  const amount = usesPackages ? (Number.isInteger(Number(qty)) ? Number(qty) : null) : parseQuantity(qty)
+  const valid = amount !== null && amount > 0 && (!usesPackages || Number.isInteger(amount))
+  const needsEquivalence = purchase.reasons.some((r) => r.includes('equivalencia'))
+  const canEquivalence =
+    needsEquivalence &&
+    line.need.amounts.some((a) => a.unit === 'ud') &&
+    (purchase.product.usable_unit === 'g' || purchase.product.usable_unit === 'ml')
+  const unit = usesPackages ? 'envases' : purchase.unit
+
+  return (
+    <div className="mt-3 rounded-[14px] border border-[#ECEEF2] p-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[13px] font-semibold text-ink-soft">Comprar</span>
+        <strong className="text-[15px]">{purchaseTitle(purchase)}</strong>
+      </div>
+      <p className="mt-1 mb-0 text-[12.5px] leading-snug text-[#3E4757]">
+        {purchase.cost === null ? 'Precio pendiente: no cuenta como 0' : `${euro(purchase.cost)} estimados`}
+        {' · '}
+        {purchase.cost === null ? `sin precio en la copia del ${shortDate(purchase.priceDate)}` : `precios del ${shortDate(purchase.priceDate)}`}
+      </p>
+      {purchase.leftover !== null && purchase.leftover > 0 && (
+        <p className="mt-1 mb-0 text-[12px] text-ink-soft">Sobra previsto: {formatQuantity(purchase.leftover, purchase.unit)}</p>
+      )}
+      {purchase.origins.length > 1 && (
+        <p className="mt-1 mb-0 text-[12px] text-ink-soft">Se comparte con: {purchase.origins.map((o) => o.ingredientName).join(', ')}</p>
+      )}
+      {purchase.basis === 'escurrido' && <p className="mt-1 mb-0 text-[12px] text-[#8A5A00]">Cantidad escurrida.</p>}
+      {purchase.reasons.length > 0 && (
+        <ul className="mt-2 mb-0 list-none rounded-[10px] bg-[#FFF4D6] px-3 py-2 text-[12px] leading-snug text-[#5C3F00]">
+          {purchase.reasons.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      )}
+
+      {canEquivalence && (
+        <div className="mt-2 rounded-[10px] bg-[#F1F3F6] p-2.5">
+          <p className="m-0 text-[12.5px] font-semibold">Falta el peso de una pieza</p>
+          <div className="mt-1.5 flex items-center gap-2">
+            <span className="text-[12.5px] text-ink-soft">1 ud ≈</span>
+            <input
+              aria-label="Gramos por unidad"
+              inputMode="decimal"
+              value={grams}
+              onChange={(e) => setGrams(e.target.value)}
+              placeholder="150"
+              className="h-10 w-20 rounded-lg border border-[#DDE1E7] bg-surface px-2 text-right text-base outline-none"
+            />
+            <span className="text-[12.5px] text-ink-soft">{purchase.product.usable_unit}</span>
+            <button
+              type="button"
+              disabled={!parseQuantity(grams)}
+              onClick={() => parseQuantity(grams) && onEquivalence(parseQuantity(grams)!)}
+              className="ml-auto h-10 rounded-xl bg-ink px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
+            >
+              Guardar
+            </button>
+          </div>
+          <p className="mt-1 mb-0 text-[11.5px] leading-snug text-ink-soft">Solo se aplica a este producto y formato; no se inventa.</p>
+        </div>
+      )}
+
+      {purchase.purchaseQty !== null && (
+        <div className="mt-3 flex items-end gap-2">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-[12px] font-semibold text-ink-soft">
+            {usesPackages ? 'Envases finales' : `Cantidad final (${purchase.unit})`}
+            <input
+              inputMode={usesPackages ? 'numeric' : 'decimal'}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+              className="h-11 w-full rounded-xl border border-[#DDE1E7] bg-surface px-3 text-base font-bold text-ink outline-none focus:border-accent"
+            />
+          </label>
+          <button
+            type="button"
+            disabled={!valid}
+            onClick={() => valid && onManual(amount!, unit)}
+            className="h-11 rounded-xl bg-accent px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
+          >
+            Guardar compra
+          </button>
+        </div>
+      )}
+      {purchase.manual && (
+        <button type="button" onClick={onReset} className="mt-2 h-11 text-[12.5px] font-bold text-accent">
+          Volver al cálculo automático
+        </button>
+      )}
+    </div>
   )
 }
 

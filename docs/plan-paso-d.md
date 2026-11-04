@@ -3,10 +3,18 @@
 Fecha: 4 de noviembre de 2026. Proyecto: Menú para dos (`D:\COMIDA`).
 Basado en `docs/continuacion-compra-catalogo-fotos.md` (apartados 7 y 8) y en el estado real de C2.
 
-## 0. Estado de D1 (4/11/2026)
+## 0. Estado de D (4/11/2026)
 
-D1 está implementado y probado **solo en local**, en `src/shopping/purchase.ts` y `purchase.test.ts` (23 pruebas).
-No cambia la interfaz ni Supabase: es cálculo puro. Las decisiones acordadas quedan fijadas así:
+- **D1**: hecho y probado en local en `src/shopping/purchase.ts` y `purchase.test.ts` (23 pruebas).
+- **D2-D4**: implementados en local en la rama `fase-d`, pendientes de aplicar 0015 y de probar con sesión real.
+  Incluyen persistencia (`shopping_purchases`, `product_equivalences`), hoja con necesario/ya tengo/comprar,
+  cantidad editable, coste y fechas, agrupación por producto, invalidaciones, «Tengo todo» por cantidades e
+  indicador de guardado.
+- La migración nueva es `supabase/migrations/0015_purchase.sql` y sus comprobaciones
+  `supabase/checks/0015_purchase_checks.sql`. **No está aplicada ni publicada.**
+- Lo publicado en `<URL de producción>` es C2 y la búsqueda; D no.
+
+Las decisiones acordadas quedan fijadas así:
 
 - Se agrupa por producto antes de redondear y se conserva el origen de cada ingrediente.
 - La cantidad manual se guarda por **lista + contexto de catálogo + producto**, no por ingrediente.
@@ -136,10 +144,21 @@ interfaz a 390 px y dos sesiones.
 ## 8. Orden de entrega
 
 1. **D1 (hecho en local)**: `purchase.ts` puro + tests, sin tocar Supabase ni la interfaz.
-2. **D2**: migración 0015 + comprobaciones SQL (preparadas, no aplicadas sin autorización) y lectura/escritura de
-   las nuevas decisiones.
-3. **D3**: hoja y fila con las tres cantidades, edición, vuelta al automático, coste y fechas.
-4. **D4**: invalidaciones, «Tengo todo» por cantidades, indicador de guardado y comprobación en dos sesiones.
+2. **D2 (hecho en local; 0015 pendiente)**: `shopping_purchases` y `product_equivalences`, lectura/escritura y
+   comprobaciones SQL. La app tolera que 0015 no esté aplicada para seguir mostrando la lista de C2, pero las
+   cantidades manuales y equivalencias necesitan la migración.
+3. **D3 (hecho en local; pendiente de prueba con sesión)**: hoja con necesario/ya tengo/comprar, cantidad
+   editable, vuelta al automático, coste y fechas; total en la lista.
+4. **D4 (hecho en local; pendiente de dos sesiones)**: agrupación por producto sin duplicar el coste, invalidaciones,
+   «Tengo todo» por cantidades e indicador de guardado.
+
+### Aplicar 0015
+
+1. Ejecutar `supabase/migrations/0015_purchase.sql` en el SQL Editor.
+2. Ejecutar `supabase/checks/0015_purchase_checks.sql`; todas las filas deben salir `ok = true` (o `null` si no hay
+   hogar/lista con la que probar).
+3. No importar el catálogo de nuevo: 0015 no lo toca.
+4. Después se puede publicar `fase-d`; antes no, porque la app D depende de estas tablas.
 
 Decisiones confirmadas: agrupar por producto manteniendo las líneas por ingrediente; guardar la cantidad manual
 por lista + contexto + producto; y crear `product_equivalences` por producto + contexto + formato, sin reutilizar
