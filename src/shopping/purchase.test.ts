@@ -141,6 +141,28 @@ describe('purchaseFor: formatos y redondeo', () => {
 })
 
 describe('purchaseFor: agrupación y equivalencias', () => {
+  it('la huella de formato cambia con el envase, no con el precio', () => {
+    const p = prod({ usable_qty: 500, pack_price: 2 })
+    expect(formatFingerprint({ ...p, pack_price: 99 })).toBe(formatFingerprint(p))
+    expect(formatFingerprint({ ...p, usable_qty: 600 })).not.toBe(formatFingerprint(p))
+    expect(formatFingerprint({ ...p, packaging: 'Caja' })).not.toBe(formatFingerprint(p))
+  })
+
+  it('una cantidad manual compartida se aplica una sola vez', () => {
+    const p = prod({ usable_qty: 500, pack_price: 2 })
+    const manual = new Map<string, ManualPurchase>([
+      [purchaseKey('l1', 'datania', 'p'), { qty: 3, unit: 'envases', format: formatFingerprint(p) }],
+    ])
+    const r = run(
+      [need(ing('a'), [{ unit: 'g', quantity: 300 }]), need(ing('b'), [{ unit: 'g', quantity: 200 }])],
+      [p],
+      { decisions: new Map([['a', dec('p')], ['b', dec('p')]]), manual },
+    )
+    expect(r.lines).toHaveLength(1)
+    expect(r.lines[0]).toMatchObject({ packages: 3, cost: 6, manual: true, status: 'manual' })
+    expect(r.lines[0].origins).toHaveLength(2)
+  })
+
   it('suma dos ingredientes del mismo producto antes de redondear', () => {
     const p = prod({ usable_qty: 500, pack_price: 2 })
     const r = run(

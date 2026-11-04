@@ -47,7 +47,7 @@ public/                       iconos PWA
 - Publicado en Vercel (`<URL de producción>`, commit 3fac781): C2 completo y búsqueda progresiva.
 - En local, rama `fase-d` (sin publicar): D1-D4. `src/shopping/purchase.ts` calcula envases/coste; la lista
   muestra necesario/ya tengo/comprar, cantidad editable, total con fecha, agrupación por producto, «Tengo todo»
-  por cantidades e indicador de guardado. 214 pruebas y compilación correctas.
+  por cantidades e indicador de guardado. 217 pruebas y compilación correctas.
 - D2-D4 dependen de `supabase/migrations/0015_purchase.sql` y de
   `supabase/checks/0015_purchase_checks.sql`. **0015 no está aplicada**: no publicar `fase-d` hasta que lo esté.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona

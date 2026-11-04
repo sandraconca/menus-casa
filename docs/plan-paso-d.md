@@ -5,7 +5,7 @@ Basado en `docs/continuacion-compra-catalogo-fotos.md` (apartados 7 y 8) y en el
 
 ## 0. Estado de D (4/11/2026)
 
-- **D1**: hecho y probado en local en `src/shopping/purchase.ts` y `purchase.test.ts` (23 pruebas).
+- **D1**: hecho y probado en local en `src/shopping/purchase.ts` y `purchase.test.ts` (25 pruebas).
 - **D2-D4**: implementados en local en la rama `fase-d`, pendientes de aplicar 0015 y de probar con sesión real.
   Incluyen persistencia (`shopping_purchases`, `product_equivalences`), hoja con necesario/ya tengo/comprar,
   cantidad editable, coste y fechas, agrupación por producto, invalidaciones, «Tengo todo» por cantidades e
@@ -122,7 +122,7 @@ aprovechable y base. No incluye solo el precio: un cambio de precio no invalida 
 
 ## 7. Pruebas y ejemplos de D1
 
-23 pruebas puras en `purchase.test.ts`, con ejemplos fijos (sin API). Algunos resultados comprobados:
+25 pruebas puras en `purchase.test.ts`, con ejemplos fijos (sin API). Algunos resultados comprobados:
 
 | Caso | Necesario / pendiente | Producto | Compra | Coste |
 | --- | --- | --- | --- | --- |
