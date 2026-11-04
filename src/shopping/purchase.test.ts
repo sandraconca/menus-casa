@@ -305,6 +305,28 @@ describe('purchaseFor: avisos y líneas sin producto', () => {
     expect(r.unassigned[0].reasons.join(' ')).toContain('catálogo')
   })
 
+  it('no cuenta lo quitado de la lista ni los básicos que nadie ha pedido', () => {
+    const p = prod({ id: 'p', pack_price: 2 })
+    const sal = { ...ing('sal'), is_basic: true }
+    const sinLista = run(
+      [need(ing('arroz'), [{ unit: 'g', quantity: 500 }]), need(sal, [{ unit: 'g', quantity: 10 }])],
+      [p],
+      {
+        decisions: new Map([
+          ['arroz', dec('p', { excluded: true })],
+          ['sal', dec('p')],
+        ]),
+      },
+    )
+    expect(sinLista.lines).toEqual([])
+    expect(sinLista.totalKnown).toBe(0)
+
+    const conBasico = run([need(sal, [{ unit: 'g', quantity: 10 }])], [p], {
+      decisions: new Map([['sal', dec('p', { wanted: true })]]),
+    })
+    expect(conBasico.lines).toHaveLength(1)
+  })
+
   it('suma el coste conocido y cuenta las fechas de precios', () => {
     const p1 = prod({ id: 'a', pack_price: 2, price_date: '2026-11-02' })
     const p2 = prod({ id: 'b', pack_price: 3, price_date: '2026-11-02' })

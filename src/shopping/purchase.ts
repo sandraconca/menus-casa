@@ -438,6 +438,9 @@ export function purchaseFor(input: PurchaseInput): PurchaseResult {
 
   for (const need of input.needs) {
     const decision = input.decisions.get(need.ingredient.id) ?? NO_DECISION
+    // Solo se compra lo que está en la lista: ni lo quitado ni los básicos que nadie ha pedido.
+    if (decision.excluded) continue
+    if (need.ingredient.is_basic && !decision.wanted) continue
     const productId = weekProductId(decision)
     const line = lineOf(need, decision)
     if (!line.toBuy) continue
