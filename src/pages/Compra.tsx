@@ -2,17 +2,21 @@
 // Lo que pide el menú se calcula en src/shopping; aquí se marcan «en el carro», «ya tengo» y lo añadido a mano.
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import ProductPhoto from '../components/ProductPhoto'
+import ProductPicker from '../components/ProductPicker'
 import { AddExtraSheet, ExtraSheet, ItemSheet } from '../components/ShoppingSheets'
 import { AlertIcon, CheckIcon, ChevronDownIcon, CloseIcon, PlusIcon } from '../components/icons'
+import type { CatalogRow } from '../lib/products'
 import { formatQuantity, type Section } from '../lib/recipes'
 import { useShopping } from '../lib/useShopping'
 import { isMonday, isoDate, mondayOf, weekRange } from '../lib/week'
 import { boughtDecision, formatAmounts, itemState, type Extra, type Item, type Line } from '../shopping/list'
+import { weekProductId } from '../shopping/products'
 
 const banner = 'mx-4 mt-2.5 flex items-center gap-2.5 rounded-[14px] bg-[#FFF4D6] px-3.5 py-3 text-[#5C3F00]'
 
-/** Texto pequeño bajo el nombre: de qué platos sale, o cómo va. */
-function lineSub(line: Line): { text: string; tone: string } {
+/** Texto pequeño bajo el nombre: cómo va, el producto elegido o de qué platos sale. */
+function lineSub(line: Line, product: CatalogRow | undefined): { text: string; tone: string } {
   const { need, decision, have } = line
   if (line.boughtStale) return { text: 'Ahora hace falta más: vuelve a cogerlo', tone: 'text-[#8A5A00]' }
   if (have === 'todo') return { text: 'Ya lo tenéis', tone: 'text-ink-soft' }
@@ -22,6 +26,7 @@ function lineSub(line: Line): { text: string; tone: string } {
       tone: 'text-[#2E7D3A]',
     }
   }
+  if (product) return { text: product.name, tone: 'text-[#3E4757]' }
   return { text: [...new Set(need.sources.map((s) => s.dishName))].join(', '), tone: 'text-ink-soft' }
 }
 
@@ -33,6 +38,7 @@ export default function Compra() {
   const shop = useShopping(weekStart)
   const [closed, setClosed] = useState<Set<Section>>(new Set())
   const [openItem, setOpenItem] = useState<string | null>(null)
+  const [picking, setPicking] = useState<string | null>(null)
   const [openExtra, setOpenExtra] = useState<Extra | null>(null)
   const [adding, setAdding] = useState(false)
   const [showBasics, setShowBasics] = useState(false)
@@ -41,6 +47,11 @@ export default function Compra() {
   const list = shop.list
   const allLines = list ? [...list.sections.flatMap((s) => s.items.flatMap((i) => (i.kind === 'line' ? [i.line] : []))), ...list.basics, ...list.excluded] : []
   const itemLine = openItem ? allLines.find((l) => l.need.ingredient.id === openItem) : undefined
+  const pickLine = picking ? allLines.find((l) => l.need.ingredient.id === picking) : undefined
+  const productOf = (line: Line) => {
+    const id = weekProductId(line.decision)
+    return id ? shop.products.get(id) : undefined
+  }
   const range = weekRange(weekStart).replace(' – ', ' al ')
   const issues = shop.issues
 
@@ -154,6 +165,7 @@ export default function Compra() {
                         <ItemRow
                           key={item.kind === 'line' ? item.line.need.ingredient.id : item.extra.id}
                           item={item}
+                          product={item.kind === 'line' ? productOf(item.line) : undefined}
                           onToggle={() => toggle(item)}
                           onOpen={() => (item.kind === 'line' ? setOpenItem(item.line.need.ingredient.id) : setOpenExtra(item.extra))}
                         />
@@ -251,8 +263,37 @@ export default function Compra() {
         <ItemSheet
           key={itemLine.need.ingredient.id}
           line={itemLine}
+          product={{
+            product: productOf(itemLine) ?? null,
+            missing: Boolean(shop.catalogReady && !shop.catalogError && weekProductId(itemLine.decision) && !productOf(itemLine)),
+            isHabitual: Boolean(productOf(itemLine) && shop.habituals.get(itemLine.need.ingredient.id)?.product_id === productOf(itemLine)?.id),
+            catalog: shop.catalog,
+            catalogError: shop.catalogError,
+            onPick: () => {
+              setOpenItem(null)
+              setPicking(itemLine.need.ingredient.id)
+            },
+            onRemove: () => shop.dropProduct(itemLine.need.ingredient.id),
+          }}
           onDecide={(patch) => shop.decide(itemLine.need.ingredient.id, patch)}
           onClose={() => setOpenItem(null)}
+        />
+      )}
+      {pickLine && (
+        <ProductPicker
+          ingredientName={pickLine.need.ingredient.name}
+          currentId={weekProductId(pickLine.decision)}
+          habitualId={shop.habituals.get(pickLine.need.ingredient.id)?.product_id ?? null}
+          catalog={shop.catalog}
+          onUse={(product, asHabitual) => {
+            shop.pickProduct(pickLine.need.ingredient.id, product, asHabitual)
+            setPicking(null)
+            setOpenItem(pickLine.need.ingredient.id)
+          }}
+          onClose={() => {
+            setPicking(null)
+            setOpenItem(pickLine.need.ingredient.id)
+          }}
         />
       )}
       {openExtra && <ExtraSheet extra={openExtra} onRemove={() => shop.deleteExtra(openExtra)} onClose={() => setOpenExtra(null)} />}
@@ -261,11 +302,11 @@ export default function Compra() {
   )
 }
 
-function ItemRow({ item, onToggle, onOpen }: { item: Item; onToggle: () => void; onOpen: () => void }) {
+function ItemRow({ item, product, onToggle, onOpen }: { item: Item; product?: CatalogRow; onToggle: () => void; onOpen: () => void }) {
   const state = itemState(item)
   const name = item.kind === 'line' ? item.line.need.ingredient.name : item.extra.name
   const done = state === 'bought'
-  const sub = item.kind === 'line' ? lineSub(item.line) : { text: 'Añadido a mano', tone: 'text-ink-soft' }
+  const sub = item.kind === 'line' ? lineSub(item.line, product) : { text: 'Añadido a mano', tone: 'text-ink-soft' }
   const qty =
     item.kind === 'extra'
       ? ''
@@ -290,6 +331,7 @@ function ItemRow({ item, onToggle, onOpen }: { item: Item; onToggle: () => void;
         </button>
       )}
       <button type="button" onClick={onOpen} className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 py-[9px] text-left">
+        {product && <ProductPhoto url={product.thumbnail_url} alt={product.name} size={52} />}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className={`text-[15px] font-semibold ${done ? 'line-through' : ''}`}>{name}</span>
           <span className={`truncate text-xs ${sub.tone}`}>{sub.text}</span>

@@ -1,9 +1,13 @@
 // Hojas de la lista de la compra: detalle de un artículo (docs/mockup/DetalleArticulo.dc.html),
 // algo añadido a mano y «Añadir algo».
 import { useState, type FormEvent } from 'react'
+import type { CatalogInfo, CatalogRow } from '../lib/products'
 import { SECTIONS, formatQuantity, parseQuantity, type Section } from '../lib/recipes'
+import { offerText, shortDate } from '../mercadona/format'
 import { dayShort } from '../lib/week'
 import { formatAmounts, haveDecision, type Decision, type Extra, type HaveMode, type Line } from '../shopping/list'
+import Icon from './Icon'
+import ProductPhoto from './ProductPhoto'
 import Sheet from './Sheet'
 
 const HAVE_OPTIONS: { value: HaveMode; label: string }[] = [
@@ -18,9 +22,21 @@ const showNumber = (n: number) => n.toLocaleString('es-ES', { maximumFractionDig
 const secondary = 'h-[52px] flex-1 rounded-2xl border border-[#DDE1E7] bg-surface text-[14.5px] font-bold text-[#3E4757]'
 const primary = 'h-[52px] flex-1 rounded-2xl bg-accent text-[15px] font-bold text-white disabled:opacity-60'
 
-type ItemProps = { line: Line; onDecide: (patch: Partial<Decision>) => void; onClose: () => void }
+/** Producto de Mercadona de la línea esta semana, para la hoja de detalle. */
+export type ItemProduct = {
+  product: CatalogRow | null
+  /** El producto guardado (de esta semana o habitual) no está en el catálogo. */
+  missing: boolean
+  isHabitual: boolean
+  catalog: CatalogInfo | null
+  catalogError: boolean
+  onPick: () => void
+  onRemove: () => void
+}
 
-export function ItemSheet({ line, onDecide, onClose }: ItemProps) {
+type ItemProps = { line: Line; product: ItemProduct; onDecide: (patch: Partial<Decision>) => void; onClose: () => void }
+
+export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
   const { need, single } = line
   const unit = single?.unit
   const [mode, setMode] = useState<HaveMode>(line.have)
@@ -114,9 +130,7 @@ export function ItemSheet({ line, onDecide, onClose }: ItemProps) {
         <span className="text-[15px] font-semibold">Hay que comprar</span>
         <span className="text-right text-xl font-bold">{pendingText}</span>
       </div>
-      <p className="mt-3 mb-0 flex min-h-[52px] items-center rounded-[14px] border-[1.5px] border-dashed border-[#C9CED6] px-3.5 py-2.5 text-[13px] leading-[1.4] text-ink-soft">
-        Producto de Mercadona y precio: llegarán más adelante.
-      </p>
+      <ProductBox {...product} removed={line.decision.product_state === 'quitado'} />
 
       <div className="mt-5 flex gap-2.5">
         <button
@@ -134,6 +148,67 @@ export function ItemSheet({ line, onDecide, onClose }: ItemProps) {
         </button>
       </div>
     </Sheet>
+  )
+}
+
+function ProductBox({ product, missing, isHabitual, catalog, catalogError, removed, onPick, onRemove }: ItemProduct & { removed: boolean }) {
+  if (!product) {
+    const note = catalogError
+      ? 'El catálogo no responde ahora; la lista funciona igual.'
+      : missing
+        ? 'El producto guardado ya no aparece en el catálogo: elegid otro.'
+        : removed
+          ? 'Sin producto esta semana.'
+          : null
+    return (
+      <div className="mt-3 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={onPick}
+          disabled={catalogError}
+          className="flex min-h-[52px] items-center gap-3 rounded-[14px] border-[1.5px] border-dashed border-[#C9CED6] px-3.5 py-2 text-left disabled:opacity-60"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F1F3F6] text-[#9AA1AD]">
+            <Icon name="compra" size={22} wash={false} />
+          </span>
+          <span className="flex-1 text-[14.5px] font-bold text-accent">Elegir producto</span>
+        </button>
+        {note && <p className={`m-0 text-[12.5px] ${missing ? 'text-[#8A5A00]' : 'text-ink-soft'}`}>{note}</p>}
+      </div>
+    )
+  }
+  const warnings = [
+    product.absent_since ? 'No aparece en la última copia del catálogo: comprobad que sigue a la venta.' : null,
+    !product.published || product.unavailable_from ? 'Mercadona lo marca como no disponible.' : null,
+  ].filter(Boolean)
+  return (
+    <div className="mt-3 flex flex-col gap-2.5 rounded-[14px] border border-[#ECEEF2] p-3">
+      <div className="flex items-center gap-3">
+        <ProductPhoto url={product.photo_url ?? product.thumbnail_url} alt={product.name} size={96} eager />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {isHabitual && <span className="self-start rounded-full bg-[#E8F5EA] px-2 py-0.5 text-[11.5px] font-bold text-[#22562B]">Vuestro habitual</span>}
+          <span className="text-[15px] leading-tight font-bold">{product.name}</span>
+          <span className="text-[12.5px] leading-snug text-[#3E4757]">{offerText(product)}</span>
+          <span className="text-[11.5px] text-ink-soft">
+            Precio de referencia del {shortDate(product.price_date)}
+            {catalog?.warehouse ? '' : ' · almacén sin determinar'}
+          </span>
+        </div>
+      </div>
+      {warnings.map((w) => (
+        <p key={w} className="m-0 rounded-[10px] bg-[#FFF4D6] px-3 py-2 text-[12.5px] text-[#5C3F00]">
+          {w}
+        </p>
+      ))}
+      <div className="flex gap-2">
+        <button type="button" onClick={onPick} className="h-11 flex-1 rounded-xl border border-[#DDE1E7] text-sm font-bold text-[#3E4757]">
+          Cambiar
+        </button>
+        <button type="button" onClick={onRemove} className="h-11 flex-1 rounded-xl border border-[#DDE1E7] text-sm font-bold text-[#3E4757]">
+          Quitar producto
+        </button>
+      </div>
+    </div>
   )
 }
 

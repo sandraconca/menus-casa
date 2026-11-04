@@ -11,7 +11,7 @@ function fail(what: string, error: { message: string }): never {
   throw new Error(`No se ha podido ${what}: ${error.message}`)
 }
 
-const DECISION_COLUMNS = 'ingredient_id, have_qty, have_unit, have_all, bought, bought_qty, excluded, wanted'
+const DECISION_COLUMNS = 'ingredient_id, have_qty, have_unit, have_all, bought, bought_qty, excluded, wanted, product_id, product_state'
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v))
 
 export async function getShoppingList(menuId: string): Promise<ShoppingListRow | null> {
@@ -52,6 +52,34 @@ export async function saveDecision(householdId: string, listId: string, ingredie
       { onConflict: 'list_id,ingredient_id' },
     )
   if (error) fail('guardar el cambio', error)
+}
+
+/**
+ * Fija el producto habitual en líneas que aún no tienen producto esta semana. Solo escribe donde
+ * product_state sigue vacío: si el otro móvil ha elegido o quitado algo a la vez, eso se respeta.
+ */
+export async function applyHabituals(
+  householdId: string,
+  listId: string,
+  items: { ingredientId: string; productId: string; existing: boolean }[],
+): Promise<void> {
+  const fresh = items.filter((i) => !i.existing)
+  if (fresh.length) {
+    const { error } = await supabase.from('shopping_list_ingredients').upsert(
+      fresh.map((i) => ({ household_id: householdId, list_id: listId, ingredient_id: i.ingredientId, product_id: i.productId, product_state: 'habitual' })),
+      { onConflict: 'list_id,ingredient_id', ignoreDuplicates: true },
+    )
+    if (error) fail('poner los productos habituales', error)
+  }
+  for (const i of items.filter((x) => x.existing)) {
+    const { error } = await supabase
+      .from('shopping_list_ingredients')
+      .update({ product_id: i.productId, product_state: 'habitual', updated_at: new Date().toISOString() })
+      .eq('list_id', listId)
+      .eq('ingredient_id', i.ingredientId)
+      .is('product_state', null)
+    if (error) fail('poner los productos habituales', error)
+  }
 }
 
 export async function listExtras(listId: string): Promise<Extra[]> {

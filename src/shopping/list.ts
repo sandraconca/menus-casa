@@ -4,6 +4,7 @@
 import type { Meal, Slot } from '../generator'
 import type { Dish } from '../lib/catalog'
 import { formatQuantity, type DishIngredient, type Ingredient, type Section, SECTIONS, type Unit } from '../lib/recipes'
+import type { ProductState } from './products'
 
 export type DishInfo = Pick<Dish, 'id' | 'name' | 'servings_base' | 'ingredients_status'>
 export type Amount = { unit: Unit; quantity: number }
@@ -94,6 +95,9 @@ export type Decision = {
   bought_qty: number | null
   excluded: boolean
   wanted: boolean
+  /** Producto de Mercadona de esta semana (src/shopping/products.ts). */
+  product_id: string | null
+  product_state: ProductState | null
 }
 
 export const NO_DECISION: Decision = {
@@ -104,6 +108,8 @@ export const NO_DECISION: Decision = {
   bought_qty: null,
   excluded: false,
   wanted: false,
+  product_id: null,
+  product_state: null,
 }
 
 export type HaveMode = 'nada' | 'parte' | 'todo'

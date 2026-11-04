@@ -8,6 +8,8 @@ dev-dist/
 .env
 .env.local
 .env.*.local
+# Clave privilegiada del importador del catálogo (solo en tu ordenador)
+.env.importador
 
 .DS_Store
 Thumbs.db

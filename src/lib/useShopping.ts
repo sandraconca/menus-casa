@@ -2,13 +2,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Slot } from '../generator'
 import { NO_DECISION, buildList, weekIssues, weekNeeds, type Decision, type DishInfo, type Extra } from '../shopping/list'
+import { chooseProduct, habitualsToApply, removeProduct, type Habitual } from '../shopping/products'
 import { useHouseholdId } from './auth'
 import { listDishes } from './dishes'
 import { listIngredients, listLinksForDishes } from './ingredients'
 import { loadWeek, type Menu } from './menus'
+import { catalogInfo, getProducts, listHabituals, saveHabitual, type CatalogInfo, type CatalogRow } from './products'
 import type { DishIngredient, Ingredient, Section } from './recipes'
 import {
   addExtra as insertExtra,
+  applyHabituals,
   ensureShoppingList,
   getShoppingList,
   listDecisions,
@@ -29,20 +32,58 @@ type Data = {
   list: ShoppingListRow | null
   decisions: Map<string, Decision>
   extras: Extra[]
+  habituals: Map<string, Habitual>
+  /** Productos del catálogo que usa esta semana (elegidos y habituales). */
+  products: Map<string, CatalogRow>
+  catalog: CatalogInfo | null
+  /** El catálogo no ha respondido: la lista funciona igual, sin productos. */
+  catalogError: boolean
+  /** Ya se ha intentado cargar lo del catálogo (va después de la lista, para no hacerla esperar). */
+  catalogReady: boolean
 }
 
 /** Comensales mientras no haya selector (se guarda en shopping_lists.diners). */
 const DEFAULT_DINERS = 2
 
+const EMPTY: Omit<Data, 'menu'> = {
+  slots: [],
+  dishes: new Map(),
+  links: [],
+  ingredients: new Map(),
+  list: null,
+  decisions: new Map(),
+  extras: [],
+  habituals: new Map(),
+  products: new Map(),
+  catalog: null,
+  catalogError: false,
+  catalogReady: false,
+}
+
+/** Lo del catálogo no debe tumbar la lista: si falla, se sigue sin productos. */
+async function loadCatalog(householdId: string, productIds: string[]) {
+  try {
+    const [habituals, catalog] = await Promise.all([listHabituals(householdId), catalogInfo()])
+    const ids = [...new Set([...productIds, ...habituals.map((h) => h.product_id)])]
+    const products = await getProducts(ids)
+    return { habituals: new Map(habituals.map((h) => [h.ingredient_id, h])), products, catalog, catalogError: false, catalogReady: true }
+  } catch {
+    return { habituals: new Map<string, Habitual>(), products: new Map<string, CatalogRow>(), catalog: null, catalogError: true, catalogReady: true }
+  }
+}
+
 export function useShopping(weekStart: string) {
   const householdId = useHouseholdId()
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Cada carga lleva un número: si llega tarde (otra semana, otra recarga), se descarta.
+  const loadSeq = useRef(0)
 
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current
     const saved = await loadWeek(householdId, weekStart)
     if (!saved) {
-      setData({ menu: null, slots: [], dishes: new Map(), links: [], ingredients: new Map(), list: null, decisions: new Map(), extras: [] })
+      if (seq === loadSeq.current) setData({ menu: null, ...EMPTY })
       return
     }
     const ids = [...new Set(saved.slots.flatMap((s) => [s.dishId, s.sideDishId]).filter((x): x is string => Boolean(x)))]
@@ -53,7 +94,10 @@ export function useShopping(weekStart: string) {
       getShoppingList(saved.menu.id),
     ])
     const [decisions, extras] = list ? await Promise.all([listDecisions(list.id), listExtras(list.id)]) : [[], []]
-    setData({
+    if (seq !== loadSeq.current) return
+    // Primero la lista (con lo del catálogo que ya hubiera de esta semana); el catálogo, después:
+    // si no responde, supabase-js reintenta varios segundos y la lista no debe esperar.
+    setData((prev) => ({
       menu: saved.menu,
       slots: saved.slots,
       dishes: new Map(dishes.map((d) => [d.id, d])),
@@ -62,21 +106,33 @@ export function useShopping(weekStart: string) {
       list,
       decisions: new Map(decisions.map(({ ingredient_id, ...d }) => [ingredient_id, d])),
       extras,
-    })
+      habituals: prev?.menu?.id === saved.menu.id ? prev.habituals : new Map(),
+      products: prev?.menu?.id === saved.menu.id ? prev.products : new Map(),
+      catalog: prev?.catalog ?? null,
+      catalogError: prev?.menu?.id === saved.menu.id ? prev.catalogError : false,
+      catalogReady: prev?.menu?.id === saved.menu.id ? prev.catalogReady : false,
+    }))
+    const catalog = await loadCatalog(householdId, decisions.flatMap((d) => (d.product_id ? [d.product_id] : [])))
+    if (seq !== loadSeq.current) return
+    setData((prev) => (prev?.menu?.id === saved.menu.id ? { ...prev, ...catalog, products: new Map([...prev.products, ...catalog.products]) } : prev))
   }, [householdId, weekStart])
 
   useEffect(() => {
     setData(null)
+    setError(null)
     load().catch((e: Error) => setError(e.message))
   }, [load])
 
-  // Los guardados van en fila (el primero crea la lista); mientras haya alguno en marcha no se recarga.
+  // Los guardados van en fila; mientras haya alguno en marcha no se recarga.
   const queue = useRef(Promise.resolve())
   const pending = useRef(0)
   const dataRef = useRef(data)
   dataRef.current = data
+  // Lista de cada menú, para que un guardado vaya siempre a la semana donde se hizo.
+  const lists = useRef(new Map<string, ShoppingListRow>())
+  if (data?.menu && data.list) lists.current.set(data.menu.id, data.list)
 
-  // Cambios del otro móvil (Realtime, migración 0012) y vuelta a la app: se recarga, agrupando avisos.
+  // Cambios del otro móvil (Realtime, migraciones 0012 y 0013) y vuelta a la app: se recarga, agrupando avisos.
   const menuId = data?.menu?.id ?? null
   const listId = data?.list?.id ?? null
   useEffect(() => {
@@ -86,15 +142,34 @@ export function useShopping(weekStart: string) {
       timer = setTimeout(() => (pending.current ? later() : void load().catch(() => {})), 400)
     }
     const channel = supabase.channel(`compra:${householdId}:${weekStart}`)
-    channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'weekly_menus', filter: `household_id=eq.${householdId}` }, later)
+    const hh = `household_id=eq.${householdId}`
+    const on = (table: string, filter: string, event: 'INSERT' | 'UPDATE' | '*' = '*') =>
+      channel.on('postgres_changes', { event, schema: 'public', table, filter }, later)
+    // Supabase no filtra los borrados: se escuchan aparte y sin filtro (solo llega el id).
+    const onDelete = (table: string) => channel.on('postgres_changes', { event: 'DELETE', schema: 'public', table }, later)
+
+    on('weekly_menus', hh, 'INSERT')
+    // Recetas: raciones, ingredientes y cantidades.
+    on('dishes', hh, 'UPDATE')
+    on('ingredients', hh)
+    on('dish_ingredients', hh, 'INSERT')
+    on('dish_ingredients', hh, 'UPDATE')
+    onDelete('dish_ingredients')
+    on('household_products', hh, 'INSERT')
+    on('household_products', hh, 'UPDATE')
+    onDelete('household_products')
     if (menuId) {
-      channel.on('postgres_changes', { event: '*', schema: 'public', table: 'menu_slots', filter: `menu_id=eq.${menuId}` }, later)
-      channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'shopping_lists', filter: `menu_id=eq.${menuId}` }, later)
+      on('menu_slots', `menu_id=eq.${menuId}`, 'INSERT')
+      on('menu_slots', `menu_id=eq.${menuId}`, 'UPDATE')
+      onDelete('menu_slots')
+      on('shopping_lists', `menu_id=eq.${menuId}`, 'INSERT')
     }
     if (listId) {
-      for (const table of ['shopping_list_ingredients', 'shopping_list_extras']) {
-        channel.on('postgres_changes', { event: '*', schema: 'public', table, filter: `list_id=eq.${listId}` }, later)
-      }
+      on('shopping_list_ingredients', `list_id=eq.${listId}`, 'INSERT')
+      on('shopping_list_ingredients', `list_id=eq.${listId}`, 'UPDATE')
+      on('shopping_list_extras', `list_id=eq.${listId}`, 'INSERT')
+      on('shopping_list_extras', `list_id=eq.${listId}`, 'UPDATE')
+      onDelete('shopping_list_extras')
     }
     channel.subscribe()
     const onVisible = () => document.visibilityState === 'visible' && later()
@@ -106,23 +181,32 @@ export function useShopping(weekStart: string) {
     }
   }, [householdId, weekStart, menuId, listId, load])
 
-  /** Cambia el estado al momento y guarda en fila; si falla, enseña el error y recarga lo guardado. */
+  /**
+   * Cambia el estado al momento y guarda en fila, siempre en la semana donde se hizo el cambio
+   * (aunque mientras tanto se haya pasado a otra). Si falla, enseña el error y recarga lo guardado.
+   */
   const save = useCallback(
     (change: (d: Data) => Data, task: (list: ShoppingListRow) => Promise<void>) => {
-      setData((d) => (d ? change(d) : d))
+      const origin = dataRef.current?.menu?.id
+      if (!origin) return
+      const same = (d: Data | null) => d?.menu?.id === origin
+      setData((d) => (d && same(d) ? change(d) : d))
       setError(null)
       pending.current += 1
       queue.current = queue.current
         .then(async () => {
-          const d = dataRef.current
-          if (!d?.menu) return
-          const list = d.list ?? (await ensureShoppingList(householdId, d.menu.id))
-          if (!d.list) setData((x) => (x ? { ...x, list } : x))
+          let list = lists.current.get(origin)
+          if (!list) {
+            list = await ensureShoppingList(householdId, origin)
+            lists.current.set(origin, list)
+            const created = list
+            setData((x) => (x && same(x) && !x.list ? { ...x, list: created } : x))
+          }
           await task(list)
         })
         .catch(async (e: Error) => {
           setError(e.message)
-          await load().catch(() => {})
+          if (same(dataRef.current)) await load().catch(() => {})
         })
         .finally(() => {
           pending.current -= 1
@@ -131,18 +215,46 @@ export function useShopping(weekStart: string) {
     [householdId, load],
   )
 
+  const patchDecision = (d: Data, ingredientId: string, patch: Partial<Decision>): Data => {
+    const decisions = new Map(d.decisions)
+    decisions.set(ingredientId, { ...(decisions.get(ingredientId) ?? NO_DECISION), ...patch })
+    return { ...d, decisions }
+  }
+
   const decide = useCallback(
     (ingredientId: string, patch: Partial<Decision>) =>
       save(
-        (d) => {
-          const decisions = new Map(d.decisions)
-          decisions.set(ingredientId, { ...(decisions.get(ingredientId) ?? NO_DECISION), ...patch })
-          return { ...d, decisions }
-        },
+        (d) => patchDecision(d, ingredientId, patch),
         (list) => saveDecision(householdId, list.id, ingredientId, patch),
       ),
     [save, householdId],
   )
+
+  /** Elige producto para esta semana y, si se pide, lo guarda como habitual del hogar. */
+  const pickProduct = useCallback(
+    (ingredientId: string, product: CatalogRow, asHabitual: boolean) => {
+      const d = dataRef.current
+      if (!d) return
+      const patch = chooseProduct(d.decisions.get(ingredientId) ?? NO_DECISION, product.id)
+      save(
+        (x) => {
+          const next = patchDecision(x, ingredientId, patch)
+          const products = new Map(x.products).set(product.id, product)
+          const habituals = asHabitual
+            ? new Map(x.habituals).set(ingredientId, { ingredient_id: ingredientId, product_id: product.id, piece_grams: x.habituals.get(ingredientId)?.piece_grams ?? null })
+            : x.habituals
+          return { ...next, products, habituals }
+        },
+        async (list) => {
+          await saveDecision(householdId, list.id, ingredientId, patch)
+          if (asHabitual) await saveHabitual(householdId, ingredientId, product.id)
+        },
+      )
+    },
+    [save, householdId],
+  )
+
+  const dropProduct = useCallback((ingredientId: string) => decide(ingredientId, removeProduct()), [decide])
 
   const addExtra = useCallback(
     (name: string, section: Section) => {
@@ -182,22 +294,51 @@ export function useShopping(weekStart: string) {
     const needs = weekNeeds(data.slots, data.dishes, data.links, data.ingredients, diners)
     return {
       diners,
+      needs,
       issues: weekIssues(data.slots, data.dishes, data.links),
       list: buildList(needs, data.decisions, data.extras),
     }
   }, [data])
+
+  // Producto habitual en las líneas sin producto de esta semana: se fija y se guarda una vez.
+  const applied = useRef(new Set<string>())
+  useEffect(() => {
+    if (!data?.menu || !computed || !data.catalogReady) return
+    const menu = data.menu.id
+    const todo = habitualsToApply(
+      computed.needs.map((n) => n.ingredient.id),
+      data.decisions,
+      data.habituals,
+      new Set(data.products.keys()),
+    ).filter((t) => !applied.current.has(`${menu}:${t.ingredientId}`))
+    if (todo.length === 0) return
+    for (const t of todo) applied.current.add(`${menu}:${t.ingredientId}`)
+    const items = todo.map((t) => ({ ...t, existing: data.decisions.has(t.ingredientId) }))
+    save(
+      (d) => items.reduce((x, t) => patchDecision(x, t.ingredientId, { product_id: t.productId, product_state: 'habitual' }), d),
+      (list) => applyHabituals(householdId, list.id, items),
+    )
+  }, [data, computed, save, householdId])
 
   return {
     loading: !data && !error,
     error,
     hasMenu: Boolean(data?.menu),
     hasSlots: Boolean(data?.slots.some((s) => s.status === 'planificado' && s.dishId)),
-    ...computed,
+    diners: computed?.diners,
+    issues: computed?.issues,
+    list: computed?.list,
+    products: data?.products ?? new Map<string, CatalogRow>(),
+    habituals: data?.habituals ?? new Map<string, Habitual>(),
+    catalog: data?.catalog ?? null,
+    catalogError: data?.catalogError ?? false,
+    catalogReady: data?.catalogReady ?? false,
     decide,
+    pickProduct,
+    dropProduct,
     addExtra,
     toggleExtra,
     deleteExtra,
     dismissError: () => setError(null),
   }
 }
-

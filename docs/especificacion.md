@@ -325,3 +325,44 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
 - Barra inferior: Inicio · Semana · Compra · Platos. Historial se abre desde su recuadro de Inicio, con «volver».
 - Cada cambio guarda solo sus campos (upsert parcial): lo que toca el otro móvil en otro campo no se pisa; si los
   dos tocan el mismo campo, gana el último.
+
+## 10. Catálogo de Mercadona, producto habitual y fotos (04/11/2026, pasos C1 y C2)
+
+- Muestra previa (C1): `docs/muestra-catalogo.md`, `datos/muestra-catalogo.json`, página `/dev/muestra` solo en
+  desarrollo.
+- Migración `0013_catalog.sql` (comprobaciones en `supabase/checks/0013_catalog_checks.sql`):
+  - `catalog_products`: catálogo común a todos los hogares, sin `household_id`, solo lectura para la app
+    (se revocan los permisos por defecto de 0003). Clave (`context`, `id`): el contexto dice de qué copia y
+    almacén salen los precios; hoy solo `datania` (almacén desconocido), y otra fuente no pisaría estos datos.
+    Precio del envase y precio por medida (kg, l, docena, ud; «100 g» pasa a kg) por separado; cantidad
+    aprovechable (contenido, escurrido o aproximado; null si no se sabe); fotos solo de
+    `prod-mercadona.imgix.net`; `price_date` = fecha de la copia.
+  - `absent_since`: no vino en una importación válida de su mismo ámbito (categorías). Distinto de
+    `published = false` / `unavailable_from`, que es lo que dice Mercadona.
+  - `catalog_imports` + `catalog_staging` + `catalog_activate()`: el importador sube todo al área de carga y la
+    función lo activa de una vez (todo o nada). Rechaza cargas incompletas o con menos del 80 % de productos que
+    la anterior válida. Solo la puede ejecutar la clave privilegiada.
+  - `household_products`: producto habitual por ingrediente (+ `piece_grams` para el paso D). RLS por hogar.
+  - `shopping_list_ingredients.product_id` / `product_state`: producto de esa semana. null = sin elegir;
+    `habitual` = se aplicó el habitual y queda fijo aunque luego cambie; `elegido` = a mano; `quitado` = el
+    habitual ya no vuelve esa semana.
+  - Realtime también para `dishes`, `ingredients`, `dish_ingredients` y `household_products`.
+- Importador `scripts/importar-catalogo.mjs` (instrucciones en `docs/importar-catalogo.md`): secciones de comida
+  y bebida (categorías 1 a 19 de primer nivel, unas 3000 fichas), valida todo antes de tocar Supabase, clave en
+  `.env.importador` (no se sube a git). Adaptador puro y con tests en `src/mercadona/adapter.ts`.
+- Compra:
+  - Detalle del artículo: «Elegir producto» (o, con producto, foto, nombre, «1,80 € · Paquete de 500 g ·
+    3,60 €/kg», «Precio de referencia del 2 nov · almacén sin determinar», «Cambiar» y «Quitar producto»).
+    Avisos si ya no aparece en la copia o Mercadona lo marca como no disponible.
+  - Hoja «Elegir producto»: busca por el nombre del producto (sin tildes, plurales a singular), empieza con el
+    nombre del ingrediente y no elige nada sola. «Usar esta semana» y «Usar y guardar como habitual».
+  - En la lista, miniatura de 52 px y el nombre del producto bajo el del ingrediente.
+  - El habitual se aplica (y se guarda) en las líneas sin producto de cualquier semana que se abra. Cambiar de
+    producto desmarca «en el carro».
+  - Si el catálogo no responde, la lista se enseña igual (el catálogo se carga después).
+- Fotos: hueco cuadrado fijo, `object-contain`, carga diferida, icono si fallan. La PWA guarda las fotos vistas
+  (400 como mucho, 60 días). Sin red se ven las fotos ya vistas, pero la lista en sí todavía necesita conexión.
+- Sincronización: los guardados van siempre a la semana donde se hicieron, una carga que llega tarde se descarta,
+  y los borrados se escuchan sin filtro (Supabase no filtra los DELETE).
+- Pendiente para el paso D: envases, cantidad a comprar, coste, peso por pieza, «Tengo todo» cuando cambian las
+  unidades e indicador de «guardando».

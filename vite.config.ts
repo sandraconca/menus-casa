@@ -30,6 +30,19 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,jpg,svg}'],
+        // Fotos de productos de Mercadona que ya se han visto: se guardan para verlas sin red.
+        // Solo respuestas CORS correctas (status 200); con límite para no llenar el móvil.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.origin === 'https://prod-mercadona.imgix.net' && url.pathname.startsWith('/images/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fotos-productos',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 24 * 60 * 60, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
     }),
   ],
