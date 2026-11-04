@@ -215,7 +215,7 @@ function Option({ children, tag, onClick }: { children: ReactNode; tag: ReactNod
   return (
     <button
       onClick={onClick}
-      className="flex min-h-16 w-full items-center gap-3 border-b border-[#EEF0F3] py-2.5 text-left active:bg-bg"
+      className="flex min-h-16 w-full items-center gap-3 border-b border-[#EFE7DB] py-2.5 text-left active:bg-bg"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1 text-[15px] leading-[1.3] font-semibold">{children}</span>
       {tag}
@@ -240,7 +240,7 @@ function Action({
       disabled={disabled}
       aria-pressed={pressed}
       className={`flex h-[52px] items-center justify-center gap-1.5 rounded-[14px] border px-1.5 text-[13px] font-semibold disabled:opacity-40 ${
-        pressed ? 'border-ink bg-ink text-white' : 'border-[#DDE1E7] bg-surface text-ink'
+        pressed ? 'border-ink bg-ink text-white' : 'border-[#E2D8CA] bg-surface text-ink'
       }`}
     >
       {children}

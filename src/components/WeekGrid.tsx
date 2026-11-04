@@ -7,8 +7,8 @@ const cellClass = (c: Cell) =>
   c.kind === 'plato'
     ? CATEGORY_FILL[c.category]
     : c.kind === 'fuera'
-      ? 'border-[1.5px] border-dashed border-[#C9CED6] bg-white'
-      : 'bg-[#F2F4F7]'
+      ? 'border-[1.5px] border-dashed border-[#CFC5B8] bg-white'
+      : 'bg-[#F3EDE4]'
 
 /** Cuadrícula 2 × 7 de una semana coloreada por categoría (docs/mockup/Historial.dc.html). */
 export default function WeekGrid({ rows }: { rows: [Cell[], Cell[]] }) {

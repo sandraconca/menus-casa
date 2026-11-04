@@ -16,7 +16,7 @@ export function Segmented<T extends string | number>({
 }) {
   return (
     <div
-      className="grid gap-1 rounded-[14px] bg-[#EEF0F3] p-1"
+      className="grid gap-1 rounded-[14px] bg-[#EFE7DB] p-1"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => {
@@ -43,7 +43,7 @@ export function Segmented<T extends string | number>({
 export function Chip({
   on,
   onClick,
-  colorClass = 'bg-[#EEF0F3] text-ink',
+  colorClass = 'bg-[#EFE7DB] text-ink',
   children,
 }: {
   on: boolean
@@ -57,7 +57,7 @@ export function Chip({
       aria-pressed={on}
       onClick={onClick}
       className={`flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ${
-        on ? `${colorClass} border-[1.5px] border-current` : 'border border-[#DDE1E7] bg-surface text-ink'
+        on ? `${colorClass} border-[1.5px] border-current` : 'border border-[#E2D8CA] bg-surface text-ink'
       }`}
     >
       {on && <CheckIcon size={16} />}
@@ -67,7 +67,7 @@ export function Chip({
 }
 
 export function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: ReactNode }) {
-  const cls = 'text-[13px] font-semibold text-[#3E4757]'
+  const cls = 'text-[13px] font-semibold text-[#4A3F37]'
   if (htmlFor) {
     return (
       <div className="flex flex-col gap-2">
@@ -87,4 +87,4 @@ export function Field({ label, htmlFor, children }: { label: string; htmlFor?: s
 }
 
 export const inputClass =
-  'h-12 w-full rounded-[14px] border border-[#DDE1E7] bg-surface px-3.5 text-base text-ink outline-none focus:border-[1.5px] focus:border-accent'
+  'h-12 w-full rounded-[14px] border border-[#E2D8CA] bg-surface px-3.5 text-base text-ink outline-none focus:border-[1.5px] focus:border-accent'

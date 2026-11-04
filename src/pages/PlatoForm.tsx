@@ -121,7 +121,7 @@ export default function PlatoForm() {
         >
           <CloseIcon size={22} />
         </Link>
-        <h1 className="m-0 text-xl font-bold tracking-[-0.2px]">{id ? 'Clasificación' : 'Nuevo plato'}</h1>
+        <h1 className="m-0 font-display text-[31px] font-semibold tracking-[0.2px] text-red">{id ? 'Clasificación' : 'Nuevo plato'}</h1>
       </header>
 
       {loading ? null : (
@@ -204,7 +204,7 @@ export default function PlatoForm() {
             type="button"
             aria-expanded={more}
             onClick={() => setMore(!more)}
-            className="flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#3E4757]"
+            className="flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#4A3F37]"
           >
             <ChevronDownIcon size={18} className={more ? 'rotate-180' : undefined} />
             Más opciones: tipo, esfuerzo, etiquetas, favorito
@@ -255,7 +255,7 @@ export default function PlatoForm() {
           )}
 
           {errors.length > 0 && (
-            <ul role="alert" className="m-0 list-none rounded-[14px] bg-[#FFE3DD] p-3.5 text-sm font-medium text-[#B23A22]">
+            <ul role="alert" className="m-0 list-none rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
               {errors.map((e) => (
                 <li key={e}>{e}</li>
               ))}
@@ -276,7 +276,7 @@ export default function PlatoForm() {
                 disabled={busy}
                 onClick={() => void toggleActive()}
                 className={`h-11 rounded-xl text-sm font-semibold disabled:opacity-60 ${
-                  original.active ? 'text-[#B23A22]' : 'text-ink'
+                  original.active ? 'text-[#A3132A]' : 'text-ink'
                 }`}
               >
                 {original.active ? 'Desactivar plato' : 'Reactivar plato'}

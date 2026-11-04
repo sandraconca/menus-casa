@@ -26,12 +26,12 @@ import {
   type Unit,
 } from '../lib/recipes'
 
-const box = 'h-11 rounded-xl border border-[#DDE1E7]'
+const box = 'h-11 rounded-xl border border-[#E2D8CA]'
 
 /** Desplegable de unidad con «al gusto» (valor vacío). */
 function UnitSelect({ name, value, onChange, className }: { name: string; value: Unit | null; onChange: (u: Unit | null) => void; className: string }) {
   return (
-    <span className={`relative flex items-center justify-center gap-0.5 text-[14px] font-bold text-[#3E4757] ${className}`}>
+    <span className={`relative flex items-center justify-center gap-0.5 text-[14px] font-bold text-[#4A3F37] ${className}`}>
       {value ?? 'Al gusto'}
       <ChevronDownIcon size={12} />
       <select
@@ -176,12 +176,12 @@ export default function EditarPlato() {
         <Link to={`/platos/${id}`} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft">
           <CloseIcon size={22} />
         </Link>
-        <h1 className="m-0 flex-1 text-xl font-bold tracking-[-0.2px]">Editar plato</h1>
+        <h1 className="m-0 flex-1 font-display text-[31px] font-semibold tracking-[0.2px] text-red">Editar plato</h1>
       </header>
 
       {!dish && !error && <p className="px-4 py-10 text-center text-sm text-ink-soft">Cargando…</p>}
       {!dish && error && (
-        <p role="alert" className="mx-4 rounded-[14px] bg-[#FFE3DD] p-3.5 text-sm font-medium text-[#B23A22]">
+        <p role="alert" className="mx-4 rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
           {error}
         </p>
       )}
@@ -189,7 +189,7 @@ export default function EditarPlato() {
       {dish && (
         <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-[22px] px-4 pt-2 pb-6">
           <div className="flex flex-col gap-2">
-            <label htmlFor="nombre" className="text-[13px] font-semibold text-[#3E4757]">
+            <label htmlFor="nombre" className="text-[13px] font-semibold text-[#4A3F37]">
               Nombre
             </label>
             <input
@@ -197,17 +197,17 @@ export default function EditarPlato() {
               value={name}
               onChange={(e) => edit(setName)(e.target.value)}
               autoComplete="off"
-              className="h-12 rounded-[14px] border border-[#DDE1E7] px-3.5 text-[15px] text-ink outline-none focus:border-accent"
+              className="h-12 rounded-[14px] border border-[#E2D8CA] px-3.5 text-[15px] text-ink outline-none focus:border-accent"
             />
           </div>
 
           <button
             type="button"
             onClick={() => void toClassification()}
-            className="flex min-h-14 items-center gap-3 rounded-[14px] bg-[#F7F8FA] px-3.5 py-2.5 text-left"
+            className="flex min-h-14 items-center gap-3 rounded-[14px] bg-[#FBF4E4] px-3.5 py-2.5 text-left"
           >
             <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[13px] font-semibold text-[#3E4757]">Clasificación</span>
+              <span className="text-[13px] font-semibold text-[#4A3F37]">Clasificación</span>
               <span className="text-sm font-semibold">{summary}</span>
             </span>
             <ChevronRightIcon size={18} className="shrink-0 text-ink-soft" />
@@ -225,13 +225,13 @@ export default function EditarPlato() {
                 const sub = ing?.is_basic ? 'Básico de casa' : [ing?.section, r.note].filter(Boolean).join(' · ')
                 const bad = invalid.has(r.ingredientId)
                 return (
-                  <li key={r.ingredientId} className="flex items-center gap-2 border-t border-[#EEF0F3] py-2">
+                  <li key={r.ingredientId} className="flex items-center gap-2 border-t border-[#EFE7DB] py-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-px">
                       <span className="text-[15px] leading-[1.3] font-semibold">{label}</span>
                       <span className="truncate text-xs text-ink-soft">{sub}</span>
                     </div>
                     {r.unit === null ? (
-                      <UnitSelect name={label} value={null} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-32 ${box} border-transparent bg-[#F2F4F7] text-[13px] text-[#4A5262]`} />
+                      <UnitSelect name={label} value={null} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-32 ${box} border-transparent bg-[#F3EDE4] text-[13px] text-[#4A3F37]`} />
                     ) : (
                       <>
                         <input
@@ -240,9 +240,9 @@ export default function EditarPlato() {
                           inputMode="decimal"
                           value={r.qty}
                           onChange={(e) => patchRow(r.ingredientId, { qty: e.target.value })}
-                          className={`w-16 ${box} px-2 text-right text-[15px] font-bold text-ink outline-none focus:border-accent ${bad ? 'border-[#B23A22] bg-[#FFF3F0]' : ''}`}
+                          className={`w-16 ${box} px-2 text-right text-[15px] font-bold text-ink outline-none focus:border-accent ${bad ? 'border-[#A3132A] bg-[#F8E1E1]' : ''}`}
                         />
-                        <UnitSelect name={label} value={r.unit} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-14 ${box} bg-[#F7F8FA]`} />
+                        <UnitSelect name={label} value={r.unit} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-14 ${box} bg-[#FBF4E4]`} />
                       </>
                     )}
                     <button
@@ -252,7 +252,7 @@ export default function EditarPlato() {
                         setRows((rs) => rs.filter((x) => x.ingredientId !== r.ingredientId))
                         setDirty(true)
                       }}
-                      className="flex h-11 w-9 shrink-0 items-center justify-center text-[#8A919C]"
+                      className="flex h-11 w-9 shrink-0 items-center justify-center text-[#9A8E85]"
                     >
                       <CloseIcon size={18} />
                     </button>
@@ -263,7 +263,7 @@ export default function EditarPlato() {
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="mt-1 flex min-h-12 items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-[#C9CED6] text-sm font-bold text-accent"
+              className="mt-1 flex min-h-12 items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-[#CFC5B8] text-sm font-bold text-accent"
             >
               <PlusIcon size={16} />
               Ingrediente
@@ -281,19 +281,19 @@ export default function EditarPlato() {
               value={steps}
               onChange={(e) => edit(setSteps)(e.target.value)}
               placeholder={'Precalienta el horno a 200 °C.\nCorta las patatas…'}
-              className="resize-none rounded-[14px] border border-[#DDE1E7] px-3.5 py-3 text-[14.5px] leading-normal text-ink outline-none focus:border-accent"
+              className="resize-none rounded-[14px] border border-[#E2D8CA] px-3.5 py-3 text-[14.5px] leading-normal text-ink outline-none focus:border-accent"
             />
             <span className="text-[12.5px] text-ink-soft">Un paso por línea; se numeran solos en la ficha.</span>
           </section>
 
           <label
             className={`relative flex min-h-[52px] items-center gap-3 rounded-[14px] px-3.5 text-[14.5px] font-semibold ${
-              reviewed ? 'bg-[#E8F5EA] text-[#22562B]' : 'bg-[#F7F8FA] text-[#3E4757]'
+              reviewed ? 'bg-[#E8F5EA] text-[#22562B]' : 'bg-[#FBF4E4] text-[#4A3F37]'
             }`}
           >
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] ${
-                reviewed ? 'bg-[#2E8A3B] text-white' : 'border-2 border-[#C9CED6] bg-surface'
+                reviewed ? 'bg-[#2448B8] text-white' : 'border-2 border-[#CFC5B8] bg-surface'
               }`}
             >
               {reviewed && <CheckIcon size={16} />}
@@ -308,7 +308,7 @@ export default function EditarPlato() {
           </label>
 
           {error && (
-            <p role="alert" className="m-0 rounded-[14px] bg-[#FFE3DD] p-3.5 text-sm font-medium text-[#B23A22]">
+            <p role="alert" className="m-0 rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
               {error}
             </p>
           )}

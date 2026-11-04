@@ -35,7 +35,7 @@ export default function SemanaPasada() {
     <main className="flex flex-1 flex-col pb-8">
       <PageHeader title={valid ? `Semana del ${weekRange(weekStart!)}` : 'Semana'} backTo="/historial" backLabel="Volver al historial" />
       {(error || !valid) && (
-        <p role="alert" className="mx-4 rounded-[14px] bg-[#FDECEA] px-3.5 py-3 text-sm text-[#8A1C12]">
+        <p role="alert" className="mx-4 rounded-[14px] bg-[#F8E1E1] px-3.5 py-3 text-sm text-[#A3132A]">
           {error ?? 'Semana no válida.'} <Link to="/historial" className="font-semibold underline">Volver</Link>
         </p>
       )}
@@ -44,12 +44,12 @@ export default function SemanaPasada() {
         <>
           <div className="flex flex-col gap-2.5 px-4">
             {days.map((date) => (
-              <section key={date} className="flex gap-3 rounded-2xl border border-[#ECEEF2] bg-surface py-2.5 pr-3 pl-3.5">
+              <section key={date} className="flex gap-3 rounded-2xl border border-[#EFE7DB] bg-surface py-2.5 pr-3 pl-3.5">
                 <div className="flex w-10 shrink-0 flex-col items-center pt-1">
                   <span className="text-xs font-semibold tracking-[0.4px] text-ink-soft uppercase">{dayShort(date)}</span>
                   <span className="text-[22px] leading-[1.2] font-bold">{dayNumberOfMonth(date)}</span>
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col divide-y divide-[#EEF0F3]">
+                <div className="flex min-w-0 flex-1 flex-col divide-y divide-[#EFE7DB]">
                   {data.slots
                     .filter((s) => s.date === date)
                     .sort((a, b) => (a.meal === b.meal ? 0 : a.meal === 'comida' ? -1 : 1))
@@ -79,7 +79,7 @@ export default function SemanaPasada() {
           </div>
           <button
             onClick={() => setRepeating(true)}
-            className="mx-auto mt-4 flex h-12 items-center gap-2 rounded-full border border-[#DDE1E7] bg-surface px-5 text-[15px] font-semibold text-[#3E4757]"
+            className="mx-auto mt-4 flex h-12 items-center gap-2 rounded-full border border-[#E2D8CA] bg-surface px-5 text-[15px] font-semibold text-[#4A3F37]"
           >
             <CopyIcon size={16} />
             Repetir esta semana

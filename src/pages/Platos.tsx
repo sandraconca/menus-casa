@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import CategoryTag from '../components/CategoryTag'
 import { PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
+import { ScreenTitle } from '../components/Premium'
 import { useHouseholdId } from '../lib/auth'
 import {
   CARB_LABEL,
@@ -59,26 +60,22 @@ export default function Platos() {
 
   return (
     <main className="flex-1 pb-6">
-      <header className="flex items-center justify-between gap-2 px-4 pt-5 pb-3">
-        <div className="flex flex-col">
-          <h1 className="m-0 text-2xl font-bold tracking-[-0.3px]">Platos</h1>
-          {dishes && (
-            <span className="text-[13px] text-ink-soft">
-              {active.length} platos · {counts.comida} comidas · {counts.cena} cenas
-              {counts.ambas > 0 && ` · ${counts.ambas} las dos`}
-            </span>
-          )}
-        </div>
-        <Link
-          to="/platos/nuevo"
-          className="flex h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-white"
-        >
-          <PlusIcon size={18} />
-          Añadir
-        </Link>
-      </header>
+      <ScreenTitle
+        title="Platos"
+        kicker={
+          dishes
+            ? `${active.length} platos · ${counts.comida} comidas · ${counts.cena} cenas${counts.ambas > 0 ? ` · ${counts.ambas} las dos` : ''}`
+            : undefined
+        }
+        right={
+          <Link to="/platos/nuevo" className="flex h-10 items-center gap-1.5 rounded-full bg-red px-4 text-[13px] font-semibold text-white">
+            <PlusIcon size={16} />
+            Añadir
+          </Link>
+        }
+      />
 
-      <div className="mx-4 flex h-12 items-center gap-2.5 rounded-[14px] border border-[#E3E6EB] bg-surface px-3.5 text-ink-soft">
+      <div className="mx-4 flex h-12 items-center gap-2.5 rounded-full bg-card px-4 text-ink-soft shadow-[var(--shadow-card)]">
         <SearchIcon size={18} className="shrink-0" />
         <input
           type="search"
@@ -102,7 +99,7 @@ export default function Platos() {
             setCategory(null)
             setPending(false)
           }}
-          className="border border-[#E3E6EB] bg-surface text-ink"
+          className="border border-[#E2D8CA] bg-surface text-ink"
           onClassName="bg-ink text-white"
         >
           Todos
@@ -112,7 +109,7 @@ export default function Platos() {
             key={s}
             on={slot === s}
             onClick={() => setSlot(slot === s ? null : s)}
-            className="border border-[#E3E6EB] bg-surface text-ink"
+            className="border border-[#E2D8CA] bg-surface text-ink"
             onClassName="bg-ink text-white"
           >
             {s === 'comida' ? 'Comidas' : 'Cenas'}
@@ -122,10 +119,10 @@ export default function Platos() {
           <FilterChip
             on={pending}
             onClick={() => setPending(!pending)}
-            className="flex items-center gap-1.5 bg-[#FFF4D6] font-bold text-[#6E4B00]"
-            onClassName="flex items-center gap-1.5 bg-[#FFF4D6] font-bold text-[#6E4B00] ring-[1.5px] ring-current ring-inset"
+            className="flex items-center gap-1.5 bg-[#FCF2CC] font-bold text-[#6B5210]"
+            onClassName="flex items-center gap-1.5 bg-[#FCF2CC] font-bold text-[#6B5210] ring-[1.5px] ring-current ring-inset"
           >
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#F2B33D]" />
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#E4BE1A]" />
             {`Pendientes · ${pendingCount}`}
           </FilterChip>
         )}
@@ -142,7 +139,7 @@ export default function Platos() {
         ))}
       </div>
 
-      {error && <p className="mx-4 mt-4 text-sm font-medium text-[#B23A22]">{error}</p>}
+      {error && <p className="mx-4 mt-4 text-sm font-medium text-[#A3132A]">{error}</p>}
 
       {dishes && dishes.length === 0 && <EmptyState />}
 
@@ -212,25 +209,25 @@ function FilterChip({
 function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }) {
   return (
     <ul
-      className={`m-0 mt-3.5 list-none rounded-2xl border border-[#ECEEF2] bg-surface px-3.5 ${
+      className={`m-0 mt-3.5 list-none overflow-hidden rounded-[16px] bg-card px-3.5 shadow-[var(--shadow-card)] ${
         muted ? 'opacity-60' : 'mx-4'
       }`}
     >
       {dishes.map((d) => {
         return (
-          <li key={d.id} className="border-t border-[#EEF0F3] first:border-t-0">
+          <li key={d.id} className="border-t border-[#EFE7DB] first:border-t-0">
             <Link to={`/platos/${d.id}`} className="flex min-h-[60px] items-center gap-2.5 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
                 <span className="flex items-center gap-[7px] text-[15px] leading-[1.3] font-semibold">
                   {d.ingredients_status === 'pendiente' && (
-                    <span role="img" aria-label="Receta pendiente" className="h-2 w-2 shrink-0 rounded-full bg-[#F2B33D]" />
+                    <span role="img" aria-label="Receta pendiente" className="h-2 w-2 shrink-0 rounded-full bg-[#E4BE1A]" />
                   )}
                   {d.name}
                 </span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-soft">
                   {SLOT_FIT_LABEL[d.slot_fit]} · {CARB_LABEL[d.carb]}
                   {d.role === 'acompanamiento' && (
-                    <span className="inline-flex h-5 items-center rounded-full border border-[#DDE1E7] px-2 text-[11.5px] font-semibold text-ink-muted">
+                    <span className="inline-flex h-5 items-center rounded-full border border-[#E2D8CA] px-2 text-[11.5px] font-semibold text-ink-muted">
                       {ROLE_LABEL.acompanamiento}
                     </span>
                   )}

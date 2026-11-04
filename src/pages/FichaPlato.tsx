@@ -12,8 +12,8 @@ import { formatQuantity, recipeSteps, type DishIngredient, type Ingredient } fro
 
 type Item = { link: DishIngredient; ingredient: Ingredient }
 
-const chip = 'inline-flex h-[26px] items-center rounded-full bg-[#EEF0F3] px-2.5 text-[12.5px] font-semibold text-[#3E4757]'
-const card = 'mx-4 mt-4 flex flex-col rounded-2xl border border-[#ECEEF2] bg-surface p-4'
+const chip = 'inline-flex h-[26px] items-center rounded-full bg-[#EFE7DB] px-2.5 text-[12.5px] font-semibold text-[#4A3F37]'
+const card = 'mx-4 mt-4 flex flex-col rounded-[18px] bg-card p-4 shadow-[var(--shadow-card)]'
 
 export default function FichaPlato() {
   const { id } = useParams()
@@ -73,7 +73,7 @@ export default function FichaPlato() {
       </header>
 
       {error && (
-        <p role="alert" className="mx-4 rounded-[14px] bg-[#FDECEA] px-3.5 py-3 text-sm text-[#8A1C12]">
+        <p role="alert" className="mx-4 rounded-[14px] bg-[#F8E1E1] px-3.5 py-3 text-sm text-[#A3132A]">
           {error}
         </p>
       )}
@@ -82,7 +82,7 @@ export default function FichaPlato() {
       {dish && items && (
         <>
           <section className="flex flex-col gap-3 px-4 pt-1">
-            <h1 className="m-0 text-2xl leading-[1.25] font-bold tracking-[-0.3px]">{dish.name}</h1>
+            <h1 className="m-0 font-display text-[28px] leading-[1.15] font-semibold tracking-[0.1px] text-red">{dish.name}</h1>
             <div className="flex flex-wrap gap-1.5">
               <CategoryTag protein={dish.protein} vegLevel={dish.veg_level} />
               <span className={chip}>{SLOT_FIT_LABEL[dish.slot_fit]}</span>
@@ -94,7 +94,7 @@ export default function FichaPlato() {
           </section>
 
           {dish.ingredients_status === 'pendiente' && (
-            <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl bg-[#FFF4D6] px-3.5 py-3 text-[#5C3F00]">
+            <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl bg-[#FCF2CC] px-3.5 py-3 text-[#6B5210]">
               <AlertIcon size={20} className="shrink-0" />
               <span className="flex-1 text-[13.5px] leading-[1.4]">
                 <strong>Receta pendiente de revisar.</strong> Comprueba las cantidades.
@@ -120,7 +120,7 @@ export default function FichaPlato() {
             ) : (
               <ul className="m-0 list-none p-0">
                 {main.map(({ link, ingredient }) => (
-                  <li key={link.id} className="flex items-baseline gap-3 border-t border-[#EEF0F3] py-[11px] first:border-t-0">
+                  <li key={link.id} className="flex items-baseline gap-3 border-t border-[#EFE7DB] py-[11px] first:border-t-0">
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="text-[15px] font-semibold">{ingredient.name}</span>
                       {link.note && <span className="text-[12.5px] text-ink-soft">{link.note}</span>}
@@ -131,8 +131,8 @@ export default function FichaPlato() {
               </ul>
             )}
             {basics.length > 0 && (
-              <div className={`text-[13px] text-ink-soft ${main.length ? 'mt-1 border-t border-dashed border-[#DDE1E7] pt-3' : ''}`}>
-                <strong className="font-semibold text-[#3E4757]">Además, de casa:</strong>{' '}
+              <div className={`text-[13px] text-ink-soft ${main.length ? 'mt-1 border-t border-dashed border-[#E2D8CA] pt-3' : ''}`}>
+                <strong className="font-semibold text-[#4A3F37]">Además, de casa:</strong>{' '}
                 {basics.map((b) => `${b.ingredient.name.toLowerCase()} ${formatQuantity(b.link.quantity, b.link.unit)}`).join(', ')}
               </div>
             )}
@@ -149,7 +149,7 @@ export default function FichaPlato() {
               <ol className="m-0 flex list-none flex-col gap-3 p-0">
                 {steps.map((s, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[#FDE5D2] text-[13px] font-bold text-[#8A3A1C]">
+                    <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[#F6E6CF] text-[13px] font-bold text-[#7A5320]">
                       {i + 1}
                     </span>
                     <span className="pt-0.5 text-[14.5px] leading-normal">{s}</span>
@@ -178,7 +178,7 @@ export default function FichaPlato() {
             )}
             <Link
               to={edit}
-              className="flex h-[52px] items-center justify-center rounded-2xl border border-[#DDE1E7] bg-surface text-[15px] font-bold"
+              className="flex h-[52px] items-center justify-center rounded-2xl border border-[#E2D8CA] bg-surface text-[15px] font-bold"
             >
               Editar plato
             </Link>

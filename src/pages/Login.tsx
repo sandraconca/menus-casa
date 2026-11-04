@@ -42,7 +42,7 @@ export default function Login() {
 
       <form onSubmit={submit} className="mt-6 flex w-full max-w-sm flex-col gap-4 rounded-[22px] bg-surface p-5">
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-[13px] font-semibold text-[#3E4757]">
+          <label htmlFor="email" className="text-[13px] font-semibold text-[#4A3F37]">
             Email
           </label>
           <input
@@ -53,11 +53,11 @@ export default function Login() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-12 rounded-[14px] border border-[#DDE1E7] px-3.5 text-base outline-none focus:border-[1.5px] focus:border-accent"
+            className="h-12 rounded-[14px] border border-[#E2D8CA] px-3.5 text-base outline-none focus:border-[1.5px] focus:border-accent"
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="password" className="text-[13px] font-semibold text-[#3E4757]">
+          <label htmlFor="password" className="text-[13px] font-semibold text-[#4A3F37]">
             Contraseña
           </label>
           <input
@@ -67,11 +67,11 @@ export default function Login() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="h-12 rounded-[14px] border border-[#DDE1E7] px-3.5 text-base outline-none focus:border-[1.5px] focus:border-accent"
+            className="h-12 rounded-[14px] border border-[#E2D8CA] px-3.5 text-base outline-none focus:border-[1.5px] focus:border-accent"
           />
         </div>
         {error && (
-          <p role="alert" className="m-0 text-sm font-medium text-[#B23A22]">
+          <p role="alert" className="m-0 text-sm font-medium text-[#A3132A]">
             {error}
           </p>
         )}

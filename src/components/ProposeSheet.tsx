@@ -61,7 +61,7 @@ export default function ProposeSheet({ dish, onClose }: Props) {
   return (
     <Sheet label="Proponer plato" title={dish.name} subtitle={`Proponer para la semana del ${weekRange(weekStart)}`} onClose={onClose}>
       {(error ?? week.error) && (
-        <p role="alert" className="m-0 mb-3 rounded-[14px] bg-[#FDECEA] px-3.5 py-3 text-sm text-[#8A1C12]">
+        <p role="alert" className="m-0 mb-3 rounded-[14px] bg-[#F8E1E1] px-3.5 py-3 text-sm text-[#A3132A]">
           {error ?? week.error}
         </p>
       )}
@@ -95,12 +95,12 @@ export default function ProposeSheet({ dish, onClose }: Props) {
                   <button
                     onClick={() => choose(o)}
                     disabled={saving}
-                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[14px] border border-[#ECEEF2] bg-surface px-3.5 py-2.5 text-left disabled:opacity-50"
+                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[14px] border border-[#EFE7DB] bg-surface px-3.5 py-2.5 text-left disabled:opacity-50"
                   >
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="text-[13px] font-semibold text-ink-soft">{slotTitle(s.date, s.meal)}</span>
                       <span className="truncate text-[15px] font-semibold">{current?.name ?? 'Sin plato'}</span>
-                      <span className={`text-[12.5px] font-medium ${o.ok < before ? 'text-[#8A5A00]' : 'text-[#2C6A27]'}`}>
+                      <span className={`text-[12.5px] font-medium ${o.ok < before ? 'text-[#8A5A00]' : 'text-[#2448B8]'}`}>
                         Reglas: {before} → {o.ok} de {o.total}
                       </span>
                     </span>

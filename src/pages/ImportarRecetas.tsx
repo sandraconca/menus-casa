@@ -15,7 +15,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 function Errors({ errors }: { errors: RecipeError[] }) {
   return (
-    <ul className="m-0 flex max-h-72 list-none flex-col gap-1.5 overflow-y-auto rounded-[12px] bg-[#FFE3DD] p-3 text-[13px] text-[#8A2A16]">
+    <ul className="m-0 flex max-h-72 list-none flex-col gap-1.5 overflow-y-auto rounded-[12px] bg-[#F8E1E1] p-3 text-[13px] text-[#A3132A]">
       {errors.map((e) => (
         <li key={e.line}>
           <strong>Fila {e.line}:</strong> {e.messages.join('; ')}.
@@ -77,7 +77,7 @@ export default function ImportarRecetas() {
           revisados no se tocan. Todo queda como pendiente de revisar.
         </p>
 
-        <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#DDE1E7] bg-surface text-[15px] font-semibold">
+        <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#E2D8CA] bg-surface text-[15px] font-semibold">
           <UploadIcon size={18} />
           {preview ? 'Elegir otro archivo' : 'Elegir archivo CSV'}
           <input type="file" accept=".csv,text/csv" onChange={(e) => void pick(e)} className="sr-only" />
@@ -111,7 +111,7 @@ export default function ImportarRecetas() {
         )}
 
         {error && (
-          <p role="alert" className="m-0 text-sm font-medium text-[#B23A22]">
+          <p role="alert" className="m-0 text-sm font-medium text-[#A3132A]">
             {error}
           </p>
         )}

@@ -13,7 +13,7 @@ export default function RequireAuth() {
         {householdError ? (
           <>
             Supabase ha devuelto este error al buscar tu hogar:
-            <code className="mt-2 block rounded-lg bg-[#F2F4F7] p-2 text-[13px] break-words text-ink">
+            <code className="mt-2 block rounded-lg bg-[#F3EDE4] p-2 text-[13px] break-words text-ink">
               {householdError}
             </code>
           </>

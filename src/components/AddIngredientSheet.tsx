@@ -113,7 +113,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
                   const on = selected?.id === i.id
                   const count = uses.get(i.id) ?? 0
                   return (
-                    <li key={i.id} className={n ? 'border-t border-[#EEF0F3]' : ''}>
+                    <li key={i.id} className={n ? 'border-t border-[#EFE7DB]' : ''}>
                       <button
                         type="button"
                         aria-pressed={on}
@@ -148,7 +148,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
                 setError(null)
               }}
               className={`mt-1.5 flex min-h-[52px] shrink-0 items-center gap-2 rounded-xl border-[1.5px] border-dashed px-3 text-left text-sm font-semibold ${
-                creating ? 'border-accent bg-[#FDF0EC] text-ink' : 'border-[#C9CED6] text-[#3E4757]'
+                creating ? 'border-accent bg-[#FDF0EC] text-ink' : 'border-[#CFC5B8] text-[#4A3F37]'
               }`}
             >
               <PlusIcon size={16} className="shrink-0" />
@@ -157,19 +157,19 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
           )}
           {creating && (
             <div className="mt-3 flex flex-col gap-2.5">
-              <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#3E4757]">
+              <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#4A3F37]">
                 Sección del súper
                 <select
                   value={section}
                   onChange={(e) => setSection(e.target.value as Section)}
-                  className="h-11 rounded-xl border border-[#DDE1E7] bg-surface px-3 text-[15px] font-semibold text-ink"
+                  className="h-11 rounded-xl border border-[#E2D8CA] bg-surface px-3 text-[15px] font-semibold text-ink"
                 >
                   {SECTIONS.map((s) => (
                     <option key={s}>{s}</option>
                   ))}
                 </select>
               </label>
-              <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-[#3E4757]">
+              <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-[#4A3F37]">
                 <input
                   type="checkbox"
                   checked={basic}
@@ -185,8 +185,8 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
           )}
         </div>
 
-        <div className="flex shrink-0 flex-col gap-2.5 border-t border-[#EEF0F3] pt-3.5">
-          <span className="text-[13px] font-semibold text-[#3E4757]">
+        <div className="flex shrink-0 flex-col gap-2.5 border-t border-[#EFE7DB] pt-3.5">
+          <span className="text-[13px] font-semibold text-[#4A3F37]">
             {name ? `Cantidad de ${name.toLowerCase()} para ${servings}` : `Cantidad para ${servings}`}
           </span>
           <div className="flex gap-2">
@@ -197,9 +197,9 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
               disabled={unit === null}
               onChange={(e) => setQty(e.target.value)}
               placeholder={unit === null ? '—' : ''}
-              className="h-12 min-w-0 flex-1 rounded-xl border border-[#DDE1E7] px-3 text-base font-bold text-ink outline-none disabled:bg-[#F7F8FA]"
+              className="h-12 min-w-0 flex-1 rounded-xl border border-[#E2D8CA] px-3 text-base font-bold text-ink outline-none disabled:bg-[#FBF4E4]"
             />
-            <div role="group" aria-label="Unidad" className="grid w-[200px] grid-cols-4 gap-0.5 rounded-xl bg-[#F2F4F7] p-[3px]">
+            <div role="group" aria-label="Unidad" className="grid w-[200px] grid-cols-4 gap-0.5 rounded-xl bg-[#F3EDE4] p-[3px]">
               {UNIT_CHOICES.map((u) => {
                 const on = unit === u.value
                 return (
@@ -219,7 +219,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
             </div>
           </div>
           {error && (
-            <p role="alert" className="m-0 text-[13px] font-medium text-[#B23A22]">
+            <p role="alert" className="m-0 text-[13px] font-medium text-[#A3132A]">
               {error}
             </p>
           )}
