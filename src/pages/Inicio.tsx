@@ -74,12 +74,20 @@ export default function Inicio() {
 
   return (
     <>
-      <header className="flex flex-col items-center gap-2.5 px-5 pt-[max(46px,env(safe-area-inset-top))] text-center">
-        <img src="/img/logo-gordis.png" alt="Gordi's" className="block h-auto w-[300px] max-w-full object-contain" />
-        <span className="text-[13px] font-medium text-ink-soft">{dateLabel} · Menú de la semana</span>
+      <header className="sticky top-0 z-20 bg-bg px-5 pt-[max(14px,env(safe-area-inset-top))] pb-2">
+        <div className="mx-auto flex w-full max-w-[600px] items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-[13px] font-medium text-ink-soft">{dateLabel}</span>
+            <h1 className="m-0 font-display text-[31px] leading-[1.05] font-semibold tracking-[0.2px] text-red">Inicio</h1>
+          </div>
+        </div>
       </header>
 
-      <main className="flex flex-col gap-3 px-4 pt-5 pb-5">
+      <div className="flex justify-center px-4 pt-3">
+        <img src="/img/logo-gordis.png" alt="Gordi's" className="block h-auto w-[300px] max-w-full object-contain" />
+      </div>
+
+      <main className="flex flex-col gap-3 px-4 pt-3 pb-5">
         <Link to="/semana" className="flex flex-col rounded-[20px] bg-card px-3.5 pt-3.5 pb-1.5 shadow-[var(--shadow-card-lg)] active:opacity-80">
           <div className="flex items-center justify-between px-0.5 pb-1.5">
             <span className="text-[11px] font-bold tracking-[1px] text-red uppercase">Hoy</span>

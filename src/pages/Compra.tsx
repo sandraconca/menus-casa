@@ -18,9 +18,9 @@ import { weekProductId } from '../shopping/products'
 
 const banner = 'mx-4 mt-2.5 flex items-center gap-2.5 rounded-[14px] bg-[#FFF4D6] px-3.5 py-3 text-[#5C3F00]'
 
-/** Texto pequeño bajo el nombre: cómo va, el producto elegido o de qué platos sale. */
+/** Texto pequeño bajo el nombre: cómo va o el producto elegido. Nunca los platos de origen. */
 function lineSub(line: Line, product: CatalogRow | undefined): { text: string; tone: string } {
-  const { need, decision, have } = line
+  const { decision, have } = line
   if (line.boughtStale) return { text: 'Ahora hace falta más: vuelve a cogerlo', tone: 'text-[#8A5A00]' }
   if (have === 'todo') return { text: 'Ya lo tenéis', tone: 'text-ink-soft' }
   if (have === 'parte' && line.single && decision.have_qty !== null) {
@@ -30,7 +30,7 @@ function lineSub(line: Line, product: CatalogRow | undefined): { text: string; t
     }
   }
   if (product) return { text: product.name, tone: 'text-[#3E4757]' }
-  return { text: [...new Set(need.sources.map((s) => s.dishName))].join(', '), tone: 'text-ink-soft' }
+  return { text: '', tone: 'text-ink-soft' }
 }
 
 export default function Compra() {
@@ -102,30 +102,33 @@ export default function Compra() {
 
   return (
     <main className="flex flex-1 flex-col pb-6">
-      <header className="flex flex-col gap-1 px-4 pt-[22px] pb-2">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="m-0 text-2xl font-bold tracking-[-0.3px]">Lista de la compra</h1>
-          {shop.hasSlots && (
-            <button
-              type="button"
-              aria-label="Añadir algo a la lista"
-              onClick={() => setAdding('choice')}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-white"
-            >
-              <PlusIcon size={20} />
-            </button>
-          )}
-        </div>
-        <div className="flex items-center gap-2 self-start">
-          <Link to={`/semana?w=${weekStart}`} className="text-[13.5px] font-medium text-ink-soft">
-            Semana del {range}
-            {issues ? ` · ${issues.dishCount} ${issues.dishCount === 1 ? 'plato' : 'platos'}` : ''}
-          </Link>
-          {(shop.saving || shop.lastSavedAt) && (
-            <span aria-live="polite" className="text-[11.5px] font-semibold text-ink-soft">
-              {shop.saving ? 'Guardando…' : 'Guardado'}
-            </span>
-          )}
+      <header className="sticky top-0 z-20 border-b border-hairline bg-bg px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
+        <div className="mx-auto flex w-full max-w-[640px] flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="m-0 min-w-0 font-display text-[28px] leading-[1.05] font-semibold tracking-[0.2px] text-red">
+              Lista de la compra
+            </h1>
+            {shop.hasSlots && (
+              <button
+                type="button"
+                aria-label="Añadir algo a la lista"
+                onClick={() => setAdding('choice')}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red text-white"
+              >
+                <PlusIcon size={18} />
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2 self-start">
+            <Link to={`/semana?w=${weekStart}`} className="text-[13px] font-medium text-ink-soft">
+              Semana del {range}
+            </Link>
+            {(shop.saving || shop.lastSavedAt) && (
+              <span aria-live="polite" className="text-[11.5px] font-semibold text-ink-soft">
+                {shop.saving ? 'Guardando…' : 'Guardado'}
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
@@ -182,17 +185,6 @@ export default function Compra() {
             </div>
           )}
 
-          {issues.pendingReview.length > 0 && (
-            <Link to="/platos?pendientes=1" className={banner}>
-              <AlertIcon size={20} className="shrink-0" />
-              <span className="flex-1 text-[13px] leading-[1.4]">
-                <strong>
-                  {issues.pendingReview.length === 1 ? '1 plato con la receta' : `${issues.pendingReview.length} platos con la receta`} por revisar.
-                </strong>{' '}
-                Las cantidades pueden no ser exactas.
-              </span>
-            </Link>
-          )}
           {issues.noIngredients.length > 0 && (
             <Link to={issues.noIngredients.length === 1 ? `/platos/${issues.noIngredients[0].id}` : '/platos?pendientes=1'} className={banner}>
               <AlertIcon size={20} className="shrink-0" />
@@ -491,25 +483,25 @@ function ItemRow({
   return (
     <li className={`flex items-center gap-1 border-t border-[#EEF0F3] first:border-t-0 ${state === 'pending' ? '' : 'opacity-50'}`}>
       {state === 'had' ? (
-        <span className="flex h-14 w-11 shrink-0 items-center" aria-hidden="true">
-          <span className="flex h-[26px] w-[26px] items-center justify-center rounded-lg bg-[#EEF0F3] text-ink-soft">
-            <CheckIcon size={16} />
+        <span className="flex h-[52px] w-10 shrink-0 items-center" aria-hidden="true">
+          <span className="flex h-[24px] w-[24px] items-center justify-center rounded-lg bg-[#EEF0F3] text-ink-soft">
+            <CheckIcon size={15} />
           </span>
         </span>
       ) : (
-        <button type="button" role="checkbox" aria-checked={done} aria-label={`${name} en el carro`} onClick={onToggle} className="flex h-14 w-11 shrink-0 items-center">
+        <button type="button" role="checkbox" aria-checked={done} aria-label={`${name} en el carro`} onClick={onToggle} className="flex h-[52px] w-10 shrink-0 items-center">
           <span
-            className={`flex h-[26px] w-[26px] items-center justify-center rounded-lg ${done ? 'bg-[#2E8A3B] text-white' : 'border-2 border-[#C9CED6] bg-surface'}`}
+            className={`flex h-[24px] w-[24px] items-center justify-center rounded-lg ${done ? 'bg-[#2E8A3B] text-white' : 'border-2 border-[#C9CED6] bg-surface'}`}
           >
-            {done && <CheckIcon size={16} />}
+            {done && <CheckIcon size={15} />}
           </span>
         </button>
       )}
-      <button type="button" onClick={onOpen} className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 py-[9px] text-left">
-        {(product ?? extraProduct) && <ProductPhoto url={(product ?? extraProduct)!.thumbnail_url} alt={(product ?? extraProduct)!.name} size={52} />}
+      <button type="button" onClick={onOpen} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 py-1.5 text-left">
+        {(product ?? extraProduct) && <ProductPhoto url={(product ?? extraProduct)!.thumbnail_url} alt={(product ?? extraProduct)!.name} size={44} />}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className={`text-[15px] font-semibold ${done ? 'line-through' : ''}`}>{name}</span>
-          <span className={`truncate text-xs ${sub.tone}`}>{sub.text}</span>
+          {sub.text && <span className={`truncate text-xs ${sub.tone}`}>{sub.text}</span>}
         </span>
         {qty && <span className={`text-[15px] font-bold whitespace-nowrap ${done ? 'line-through' : ''}`}>{qty}</span>}
       </button>

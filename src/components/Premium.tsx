@@ -14,7 +14,7 @@ export function ScreenTitle({
   className?: string
 }) {
   return (
-    <header className={`flex items-end justify-between gap-3 px-5 pt-[max(28px,env(safe-area-inset-top))] pb-2 ${className}`}>
+    <header className={`sticky top-0 z-20 flex items-end justify-between gap-3 bg-bg px-5 pt-[max(18px,env(safe-area-inset-top))] pb-2 ${className}`}>
       <div className="flex min-w-0 flex-col">
         {kicker && <span className="text-[13px] font-medium text-ink-soft">{kicker}</span>}
         <h1 className="m-0 font-display text-[31px] leading-[1.08] font-semibold tracking-[0.2px] text-red">{title}</h1>
