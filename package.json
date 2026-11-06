@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "mercadona:cart": "node scripts/mercadona/read-cart.mjs",
     "mercadona:set": "node scripts/mercadona/set-cart-item.mjs",
+    "mercadona:compare": "node scripts/mercadona/build-proposal.mjs && node scripts/mercadona/compare-proposal.mjs",
     "test": "vitest run"
   },
   "dependencies": {

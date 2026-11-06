@@ -22,6 +22,7 @@ import SemanaPasada from './pages/SemanaPasada'
 
 // Muestra del catálogo (paso C1): solo con npm run dev; en el build esta rama desaparece.
 const MuestraCatalogo = import.meta.env.DEV ? lazy(() => import('./pages/dev/MuestraCatalogo')) : null
+const ExportarCompra = import.meta.env.DEV ? lazy(() => import('./pages/dev/ExportarCompra')) : null
 
 export default function App() {
   if (!supabaseConfigured) {
@@ -40,6 +41,9 @@ export default function App() {
           <Route path="dev/muestra" element={<Suspense fallback={null}><MuestraCatalogo /></Suspense>} />
         )}
         <Route element={<RequireAuth />}>
+          {ExportarCompra && (
+            <Route path="dev/exportar" element={<Suspense fallback={null}><ExportarCompra /></Suspense>} />
+          )}
           <Route element={<TabLayout />}>
             <Route index element={<Inicio />} />
             <Route path="semana" element={<Semana />} />

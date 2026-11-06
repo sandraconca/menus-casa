@@ -74,6 +74,7 @@ const input = (overrides: Record<string, unknown> = {}) => ({
   needs: [need([{ unit: 'g', quantity: 600 }])],
   decisions: new Map([['arroz', decision('p')]]),
   products: new Map([['p', product()]]),
+  currentProducts: new Map([['p', product()]]),
   manual: new Map(),
   equivalences: new Map(),
   extras: [] as ExtraPurchase[],
@@ -139,6 +140,27 @@ describe('buildMercadonaProposal: exclusiones y pendientes', () => {
     expect(result.pending).toEqual([])
   })
 
+  it('si el menú crece después de comprar, solo propone la diferencia pendiente', () => {
+    const result = buildMercadonaProposal(
+      input({
+        needs: [need([{ unit: 'g', quantity: 900 }])],
+        decisions: new Map([
+          [
+            'arroz',
+            decision('p', {
+              bought: true,
+              bought_qty: 500,
+              bought_amounts: [{ unit: 'g', quantity: 500 }],
+            }),
+          ],
+        ]),
+        cart: cart([]),
+      }),
+    )
+    expect(result.items[0]).toMatchObject({ requiredQty: 1, cartQty: 0, finalQty: 1, state: 'add' })
+    expect(result.pending).toEqual([])
+  })
+
   it('deja pendiente un ingrediente sin producto', () => {
     const result = buildMercadonaProposal(
       input({ decisions: new Map([['arroz', decision(null)]]) }),
@@ -193,6 +215,7 @@ describe('buildMercadonaProposal: extras y precios', () => {
         decisions: new Map(),
         extras: [extra],
         products: new Map([['extra-product', extra.product]]),
+        currentProducts: new Map([['extra-product', extra.product]]),
       }),
     )
     expect(result.items).toHaveLength(1)
@@ -222,6 +245,33 @@ describe('buildMercadonaProposal: extras y precios', () => {
     expect(result.priceChanges).toEqual([{ productId: 'p', name: 'Producto de prueba', from: 2.5, to: 2 }])
     expect(result.items[0].priceChanged).toBe(true)
     expect(result.totalProposed).toBe(4.5)
+  })
+
+  it('usa el precio actual de Mercadona, no el precio importado del snapshot', () => {
+    const imported = product({ pack_price: 2 })
+    const current = product({ pack_price: 2.4 })
+    const result = buildMercadonaProposal(
+      input({
+        products: new Map([['p', imported]]),
+        currentProducts: new Map([['p', current]]),
+        cart: cart([]),
+      }),
+    )
+    expect(result.items[0].priceTo).toBe(2.4)
+    expect(result.totalProposed).toBe(4.8)
+  })
+
+  it('deja pendiente un producto nuevo que ya no está disponible', () => {
+    const result = buildMercadonaProposal(
+      input({
+        currentProducts: new Map([['p', product({ published: false })]]),
+        cart: cart([]),
+      }),
+    )
+    expect(result.items[0].state).toBe('pending')
+    expect(result.items[0].reason).toContain('no disponible')
+    expect(result.totalProposed).toBe(0)
+    expect(result.partial).toBe(true)
   })
 })
 

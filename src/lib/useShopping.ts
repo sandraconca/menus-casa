@@ -14,6 +14,7 @@ import {
   type PurchaseUnit,
 } from '../shopping/purchase'
 import { chooseProduct, habitualsToApply, removeProduct, weekProductId, type Habitual } from '../shopping/products'
+import { buildShoppingSnapshot } from '../shopping/mercadona-export'
 import { useHouseholdId } from './auth'
 import { listDishes } from './dishes'
 import { listIngredients, listLinksForDishes } from './ingredients'
@@ -590,6 +591,7 @@ export function useShopping(weekStart: string) {
     diners: computed?.diners,
     issues: computed?.issues,
     list: computed?.list,
+    listId: data?.list?.id ?? null,
     purchase: computed?.purchase ?? null,
     purchases: data?.purchases ?? new Map<string, ManualPurchase>(),
     equivalences: data?.equivalences ?? new Map<string, Equivalence>(),
@@ -614,5 +616,22 @@ export function useShopping(weekStart: string) {
     toggleExtra,
     deleteExtra,
     dismissError: () => setError(null),
+    /** Exportación temporal de diagnóstico; solo se usa desde una página de desarrollo. */
+    exportSnapshot: () => {
+      if (!data?.menu || !data.list || !computed) throw new Error('La lista todavía no está cargada.')
+      return buildShoppingSnapshot({
+        weekStart,
+        menuId: data.menu.id,
+        listId: data.list.id,
+        context: CATALOG_CONTEXT,
+        diners: computed.diners,
+        needs: computed.needs,
+        decisions: data.decisions,
+        products: new Map(data.products),
+        manual: data.purchases,
+        equivalences: data.equivalences,
+        extras: data.extras,
+      })
+    },
   }
 }

@@ -156,6 +156,33 @@ export async function refreshSession(refreshToken, { fetchImpl = fetch, baseUrl 
   }
 }
 
+/** Ficha actual de un producto con la sesión de la cuenta; no modifica nada. */
+export async function getCurrentProduct({ accessToken, productId, deviceId = randomUUID(), fetchImpl = fetch, baseUrl = MERCADONA_API }) {
+  let response
+  try {
+    response = await fetchImpl(`${baseUrl}/products/${encodeURIComponent(productId)}/?lang=es`, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        'Accept-Language': 'es',
+        Authorization: `Bearer ${accessToken}`,
+        'X-Customer-Device-Id': deviceId,
+      },
+      redirect: 'manual',
+    })
+  } catch (error) {
+    throw new UnexpectedResponseError('No se pudo consultar la ficha actual del producto.', { cause: error })
+  }
+  if (response.status === 401) throw new SessionExpiredError('La sesión caducó al consultar un producto.', { status: 401 })
+  if (response.status === 403) throw new AccessDeniedError('La cuenta no tiene acceso a la ficha del producto.', { status: 403 })
+  if (response.status === 429) throw new RateLimitedError('Mercadona ha limitado las peticiones de fichas.', { status: 429 })
+  if (response.status === 404) return null
+  if (!response.ok) throw new UnexpectedResponseError(`Mercadona respondió ${response.status} al consultar un producto.`, { status: response.status })
+  const product = await jsonOrThrow(response, 'Ficha de producto')
+  if (!product || typeof product !== 'object') throw new UnexpectedResponseError('La ficha del producto no tiene un formato utilizable.')
+  return product
+}
+
 /** Lee el carrito. Nunca hace PUT/POST sobre el carrito ni crea pedidos. */
 export async function getCart({ accessToken, customerId, deviceId = randomUUID(), fetchImpl = fetch, baseUrl = MERCADONA_API }) {
   let response

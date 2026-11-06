@@ -47,7 +47,10 @@ export type ProposalInput = {
   cart: MercadonaCart
   needs: Need[]
   decisions: Map<string, Decision>
+  /** Productos importados en el snapshot; sirven para calcular la compra. */
   products: Map<string, CatalogProduct>
+  /** Fichas actuales consultadas a Mercadona; obligatorias para validar precio/formato. */
+  currentProducts: Map<string, CatalogProduct>
   manual: Map<string, ManualPurchase>
   equivalences: Map<string, Equivalence>
   extras?: ExtraPurchase[]
@@ -120,14 +123,47 @@ const formatOf = (p: CatalogProduct) => {
 
 const cartProductName = (line: MercadonaCartLine) => line.product.name?.trim() || line.product.id
 
-function activeNeeds(input: ProposalInput): Need[] {
-  return input.needs.filter((need) => {
-    const decision = input.decisions.get(need.ingredient.id) ?? NO_DECISION
-    if (decision.excluded) return false
-    if (need.ingredient.is_basic && !decision.wanted) return false
-    // Lo marcado como comprado ya está cubierto; si el menú creció, bought es false y vuelve.
-    return !lineOf(need, decision).bought
-  })
+function activeNeeds(input: ProposalInput): { needs: Need[]; decisions: Map<string, Decision> } {
+  const out: Need[] = []
+  const decisions = new Map(input.decisions)
+  for (const need of input.needs) {
+    const decision = decisions.get(need.ingredient.id) ?? NO_DECISION
+    if (decision.excluded) continue
+    if (need.ingredient.is_basic && !decision.wanted) continue
+    const line = lineOf(need, decision)
+    if (!decision.bought) {
+      out.push(need)
+      continue
+    }
+    // Ya estaba comprado y el menú no ha crecido: no queda nada.
+    if (!line.boughtStale) continue
+    // Creció después de marcarlo: solo proponemos la diferencia sobre lo que ya se compró.
+    // No se reutiliza el texto de la pantalla; se parte de la cantidad pendiente y de la
+    // instantánea que guardó «en el carrito».
+    const bought =
+      decision.bought_amounts && decision.bought_amounts.length > 0
+        ? decision.bought_amounts
+        : line.single && decision.bought_qty !== null
+          ? [{ unit: line.single.unit, quantity: decision.bought_qty }]
+          : []
+    const remaining = line.pending
+      .map((amount) => {
+        const covered = bought.filter((b) => b.unit === amount.unit).reduce((n, b) => n + b.quantity, 0)
+        return { unit: amount.unit, quantity: Math.max(0, Math.round((amount.quantity - covered) * 1000) / 1000) }
+      })
+      .filter((amount) => amount.quantity > 0)
+    if (remaining.length === 0) continue
+    // La copia evita que lineOf vuelva a considerar esta necesidad como comprada al pasarla a
+    // purchaseFor; el cálculo de envases sigue siendo el de purchaseFor.
+    out.push({ ...need, amounts: remaining, toTaste: false })
+    decisions.set(need.ingredient.id, {
+      ...decision,
+      bought: false,
+      bought_qty: null,
+      bought_amounts: null,
+    })
+  }
+  return { needs: out, decisions }
 }
 
 function cartTotal(cart: MercadonaCart, lines: MercadonaCartLine[]): number | null {
@@ -156,9 +192,9 @@ export function buildMercadonaProposal(input: ProposalInput): MercadonaProposal 
   const purchase: PurchaseResult = purchaseFor({
     listId: input.listId,
     context: input.context,
-    needs: active,
+    needs: active.needs,
     products: input.products,
-    decisions: input.decisions,
+    decisions: active.decisions,
     manual: input.manual,
     equivalences: input.equivalences,
     extras,
@@ -170,44 +206,53 @@ export function buildMercadonaProposal(input: ProposalInput): MercadonaProposal 
 
   for (const line of purchase.lines) {
     const productId = String(line.product.id)
+    const current = input.currentProducts.get(productId)
     const cartLine = byCart.get(productId)
     const cartQty = cartLine && Number.isFinite(cartLine.quantity) ? cartLine.quantity : 0
     const formatMismatch = Boolean(
-      cartLine?.format && cartLine.format !== formatFingerprint(line.product),
+      current && cartLine?.format && cartLine.format !== formatFingerprint(current),
     )
+    const formatChanged = Boolean(current && formatFingerprint(current) !== formatFingerprint(line.product))
+    const currentName = current?.name ?? line.product.name
+    const currentFormat = current ? formatOf(current) : formatOf(line.product)
+    const currentPrice = current?.pack_price ?? null
     const pendingReason =
-      line.status === 'review'
-        ? line.reasons.join('; ') || 'producto pendiente de revisión'
-        : line.packages === null || line.purchaseQty === null
-          ? 'no se puede convertir la cantidad a unidades de venta'
-          : !Number.isInteger(line.packages)
-            ? 'cantidad de envases no entera'
-            : !Number.isInteger(cartQty)
-              ? 'cantidad del carrito no entera'
-              : formatMismatch
-                ? 'el formato del carrito no coincide'
-                : line.product.published === false
-                  ? 'producto no publicado'
-                  : null
+      !current
+        ? 'no se pudo consultar la ficha actual de Mercadona'
+        : current.published === false
+          ? 'producto no disponible en la ficha actual'
+          : formatChanged
+            ? 'el formato actual no coincide con el importado'
+            : line.status === 'review'
+              ? line.reasons.join('; ') || 'producto pendiente de revisión'
+              : line.packages === null || line.purchaseQty === null
+                ? 'no se puede convertir la cantidad a unidades de venta'
+                : !Number.isInteger(line.packages)
+                  ? 'cantidad de envases no entera'
+                  : !Number.isInteger(cartQty)
+                    ? 'cantidad del carrito no entera'
+                    : formatMismatch
+                      ? 'el formato del carrito no coincide con la ficha actual'
+                      : null
 
     if (pendingReason) {
       pending.push({
         ingredientId: line.origins[0]?.ingredientId ?? productId,
-        name: line.product.name,
+        name: currentName,
         reason: pendingReason,
         pending: line.purchaseQty === null ? '—' : `${line.purchaseQty} ${line.unit}`,
       })
       items.push({
         productId,
-        name: line.product.name,
-        format: formatOf(line.product),
+        name: currentName,
+        format: currentFormat,
         requiredQty: line.packages,
         cartQty: Math.max(0, cartQty),
         finalQty: null,
         state: 'pending',
         reason: pendingReason,
         priceFrom: cartLine?.product.price ?? null,
-        priceTo: line.product.pack_price,
+        priceTo: currentPrice,
         priceChanged: false,
       })
       continue
@@ -217,15 +262,15 @@ export function buildMercadonaProposal(input: ProposalInput): MercadonaProposal 
     const finalQty = Math.max(required, cartQty)
     const state = required > cartQty ? (cartQty === 0 ? 'add' : 'increase') : 'covered'
     const priceFrom = cartLine?.product.price ?? null
-    const priceTo = line.product.pack_price
+    const priceTo = currentPrice
     const priceChanged = priceFrom !== null && priceTo !== null && priceFrom !== priceTo
     if (priceChanged && priceFrom !== null && priceTo !== null) {
-      priceChanges.push({ productId, name: line.product.name, from: priceFrom, to: priceTo })
+      priceChanges.push({ productId, name: currentName, from: priceFrom, to: priceTo })
     }
     items.push({
       productId,
-      name: line.product.name,
-      format: formatOf(line.product),
+      name: currentName,
+      format: currentFormat,
       requiredQty: required,
       cartQty: Math.max(0, cartQty),
       finalQty,
@@ -287,7 +332,7 @@ export function buildMercadonaProposal(input: ProposalInput): MercadonaProposal 
     version: cart.version,
     listId: input.listId,
     weekStart: input.weekStart,
-    activeNeeds: active.map((need) => ({
+    activeNeeds: active.needs.map((need) => ({
       id: need.ingredient.id,
       amounts: need.amounts,
       sources: need.sources,
@@ -331,3 +376,4 @@ export function proposalSummary(p: MercadonaProposal): string {
 }
 
 export type { PurchaseLine }
+export { equivalenceKey, purchaseKey } from './purchase'

@@ -31,8 +31,10 @@ Para cada producto de la compra pendiente:
 | Necesito 2, hay 3 | Conservar 3 |
 | Producto sin asociación, formato dudoso o unidad incompatible | Pendiente; no se toca |
 
-Nunca se reduce ni se elimina una línea del carrito. Los productos ajenos a la lista se muestran
-como preservados y no se incluyen en el cuerpo de una futura escritura.
+Nunca se reduce ni se elimina una línea del carrito. Los productos ajenos a la lista pueden quedar
+fuera del resumen de cambios, pero **deben conservarse en el cuerpo completo del futuro `PUT`** con
+sus identificadores, cantidades y `sources`. La vista previa no es el cuerpo de escritura y no se
+debe confundir con él.
 
 ## 3. Vista previa
 
@@ -43,7 +45,7 @@ La propuesta devuelve, por producto:
 - cantidad existente en Mercadona;
 - cantidad final propuesta;
 - estado `add`, `increase`, `covered` o `pending`;
-- precio actual y precio de catálogo, si cambia;
+- precio del carrito y precio actual validado de Mercadona, si cambia;
 - motivo cuando queda pendiente.
 
 También devuelve:
@@ -75,22 +77,48 @@ no distingue «enviado» de «comprado»: enviar a Mercadona será una acción s
 - cambio de precio y total actualizado;
 - cambios de semana, lista, versión y líneas del carrito → huellas distintas.
 
-**268 pruebas del proyecto correctas** y compilación correcta.
+**272 pruebas del proyecto correctas** y compilación correcta.
 
-## 5. Semana real pendiente
+## 5. Exportación autenticada y comparación real
 
-No se ha generado una propuesta con una semana real porque el CLI de Node no tiene una sesión
-de Gordi's y la consulta administrativa de la base de datos devolvió `42501 permission denied`.
-No se ha usado la clave privilegiada para leer datos del hogar ni se ha inventado una semana.
+La app incorpora una página **solo de desarrollo**:
 
-Para completar la entrega hay que identificar la semana (por ejemplo, «2–8 de noviembre») y
-obtener un snapshot autenticado de la lista. Opciones mínimas:
+```text
+http://localhost:5173/dev/exportar?w=AAAA-MM-DD
+```
 
-- que la persona indique la semana y exporte desde la app el estado de esa lista; o
-- ejecutar la comparación en un entorno con una sesión autenticada de Gordi's, sin poner la
-  sesión en el navegador ni en Git.
+Usa la sesión normal del usuario y las políticas RLS. Descarga un JSON con la semana, la lista,
+necesidades, decisiones, productos importados, cantidades manuales, equivalencias y extras.
+No incluye tokens, cookies, claves ni el identificador del hogar. Sí incluye información privada
+de la compra; el archivo real debe quedar fuera de Git.
 
-Hasta entonces, la vista previa solo está validada con fixtures.
+Para generar la comparación, guarda el archivo fuera del repositorio o en
+`scripts/mercadona/.snapshot.json` (ignorado) y ejecuta:
+
+```powershell
+npm run mercadona:compare -- --file "C:\ruta\gordi-compra-2026-11-02.json"
+```
+
+El comando:
+
+1. lee el snapshot local;
+2. abre la sesión de Mercadona ya configurada;
+3. consulta la ficha actual de cada producto seleccionado, incluido el que no está en el carrito;
+4. adapta la ficha con el mismo adaptador del catálogo;
+5. excluye los productos no disponibles o con formato actual distinto;
+6. llama a `buildMercadonaProposal` con los precios actuales, no con los importados;
+7. muestra el resumen y no escribe nada.
+
+El precio actual es `price_instructions.unit_price` de la ficha actual. El precio importado del
+snapshot solo se usa para el cálculo de envases; nunca se presenta como precio actual. Si la
+ficha actual no se puede leer, el producto queda pendiente y el total es incompleto.
+
+### Semana real
+
+Todavía no se ha generado una propuesta real porque falta que el usuario ejecute la exportación
+desde su sesión autenticada. No se ha usado una clave administrativa ni se ha inventado la semana.
+El primer paso es abrir la app en desarrollo, seleccionar la semana en Compra y descargar el
+snapshot; después se ejecuta el comando anterior.
 
 ## 6. Arquitectura mínima para la nube y «Enviar a Mercadona»
 

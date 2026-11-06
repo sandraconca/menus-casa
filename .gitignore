@@ -13,6 +13,9 @@ dev-dist/
 
 # Sesión privada de Mercadona para la prueba de lectura (nunca a git)
 scripts/mercadona/.session.json*
+scripts/mercadona/.build/
+scripts/mercadona/.snapshot.json*
+scripts/mercadona/snapshots/
 
 .DS_Store
 Thumbs.db
