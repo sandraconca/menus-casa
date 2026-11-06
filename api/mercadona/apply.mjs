@@ -1410,23 +1410,24 @@ async function requireUser(request) {
 	const header = request.headers.get("authorization") ?? "";
 	const token = header.startsWith("Bearer ") ? header.slice(7) : "";
 	if (!token || !SUPABASE_URL || !SUPABASE_ANON) throw new HttpError(401, "AUTH_REQUIRED", "Inicia sesión en Gordi's.");
-	const { data, error } = await createClient(SUPABASE_URL, SUPABASE_ANON, {
+	const auth = createClient(SUPABASE_URL, SUPABASE_ANON, {
 		global: { headers: { Authorization: `Bearer ${token}` } },
 		auth: {
 			persistSession: false,
 			autoRefreshToken: false
 		}
-	}).auth.getUser(token);
+	});
+	const { data, error } = await auth.auth.getUser(token);
 	if (error || !data.user) throw new HttpError(401, "AUTH_INVALID", "La sesión de Gordi's no es válida.");
-	const db = adminClient();
-	const { data: members, error: memberError } = await db.from("household_members").select("household_id").eq("user_id", data.user.id);
-	if (memberError) throw new HttpError(500, "HOUSEHOLD_ERROR", "No se pudo verificar el hogar.");
+	const { data: members, error: memberError } = await auth.from("household_members").select("household_id").eq("user_id", data.user.id);
+	if (memberError) throw new HttpError(403, "HOUSEHOLD_ERROR", "No se pudo verificar el hogar con tu sesión.");
 	if (!members?.length) throw new HttpError(403, "NO_HOUSEHOLD", "La cuenta no pertenece a ningún hogar.");
 	if (members.length > 1) throw new HttpError(403, "AMBIGUOUS_HOUSEHOLD", "La cuenta pertenece a más de un hogar.");
 	return {
 		userId: data.user.id,
 		householdId: members[0].household_id,
-		db
+		db: adminClient(),
+		userDb: auth
 	};
 }
 function encryptionKey() {
@@ -1577,9 +1578,9 @@ async function currentProductsFor(auth, productIds, imported) {
 	}
 	return result;
 }
-async function buildCloudProposal(householdId, weekStart, db) {
+async function buildCloudProposal(householdId, weekStart, db, readDb = db) {
 	const auth = await getMercadonaAuth(householdId, db);
-	const context = await loadGordiContext(householdId, weekStart, db);
+	const context = await loadGordiContext(householdId, weekStart, readDb);
 	const deviceId = randomUUID();
 	let rawCart;
 	try {
@@ -1718,7 +1719,7 @@ async function mark(db, id, status, result) {
 async function handle(request) {
 	return withErrors(async () => {
 		if (request.method !== "POST") return json({ error: "METHOD" }, 405);
-		const { householdId, userId, db } = await requireUser(request);
+		const { householdId, userId, db, userDb } = await requireUser(request);
 		let body;
 		try {
 			body = await request.json();
@@ -1742,7 +1743,7 @@ async function handle(request) {
 				status: previous.status
 			}, 409);
 		}
-		const built = await buildCloudProposal(householdId, body.weekStart, db);
+		const built = await buildCloudProposal(householdId, body.weekStart, db, userDb);
 		const selection = selectionOf(built.proposal, selected);
 		if (selection.fingerprint !== body.fingerprint) return json({
 			error: "PROPOSAL_STALE",

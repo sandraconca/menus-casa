@@ -7,7 +7,7 @@ const isDate = (value: unknown): value is string =>
 async function handle(request: Request) {
   return withErrors(async () => {
     if (request.method !== 'POST') return json({ error: 'METHOD' }, 405)
-    const { householdId, db } = await requireUser(request)
+    const { householdId, db, userDb } = await requireUser(request)
     let body: { weekStart?: unknown; selectedProductIds?: unknown }
     try {
       body = await request.json()
@@ -18,7 +18,7 @@ async function handle(request: Request) {
     const selected = Array.isArray(body.selectedProductIds)
       ? body.selectedProductIds.filter((id): id is string => typeof id === 'string')
       : undefined
-    const built = await buildCloudProposal(householdId, body.weekStart, db)
+    const built = await buildCloudProposal(householdId, body.weekStart, db, userDb)
     return json(proposalResponse(built, selected))
   })
 }

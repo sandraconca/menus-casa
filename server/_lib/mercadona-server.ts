@@ -73,15 +73,20 @@ export async function requireUser(request: Request) {
   })
   const { data, error } = await auth.auth.getUser(token)
   if (error || !data.user) throw new HttpError(401, 'AUTH_INVALID', 'La sesión de Gordi\'s no es válida.')
-  const db = adminClient()
-  const { data: members, error: memberError } = await db
+  // La pertenencia se comprueba con la sesión normal y RLS, no con la service role.
+  const { data: members, error: memberError } = await auth
     .from('household_members')
     .select('household_id')
     .eq('user_id', data.user.id)
-  if (memberError) throw new HttpError(500, 'HOUSEHOLD_ERROR', 'No se pudo verificar el hogar.')
+  if (memberError) throw new HttpError(403, 'HOUSEHOLD_ERROR', 'No se pudo verificar el hogar con tu sesión.')
   if (!members?.length) throw new HttpError(403, 'NO_HOUSEHOLD', 'La cuenta no pertenece a ningún hogar.')
   if (members.length > 1) throw new HttpError(403, 'AMBIGUOUS_HOUSEHOLD', 'La cuenta pertenece a más de un hogar.')
-  return { userId: data.user.id, householdId: members[0].household_id as string, db }
+  return {
+    userId: data.user.id,
+    householdId: members[0].household_id as string,
+    db: adminClient(),
+    userDb: auth,
+  }
 }
 
 export function encryptionKey(): Buffer {
@@ -262,9 +267,14 @@ async function currentProductsFor(auth: { accessToken: string; customerId: strin
   return result
 }
 
-export async function buildCloudProposal(householdId: string, weekStart: string, db: ReturnType<typeof adminClient>) {
+export async function buildCloudProposal(
+  householdId: string,
+  weekStart: string,
+  db: ReturnType<typeof adminClient>,
+  readDb: ReturnType<typeof adminClient> | any = db,
+) {
   const auth = await getMercadonaAuth(householdId, db)
-  const context = await loadGordiContext(householdId, weekStart, db)
+  const context = await loadGordiContext(householdId, weekStart, readDb)
   const deviceId = randomUUID()
   let rawCart
   try {

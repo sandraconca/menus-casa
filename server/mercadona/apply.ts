@@ -38,7 +38,7 @@ async function mark(db: any, id: string, status: string, result: unknown) {
 async function handle(request: Request) {
   return withErrors(async () => {
     if (request.method !== 'POST') return json({ error: 'METHOD' }, 405)
-    const { householdId, userId, db } = await requireUser(request)
+    const { householdId, userId, db, userDb } = await requireUser(request)
     let body: {
       weekStart?: unknown
       selectedProductIds?: unknown
@@ -70,7 +70,7 @@ async function handle(request: Request) {
       return json({ error: 'OPERATION_EXISTS', message: 'Esa operación ya existe y no está terminada.', status: previous.status }, 409)
     }
 
-    const built = await buildCloudProposal(householdId, body.weekStart, db)
+    const built = await buildCloudProposal(householdId, body.weekStart, db, userDb)
     const selection = selectionOf(built.proposal, selected)
     if (selection.fingerprint !== body.fingerprint) {
       return json({
