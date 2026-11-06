@@ -1,6 +1,7 @@
 import { HttpError, json, requireUser, saveMercadonaSession, withErrors } from '../_lib/mercadona-server'
+import { nodeHandler } from '../_lib/http'
 
-export default async function handler(request: Request) {
+async function handle(request: Request) {
   return withErrors(async () => {
     if (request.method !== 'POST') return json({ error: 'METHOD' }, 405)
     const { householdId, db } = await requireUser(request)
@@ -23,3 +24,5 @@ export default async function handler(request: Request) {
     return json({ connected: true })
   })
 }
+
+export default nodeHandler(handle)

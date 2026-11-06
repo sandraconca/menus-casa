@@ -12,6 +12,7 @@ import {
   withErrors,
 } from '../_lib/mercadona-server'
 import { randomUUID } from 'node:crypto'
+import { nodeHandler } from '../_lib/http'
 import { AmbiguousWriteError, CartConflictError, CartWriteError } from '../../scripts/mercadona/write-cart.mjs'
 
 const isDate = (value: unknown): value is string =>
@@ -34,7 +35,7 @@ async function mark(db: any, id: string, status: string, result: unknown) {
   await db.from('mercadona_operations').update({ status, result, updated_at: new Date().toISOString() }).eq('id', id)
 }
 
-export default async function handler(request: Request) {
+async function handle(request: Request) {
   return withErrors(async () => {
     if (request.method !== 'POST') return json({ error: 'METHOD' }, 405)
     const { householdId, userId, db } = await requireUser(request)
@@ -160,3 +161,5 @@ export default async function handler(request: Request) {
     return json(result)
   })
 }
+
+export default nodeHandler(handle)
