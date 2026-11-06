@@ -10,6 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: null,
       includeAssets: ['img/logo-gordis.png', 'img/icono-gordis/pwa-192x192.png', 'img/icono-gordis/apple-touch-icon.png'],
       manifest: {
         name: 'Menú para dos',
