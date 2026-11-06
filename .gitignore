@@ -11,6 +11,9 @@ dev-dist/
 # Clave privilegiada del importador del catálogo (solo en tu ordenador)
 .env.importador
 
+# Sesión privada de Mercadona para la prueba de lectura (nunca a git)
+scripts/mercadona/.session.json*
+
 .DS_Store
 Thumbs.db
 ~$*

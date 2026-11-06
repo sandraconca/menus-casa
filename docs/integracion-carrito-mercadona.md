@@ -1,0 +1,195 @@
+# Integración con el carrito de Mercadona — prueba de lectura
+
+**Fecha:** 6 de noviembre de 2026  
+**Alcance:** prueba pequeña de conexión y lectura. No hay escritura, sincronización, pedidos ni checkout.  
+**Estado:** código y pruebas preparados; **pendiente de la primera lectura real** con una sesión autorizada.
+
+## 1. Qué se ha comprobado
+
+Se revisaron estas referencias no oficiales:
+
+- [juanrubio/mercadona-cli](https://github.com/juanrubio/mercadona-cli) — licencia ISC.
+- [ALArvi019/mercadona-cart-bridge](https://github.com/ALArvi019/mercadona-cart-bridge) — licencia MIT.
+- [datania/mercadona-catalog](https://github.com/datania/mercadona-catalog) — licencia MIT.
+
+No se ha instalado ninguno de esos proyectos ni se ha copiado su implementación. El adaptador
+es propio y mínimo, para poder trasladarlo después a un servicio sin React.
+
+Comprobaciones directas contra el servidor, sin credenciales:
+
+| Petición | Resultado |
+|---|---|
+| `OPTIONS /api/auth/tokens/` | `200`; el esquema admite `refresh_token`, `username` y `password` |
+| `GET /api/customers/<uuid-ficticio>/cart/` sin token | `401` |
+| `OPTIONS /api/customers/<uuid-ficticio>/cart/` sin token | `401` |
+
+Esto confirma que el carrito es privado y que el endpoint de renovación existe, pero **no
+confirma** la forma exacta del JSON de un carrito real ni el significado de sus cantidades.
+
+## 2. Autenticación
+
+La web oficial exige un CAPTCHA en el login. **No se automatiza ni se intenta eludir.** La
+persona inicia sesión manualmente en `https://tienda.mercadona.es` y obtenemos una sesión ya
+creada.
+
+La vía elegida para esta prueba es el `refresh_token`:
+
+- evita guardar la contraseña;
+- permite renovar el acceso sin volver a resolver el CAPTCHA;
+- según las referencias, dura meses y **rota en cada renovación**;
+- el token da acceso completo a la cuenta: se trata como una contraseña.
+
+El adaptador hace una única renovación al arrancar:
+
+```text
+POST https://tienda.mercadona.es/api/auth/tokens/
+{"refresh_token": "<token local>"}
+```
+
+y después una única lectura:
+
+```text
+GET https://tienda.mercadona.es/api/customers/<customer_id>/cart/
+```
+
+No hay ningún método `PUT`, `POST` al carrito, `DELETE` ni endpoint de pedidos en el código.
+
+## 3. Configurar la sesión en tu ordenador
+
+### Paso 1 — Obtener el refresh token en la web oficial
+
+1. Entra en `https://tienda.mercadona.es` y haz login manualmente.
+2. Abre las herramientas de desarrollo del navegador → **Red / Network**.
+3. Filtra por `tokens` y recarga la página (si no aparece, cierra sesión y vuelve a entrar).
+4. Abre la petición `auth/tokens/` y, en la respuesta JSON, busca `refresh_token`.
+5. Si no aparece ahí, revisa en **Application → Local Storage → `MO-user`** si existe un
+   `refresh_token` dentro del objeto de sesión. No copies el `access_token` si puedes evitar
+   hacerlo.
+
+No pegues el token en el chat, en un issue, en una captura ni en un mensaje.
+
+### Paso 2 — Guardarlo solo en local
+
+En la raíz del proyecto:
+
+```powershell
+Copy-Item scripts/mercadona/session.example.json scripts/mercadona/.session.json
+notepad scripts/mercadona/.session.json
+```
+
+Sustituye el valor ficticio por el token real y guarda. El archivo
+`scripts/mercadona/.session.json` ya está excluido de Git.
+
+Si quieres restringir permisos en Windows:
+
+```powershell
+icacls scripts/mercadona/.session.json /inheritance:r /grant:r "$env:USERNAME:(R,W)"
+```
+
+No uses variables `VITE_*`: este archivo lo lee únicamente el comando de Node, nunca el
+navegador. También se puede usar `MERCADONA_REFRESH_TOKEN` en el entorno local, pero el archivo
+es más cómodo y evita que el token aparezca en el historial de la terminal.
+
+### Paso 3 — Ejecutar la lectura
+
+```powershell
+npm run mercadona:cart
+```
+
+El comando muestra la sesión, hasta 20 líneas (límite configurable con
+`npm run mercadona:cart -- --limit 5`) y el total solo si la respuesta trae un campo reconocible.
+No guarda el carrito ni envía datos a ningún servidor propio.
+
+Códigos de salida:
+
+| Código | Significado |
+|---|---|
+| `0` | Lectura correcta |
+| `2` | Falta configuración o el archivo no es válido |
+| `3` | Sesión caducada o rechazada |
+| `4` | Acceso denegado |
+| `5` | Demasiadas peticiones |
+| `6` | Respuesta inesperada o error de red |
+
+Si el token rota, el adaptador guarda el nuevo en el mismo `.session.json` con permisos
+restringidos. No lo imprime. Si se pierde el archivo, hay que volver a obtener el token.
+
+## 4. Qué muestra y qué no
+
+La salida incluye, por cada línea:
+
+- nombre del producto;
+- identificador de producto;
+- `quantity` tal como la devuelve la API;
+- una etiqueta explícita: **unidad sin verificar**.
+
+No se traduce `quantity` a paquetes, piezas, kilos ni litros. Tampoco se calcula un importe por
+línea. El total solo se muestra si aparece como `summary.total`, `summary.total_price` o
+`total`; en caso contrario se indica que no está disponible. Esto evita inventar equivalencias
+o precios.
+
+## 5. Resultados de esta entrega
+
+- Adaptador Node aislado de React: `scripts/mercadona/client.mjs`.
+- Comando de diagnóstico: `scripts/mercadona/read-cart.mjs`.
+- Ejemplo sin secretos: `scripts/mercadona/session.example.json`.
+- Sesión real excluida de Git: `scripts/mercadona/.session.json`.
+- Pruebas ficticias: `scripts/mercadona/client.test.mjs`.
+- **239 pruebas del proyecto correctas** y compilación correcta.
+- Probado sin credenciales: el comando detecta la falta de configuración y no hace ninguna
+  petición.
+- **No probado todavía contra el carrito real**: no hay sesión configurada en el entorno de
+  desarrollo. No se afirma nada sobre cantidades, totales ni estructura real hasta esa prueba.
+
+### Muestra pendiente de comparar con la web/app
+
+Cuando esté configurada la sesión, hay que contrastar al menos:
+
+1. un producto envasado normal;
+2. un multipack, si existe en el carrito;
+3. un producto vendido por peso, si existe.
+
+No se añadirán artículos para completar la muestra. Si no hay multipack o producto por peso,
+se registrará como no verificado. También hay que comprobar si `quantity` es una cantidad de
+envases, una cantidad física o una suma de ambas cosas en cada caso.
+
+## 6. Siguiente paso: una escritura controlada, sin ejecutarla
+
+La documentación de referencia coincide en que **no existe un endpoint para modificar una sola
+línea**. La escritura sería un `PUT` que reemplaza el carrito completo:
+
+1. leer el carrito y guardar su `version` y todas las líneas;
+2. calcular el cambio de **un único producto**;
+3. mostrar antes el diff exacto: líneas añadidas, modificadas y eliminadas;
+4. conservar las líneas existentes, sus cantidades y sus `sources`;
+5. enviar el carrito completo con la `version` leída;
+6. si hay conflicto de versión, releer y reintentar un número limitado de veces;
+7. no enviar nunca una lista vacía salvo petición explícita;
+8. serializar las escrituras para evitar dobles pulsaciones y duplicados;
+9. no tocar checkout, pago ni creación de pedidos.
+
+Antes de implementarlo habrá que decidir cómo se representa la idempotencia de una operación y
+cómo se evita que dos personas de la misma cuenta se pisen. **No se implementa en esta fase.**
+
+## 7. Licencias y límites
+
+| Proyecto | Licencia | Uso en esta entrega |
+|---|---|---|
+| `juanrubio/mercadona-cli` | ISC | Solo lectura de documentación |
+| `ALArvi019/mercadona-cart-bridge` | MIT | Solo lectura de documentación |
+| `datania/mercadona-catalog` | MIT | Solo lectura de documentación |
+
+La API es privada, no oficial y puede cambiar. Esta prueba es de uso doméstico con una cuenta
+propia y autorizada. No se debe convertir en un scraper ni en un servicio de terceros.
+
+## 8. Dudas pendientes
+
+- ¿El carrito real devuelve `summary.total` con la forma esperada?
+- ¿`quantity` significa envases, peso o una mezcla según el producto?
+- ¿El `customer_id` devuelto por la renovación coincide siempre con el de la ruta del carrito?
+- ¿El servidor exige `X-Customer-Device-Id` o lo ignora?
+- ¿La rotación del refresh token invalida el anterior en todos los casos?
+- ¿Qué código devuelve un conflicto de `version` en una futura escritura?
+- ¿La API cambia el carrito si se abre la app oficial mientras se lee?
+
+Estas respuestas se obtendrán con la primera lectura real, sin modificar el carrito.
