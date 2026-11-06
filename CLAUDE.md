@@ -49,8 +49,8 @@ public/                       iconos PWA
   rediseño premium, cabeceras fijas y Compra simplificada. 0016 está aplicada.
 - En local, rama `mercadona-lectura` (sin publicar): adaptador Node aislado de React para renovar una sesión
   autorizada y **leer** el carrito, comando `npm run mercadona:cart` y documentación en
-  `docs/integracion-carrito-mercadona.md`. Todavía no se ha probado con una sesión real. 239 pruebas y
-  compilación correctas.
+  `docs/integracion-carrito-mercadona.md`. La lectura real funciona con 5 artículos y el total coincide; la
+  tienda no vende productos al peso. 239 pruebas y compilación correctas.
 - La sesión real vive solo en `scripts/mercadona/.session.json`, ignorado por Git. No usar variables `VITE_*`
   para credenciales. No hay escritura, pedidos, checkout, sincronización automática ni tablas nuevas.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona

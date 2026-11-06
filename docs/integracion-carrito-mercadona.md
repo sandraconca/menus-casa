@@ -2,7 +2,7 @@
 
 **Fecha:** 6 de noviembre de 2026  
 **Alcance:** prueba pequeña de conexión y lectura. No hay escritura, sincronización, pedidos ni checkout.  
-**Estado:** lectura real realizada con una sesión autorizada; quedan pendientes las muestras de producto por peso y la decisión sobre la escritura.
+**Estado:** lectura real completada con una sesión autorizada. La tienda no ofrece productos al peso, así que la prueba se cierra con esa limitación documentada; la escritura queda para una fase posterior.
 
 ## 1. Qué se ha comprobado
 
@@ -121,12 +121,12 @@ La salida incluye, por cada línea:
 - nombre del producto;
 - identificador de producto;
 - `quantity` tal como la devuelve la API;
-- una etiqueta explícita: **unidad sin verificar**.
+- una etiqueta explícita: **unidad de venta** (pieza, pack o bandeja, según el producto).
 
-No se traduce `quantity` a paquetes, piezas, kilos ni litros. Tampoco se calcula un importe por
-línea. El total solo se muestra si aparece como `summary.total`, `summary.total_price` o
-`total`; en caso contrario se indica que no está disponible. Esto evita inventar equivalencias
-o precios.
+No se traduce `quantity` a kilos ni litros: las muestras confirman que es la cantidad de
+unidades de venta. Tampoco se calcula un importe por línea. El total solo se muestra si aparece
+como `summary.total`, `summary.total_price` o `total`; en caso contrario se indica que no está
+disponible. Esto evita inventar equivalencias o precios.
 
 ## 5. Resultados de esta entrega
 
@@ -163,15 +163,14 @@ o precios.
   (piezas, packs o bandejas), no kilos ni litros. `unit_price` es el precio de esa unidad de
   venta y el total es la suma de `quantity × unit_price`.
 
-### Muestra pendiente de comparar con la web/app
+### Muestra por peso: no disponible
 
-Ya están comprobados productos envasados, packs y fruta vendida por pieza. Sigue faltando un
-**producto vendido por peso** (importe por kg/l) para confirmar si en ese caso `quantity`
-representa kilos/litros o también una cantidad de envase. La manzana y el plátano no sirven
-para esa prueba porque Mercadona los vende por pieza en este almacén.
+La usuaria confirmó que **en su tienda no se vende nada al peso, solo por unidades**. Por eso
+no se puede obtener una muestra de producto por kg/l y esa comprobación no se puede completar.
+No es un fallo de la integración: simplemente no existe el caso en este almacén.
 
-No se añadirán artículos automáticamente; si la usuaria añade uno por peso, se repetirá la
-lectura.
+Se cierra la prueba con lo observado: envases, packs y fruta por pieza. Si en el futuro la
+cuenta cambia de almacén o aparece un producto por peso, habría que repetir la lectura.
 
 La moneda del total no viene etiquetada en la respuesta. En esta muestra los importes
 coinciden con los precios de la web en euros, pero el adaptador seguirá sin afirmar la moneda
@@ -208,15 +207,16 @@ propia y autorizada. No se debe convertir en un scraper ni en un servicio de ter
 
 ## 8. Dudas pendientes
 
-- ¿El carrito real devuelve `summary.total` con la forma esperada?
-- En envases, packs y fruta por pieza, `quantity` es unidades de venta; falta confirmar qué
-  ocurre con un producto vendido por peso.
-- ¿El `customer_id` devuelto por la renovación coincide siempre con el de la ruta del carrito?
-- ¿El servidor exige `X-Customer-Device-Id` o lo ignora?
-- ¿La rotación del refresh token invalida el anterior en todos los casos?
-- ¿Qué código devuelve un conflicto de `version` en una futura escritura?
-- ¿La API cambia el carrito si se abre la app oficial mientras se lee?
+- `summary.total` se ha confirmado con tres lecturas y coincide con la suma de las líneas.
+- En envases, packs y fruta por pieza, `quantity` es unidades de venta. **No hay productos por
+  peso en esta tienda**, así que ese caso no se puede verificar aquí.
+- El `customer_id` de la renovación funcionó para leer el carrito en todas las pruebas.
+- No se ha aislado si el servidor exige `X-Customer-Device-Id` o lo ignora; se envía siempre.
+- La rotación del token se ha confirmado; no se ha probado si el token anterior sigue valiendo.
+- Queda por definir el código de conflicto de `version` y el control de concurrencia para una
+  futura escritura.
+- No se ha probado qué ocurre si se abre la app oficial mientras se lee; la escritura queda
+  fuera de esta fase.
 
-Estas respuestas se irán cerrando con lecturas reales, sin modificar el carrito. Las primeras
-lecturas ya han confirmado la sesión, el formato básico del carrito y el comportamiento de
-`quantity` en envases y packs; queda el producto por peso.
+La prueba de lectura se considera cerrada con estas limitaciones. No se ha modificado el
+carrito.

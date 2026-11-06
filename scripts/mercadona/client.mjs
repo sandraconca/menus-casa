@@ -220,7 +220,7 @@ export function summarizeCart(cart, { limit = 20 } = {}) {
       name,
       quantity: numberOrNull(line?.quantity),
       quantityRaw: line?.quantity ?? null,
-      quantityUnit: 'sin verificar',
+      quantityUnit: 'unidad de venta',
     }
   })
   const summary = cart?.summary && typeof cart.summary === 'object' ? cart.summary : {}

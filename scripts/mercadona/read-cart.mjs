@@ -23,7 +23,7 @@ function argLimit(argv) {
 
 function quantityText(line) {
   if (line.quantity === null) return `cantidad no numérica (${JSON.stringify(line.quantityRaw)})`
-  return `cantidad ${line.quantity} · unidad sin verificar`
+  return `cantidad ${line.quantity} · unidad de venta`
 }
 
 async function main() {

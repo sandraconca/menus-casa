@@ -107,7 +107,7 @@ describe('getCart', () => {
 })
 
 describe('summarizeCart', () => {
-  it('mantiene la cantidad sin interpretar unidades y lee el total si existe', () => {
+  it('mantiene la cantidad como unidades de venta y lee el total si existe', () => {
     const result = summarizeCart(cart)
     expect(result.productsCount).toBe(3)
     expect(result.total).toBe(12.5)
@@ -116,7 +116,7 @@ describe('summarizeCart', () => {
       productId: '1001',
       name: 'Producto envasado ficticio',
       quantity: 2,
-      quantityUnit: 'sin verificar',
+      quantityUnit: 'unidad de venta',
     })
     expect(result.lines[2].quantity).toBe(0.35)
   })
