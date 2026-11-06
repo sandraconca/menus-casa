@@ -12,7 +12,6 @@ import {
   withErrors,
 } from '../_lib/mercadona-server'
 import { randomUUID } from 'node:crypto'
-// @ts-expect-error módulo Node sin declaraciones.
 import { AmbiguousWriteError, CartConflictError, CartWriteError } from '../../scripts/mercadona/write-cart.mjs'
 
 const isDate = (value: unknown): value is string =>

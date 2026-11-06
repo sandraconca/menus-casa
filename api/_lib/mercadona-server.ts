@@ -9,9 +9,7 @@ import { weekNeeds } from '../../src/shopping/list'
 import { equivalenceKey, purchaseKey } from '../../src/shopping/purchase'
 import type { CatalogProduct } from '../../src/mercadona/adapter'
 import { adaptProduct } from '../../src/mercadona/adapter'
-// @ts-expect-error módulo Node sin declaraciones; se reutiliza el adaptador ya probado.
 import { getCart, getCurrentProduct, refreshSession } from '../../scripts/mercadona/client.mjs'
-// @ts-expect-error módulo Node sin declaraciones.
 import { putCart, verifyApplied } from '../../scripts/mercadona/write-cart.mjs'
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL
@@ -187,16 +185,16 @@ export async function loadGordiContext(householdId: string, weekStart: string, d
   const dishMap = new Map((dishes as DishRow[]).map((d) => [d.id, d]))
   const ingredientMap = new Map((ingredients as IngredientRow[]).map((i) => [i.id, i]))
   const needs = weekNeeds(slotsForWeek, dishMap as never, links as never, ingredientMap as never, list.diners ?? 2)
-  const decisionMap = new Map(
+  const decisionMap = new Map<string, any>(
     (decisions as DecisionRow[]).map((row) => {
       const { ingredient_id, ...decision } = row
-      return [ingredient_id, decision as never]
+      return [ingredient_id, decision]
     }),
   )
   const extraRows = (extras as ExtraRow[]) ?? []
   const productsById = new Map<string, CatalogProduct>()
   const productIds = [
-    ...decisionMap.values().flatMap((d: never) => ((d as { product_id?: string | null }).product_id ? [(d as { product_id: string }).product_id] : [])),
+    ...[...decisionMap.values()].flatMap((d: { product_id?: string | null }) => (d.product_id ? [d.product_id] : [])),
     ...extraRows.flatMap((e) => (e.product_id ? [e.product_id] : [])),
     ...((purchases as PurchaseRow[]) ?? []).map((p) => p.product_id),
   ]
@@ -207,7 +205,7 @@ export async function loadGordiContext(householdId: string, weekStart: string, d
   const manual = new Map(
     ((purchases as PurchaseRow[]) ?? []).map((p) => [
       purchaseKey(list.id, p.context, p.product_id),
-      { qty: Number(p.buy_qty), unit: p.buy_unit, format: p.buy_format },
+      { qty: Number(p.buy_qty), unit: p.buy_unit as never, format: p.buy_format },
     ]),
   )
   const equivalenceMap = new Map(
@@ -220,17 +218,17 @@ export async function loadGordiContext(householdId: string, weekStart: string, d
     if (!e.product_id || !(Number(e.buy_qty) > 0) || !e.buy_unit || !e.buy_format) return []
     const product = productsById.get(e.product_id)
     return product
-      ? [{ id: e.id, name: e.name, section: e.section, product, qty: Number(e.buy_qty), unit: e.buy_unit, format: e.buy_format }]
+      ? [{ id: String(e.id), name: String(e.name), section: String(e.section), product, qty: Number(e.buy_qty), unit: e.buy_unit as never, format: String(e.buy_format) }]
       : []
   })
   const boughtExtraIds = new Set(
     extraRows
       .filter((e) => e.bought && e.buy_qty !== null && e.bought_qty !== null && Number(e.buy_qty) <= Number(e.bought_qty))
-      .map((e) => e.id),
+      .map((e) => String(e.id)),
   )
   const pendingExtras = extraRows
     .filter((e) => !e.product_id || !(Number(e.buy_qty) > 0) || !e.buy_unit || !e.buy_format)
-    .map((e) => ({ name: e.name, reason: 'extra manual sin producto de Mercadona asociado' }))
+    .map((e) => ({ name: String(e.name), reason: 'extra manual sin producto de Mercadona asociado' }))
   return { menu, list, needs, decisions: decisionMap, products: productsById, manual, equivalences: equivalenceMap, extras: extraPurchases, boughtExtraIds, pendingExtras }
 }
 
