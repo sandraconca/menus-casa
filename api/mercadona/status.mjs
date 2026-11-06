@@ -6,7 +6,7 @@ resolve(dirname(fileURLToPath(import.meta.url)), ".session.json");
 var envValue = (name) => process.env[name]?.trim() || void 0;
 var SUPABASE_URL = envValue("SUPABASE_URL") ?? envValue("VITE_SUPABASE_URL");
 var SUPABASE_ANON = envValue("SUPABASE_ANON_KEY") ?? envValue("VITE_SUPABASE_ANON_KEY");
-var SUPABASE_SERVICE = envValue("SUPABASE_SERVICE_ROLE_KEY") ?? envValue("SUPABASE_SERVICE_KEY") ?? envValue("SUPABASE_SERVICE_ROLE");
+var SUPABASE_SERVICE = envValue("SUPABASE_SERVICE_ROLE_KEY") ?? envValue("SUPABASE_SERVICE_ROL_KEY") ?? envValue("SUPABASE_SERVICE_KEY") ?? envValue("SUPABASE_SERVICE_ROLE");
 envValue("MERCADONA_TOKEN_KEY");
 var HttpError = class extends Error {
 	status;

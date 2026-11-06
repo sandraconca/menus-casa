@@ -17,7 +17,11 @@ const SUPABASE_URL = envValue('SUPABASE_URL') ?? envValue('VITE_SUPABASE_URL')
 const SUPABASE_ANON = envValue('SUPABASE_ANON_KEY') ?? envValue('VITE_SUPABASE_ANON_KEY')
 // Acepta también el nombre corto que se usa en algunos proyectos de Vercel.
 const SUPABASE_SERVICE =
-  envValue('SUPABASE_SERVICE_ROLE_KEY') ?? envValue('SUPABASE_SERVICE_KEY') ?? envValue('SUPABASE_SERVICE_ROLE')
+  envValue('SUPABASE_SERVICE_ROLE_KEY') ??
+  // Compatibilidad con el nombre escrito sin la E en un proyecto existente.
+  envValue('SUPABASE_SERVICE_ROL_KEY') ??
+  envValue('SUPABASE_SERVICE_KEY') ??
+  envValue('SUPABASE_SERVICE_ROLE')
 const TOKEN_KEY = envValue('MERCADONA_TOKEN_KEY')
 
 export class HttpError extends Error {

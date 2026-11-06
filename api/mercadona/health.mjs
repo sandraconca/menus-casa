@@ -5,7 +5,7 @@ resolve(dirname(fileURLToPath(import.meta.url)), ".session.json");
 var envValue = (name) => process.env[name]?.trim() || void 0;
 envValue("SUPABASE_URL") ?? envValue("VITE_SUPABASE_URL");
 envValue("SUPABASE_ANON_KEY") ?? envValue("VITE_SUPABASE_ANON_KEY");
-envValue("SUPABASE_SERVICE_ROLE_KEY") ?? envValue("SUPABASE_SERVICE_KEY") ?? envValue("SUPABASE_SERVICE_ROLE");
+envValue("SUPABASE_SERVICE_ROLE_KEY") ?? envValue("SUPABASE_SERVICE_ROL_KEY") ?? envValue("SUPABASE_SERVICE_KEY") ?? envValue("SUPABASE_SERVICE_ROLE");
 envValue("MERCADONA_TOKEN_KEY");
 var json = (body, status = 200) => new Response(JSON.stringify(body), {
 	status,
@@ -53,7 +53,7 @@ var health_default = nodeHandler(async () => json({
 	env: {
 		supabaseUrl: Boolean((process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL)?.trim()),
 		supabaseAnon: Boolean((process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY)?.trim()),
-		serviceRole: Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE)?.trim()),
+		serviceRole: Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROL_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE)?.trim()),
 		tokenKey: Boolean(process.env.MERCADONA_TOKEN_KEY?.trim())
 	}
 }));

@@ -15,6 +15,7 @@ export default nodeHandler(async () =>
       serviceRole: Boolean(
         (
           process.env.SUPABASE_SERVICE_ROLE_KEY ??
+          process.env.SUPABASE_SERVICE_ROL_KEY ??
           process.env.SUPABASE_SERVICE_KEY ??
           process.env.SUPABASE_SERVICE_ROLE
         )?.trim(),
