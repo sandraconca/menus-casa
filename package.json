@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run build:server && tsc -b && vite build",
+    "build:server": "node scripts/mercadona/build-server.mjs",
     "preview": "vite preview",
     "mercadona:cart": "node scripts/mercadona/read-cart.mjs",
     "mercadona:set": "node scripts/mercadona/set-cart-item.mjs",
