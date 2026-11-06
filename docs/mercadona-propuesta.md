@@ -118,18 +118,27 @@ ficha actual no se puede leer, el producto queda pendiente y el total es incompl
 Se exportó la lista real desde la app y se comparó con el carrito actual:
 
 - **43 necesidades** de recetas.
-- **13 decisiones** guardadas; solo **7 productos asociados**.
-- De esos 7: **6 marcados como comprados** y **1 quitado**.
-- **1 extra de texto** («Cereales») sin producto de Mercadona.
+- **23 decisiones** guardadas, todas con producto asociado.
+- De esas 23: **6 marcadas como compradas** y **1 quitada**.
+- **2 cantidades manuales**, **0 equivalencias revisadas** y **1 extra de texto** («Cereales»)
+  sin producto de Mercadona.
 - **5 productos ajenos** en el carrito, todos conservados.
 - Carrito: versión 8, total actual X,XX €.
 
-Resultado: **0 añadir · 0 aumentar · 0 cubiertos en Mercadona · 32 pendientes**.
-El total propuesto es X,XX € y la propuesta es **parcial**.
+Resultado: **5 añadir · 0 aumentar · 0 cubiertos en Mercadona · 27 pendientes**.
+Total propuesto: **X,XX €** (X,XX € actuales + X,XX € de las cinco altas). Propuesta **parcial**.
 
-Los 32 pendientes son 31 ingredientes sin producto asociado y el extra de texto. No se eligen
-sustitutos automáticamente. Los 6 productos comprados no se envían de nuevo; el producto quitado
-tampoco. Por eso no hay líneas de compra que añadir o aumentar en esta semana concreta.
+Se añadirían, con la ficha actual validada:
+
+- Chorizo dulce extra Hacendado, pieza de 0,28 kg, 2,49 €;
+- Queso feta mezcla Hacendado en dados, tarrina de 0,37 kg, 2,40 €;
+- Queso rallado mozzarella pizza-Roma Hacendado, paquete de 0,2 kg, 1,60 €;
+- Queso roquefort de oveja Hacendado, pieza de 0,1 kg, 1,95 €;
+- Tomates cherry, bandeja de 0,5 kg, 2,20 €.
+
+Los 27 pendientes se reparten entre ingredientes sin producto, equivalencias revisadas ausentes,
+formatos actuales distintos y una ficha que no se pudo consultar. No se eligen sustitutos
+automáticamente. Los 6 productos comprados no se envían de nuevo; el producto quitado tampoco.
 
 Los productos del carrito ajenos a la lista siguen en el carrito y se conservarán en el cuerpo
 completo de cualquier escritura futura, aunque no aparezcan como cambios en el resumen.

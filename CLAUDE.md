@@ -52,8 +52,8 @@ public/                       iconos PWA
   La lectura real funciona con 5 artículos y el total coincide. Se ha ejecutado **un único `PUT` controlado**
   (un producto de 1 a 2, versión 7→8, total X,XX→X,XX) con verificación posterior y sin reiniciar el carrito.
   La tienda no vende productos al peso. La comparación con la lista real del 2–8 de noviembre está en
-  `src/shopping/mercadona-proposal.ts` y `docs/mercadona-propuesta.md`: 0 añadir, 0 aumentar, 32 pendientes
-  (31 ingredientes sin producto y un extra de texto), total X,XX € parcial. 273 pruebas.
+  `src/shopping/mercadona-proposal.ts` y `docs/mercadona-propuesta.md`: 5 añadir, 0 aumentar, 27 pendientes,
+  total propuesto X,XX € parcial; no se ejecutó ningún PUT. 273 pruebas.
 - La sesión real vive solo en `scripts/mercadona/.session.json`, ignorado por Git. No usar variables `VITE_*`
   para credenciales. El modo de escritura sigue desactivado por defecto y exige vista previa + confirmación;
   no hay pedidos, checkout, sincronización automática ni tablas nuevas.
