@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "mercadona:cart": "node scripts/mercadona/read-cart.mjs",
+    "mercadona:set": "node scripts/mercadona/set-cart-item.mjs",
     "test": "vitest run"
   },
   "dependencies": {

@@ -197,7 +197,53 @@ cómo se evita que dos personas de la misma cuenta se pisen. **No se implementa 
 El plan detallado, incluidos el diff previo, la idempotencia y los conflictos de versión, está en
 [plan-escritura-carrito-mercadona.md](plan-escritura-carrito-mercadona.md).
 
-## 7. Licencias y límites
+## 7. Fase 2: escritura de un producto
+
+### Implementado
+
+- `scripts/mercadona/write-cart.mjs`: planificación pura, validación de cantidad final, cuerpo
+  completo del carrito, huella de la propuesta, `PUT` único y verificación posterior.
+- `scripts/mercadona/set-cart-item.mjs`: **vista previa por defecto**. Para aplicar hacen falta
+  `--apply` y la huella exacta de la propuesta; no hay escritura por accidente.
+- La cantidad es siempre **final**, no un incremento. Si ya está aplicada, no se envía nada.
+- La propuesta se vincula a cuenta, carrito, versión, producto y cantidad final mediante una
+  huella. Antes del `PUT` se relee el carrito y se vuelve a comprobar la huella.
+- Se conservan todas las líneas y sus `sources`; se detiene si hay un pedido abierto, si el
+  producto no es de envase fijo o si la cantidad no es un entero positivo.
+- Se permite añadir a un carrito vacío, pero nunca se envía un carrito vacío ni se elimina una
+  línea existente.
+- No hay reintentos automáticos. Un `400` solo se trata como conflicto si el error concreto
+  menciona la versión; un timeout se verifica con una lectura y, si es ambiguo, se informa.
+- Hay un bloqueo local para impedir dos procesos simultáneos. No sustituye al control de
+  versión del servidor.
+
+### Probado con datos ficticios
+
+- **256 pruebas del proyecto correctas** (incluidas las nuevas pruebas de escritura) y
+  compilación correcta.
+- Se cubren: cantidad final, no-op idempotente, carrito vacío, conservación de líneas y
+  `sources`, rechazo de producto por pieza, pedido abierto, versiones inválidas, líneas
+  duplicadas, conflicto frente a validación, timeout ambiguo y verificación posterior.
+- No se ha usado el token real en ninguna prueba.
+
+### Verificado contra Mercadona
+
+- Lectura real de solo lectura con 5 productos y total coincidente.
+- Vista previa real ejecutada el 6/11/2026 sobre el carrito con versión 7:
+  - producto: **producto de prueba** (envase fijo);
+  - cantidad actual: 1 unidad de venta;
+  - cantidad final propuesta: 2 unidades de venta;
+  - huella de esa propuesta: `f48cd60bf8479f64`;
+  - no se ejecutó el `PUT`.
+- El carrito se ha vuelto a leer solo para la vista previa; **no se ha modificado**.
+
+### Pendiente
+
+- Aplicar la propuesta concreta solo después de una confirmación explícita.
+- Observar el comportamiento real de un conflicto de versión o de un timeout.
+- Decidir la política de concurrencia con la app oficial antes de generalizar.
+
+## 8. Licencias y límites
 
 | Proyecto | Licencia | Uso en esta entrega |
 |---|---|---|
@@ -208,7 +254,7 @@ El plan detallado, incluidos el diff previo, la idempotencia y los conflictos de
 La API es privada, no oficial y puede cambiar. Esta prueba es de uso doméstico con una cuenta
 propia y autorizada. No se debe convertir en un scraper ni en un servicio de terceros.
 
-## 8. Dudas pendientes
+## 9. Dudas pendientes
 
 - `summary.total` se ha confirmado con tres lecturas y coincide con la suma de las líneas.
 - En envases, packs y fruta por pieza, `quantity` es unidades de venta. **No hay productos por

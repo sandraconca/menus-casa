@@ -237,18 +237,30 @@ export function summarizeCart(cart, { limit = 20 } = {}) {
 
 /**
  * Flujo de lectura completo: cargar configuración local, renovar sesión y leer el carrito.
- * Si el refresh token rota, se guarda en el archivo local (nunca se imprime).
+ * Devuelve también el estado necesario para una futura escritura, pero no imprime ni guarda
+ * datos del carrito.
  */
-export async function readCart({ env = process.env, sessionFile = defaultSessionFile, fetchImpl = fetch, limit = 20 } = {}) {
+export async function readCartState({ env = process.env, sessionFile = defaultSessionFile, fetchImpl = fetch } = {}) {
   const session = loadSession({ env, sessionFile })
   const auth = await refreshSession(session.refreshToken, { fetchImpl })
   if (auth.refreshToken !== session.refreshToken) {
     saveRotatedToken(session.sessionFile, auth.refreshToken)
   }
+  const deviceId = randomUUID()
   const cart = await getCart({
     accessToken: auth.accessToken,
     customerId: auth.customerId,
+    deviceId,
     fetchImpl,
   })
+  return { cart, customerId: auth.customerId, accessToken: auth.accessToken, deviceId, sessionFile: session.sessionFile }
+}
+
+/**
+ * Flujo de lectura resumida. Es el que usa el diagnóstico y no expone credenciales ni
+ * identificadores de cuenta.
+ */
+export async function readCart({ env = process.env, sessionFile = defaultSessionFile, fetchImpl = fetch, limit = 20 } = {}) {
+  const { cart } = await readCartState({ env, sessionFile, fetchImpl })
   return summarizeCart(cart, { limit })
 }

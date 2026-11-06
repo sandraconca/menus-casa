@@ -1,10 +1,11 @@
 # Plan de escritura de un único producto en el carrito de Mercadona
 
-**Estado:** plan preparado, **no implementado y no ejecutado**.  
+**Estado:** vista previa y mecanismo de aplicación implementados; **ningún `PUT` ejecutado**.  
 **Fecha:** 6 de noviembre de 2026.  
-**Base de solo lectura:** `scripts/mercadona/client.mjs` (rama `mercadona-lectura`).  
-**Objetivo:** añadir o incrementar **un solo producto**, mostrando antes el cambio exacto y sin
-tocar el resto del carrito.
+**Base:** `scripts/mercadona/client.mjs` y `scripts/mercadona/write-cart.mjs` (rama
+`mercadona-lectura`).  
+**Objetivo:** fijar una **cantidad final** para un solo producto, mostrando antes el cambio
+exacto y sin tocar el resto del carrito.
 
 ## 1. Regla de oro
 
@@ -162,9 +163,19 @@ Si algo no coincide, se detiene y se muestra el estado actual. **No se hace un r
 automático**: restaurar el carrito sería otra escritura y podría pisar cambios de otra persona.
 Cualquier restauración requeriría una nueva aprobación explícita.
 
-## 8. Límites de esta fase
+## 8. Alcance implementado y límites
 
-No se implementará todavía:
+Implementado en `scripts/mercadona/`:
+
+- construcción de la propuesta con cantidad final, conservando todas las líneas y `sources`;
+- vista previa por defecto y aplicación solo con `--apply` + huella exacta;
+- segunda lectura antes del `PUT`;
+- `PUT` único, sin reintentos automáticos;
+- verificación posterior mediante `GET`;
+- bloqueo local de procesos simultáneos;
+- errores diferenciados para sesión, acceso, límite, validación, conflicto y timeout ambiguo.
+
+Sigue **sin implementarse**:
 
 - sincronización automática;
 - botón de envío en la interfaz;
@@ -172,31 +183,31 @@ No se implementará todavía:
 - almacenamiento remoto de la sesión;
 - tablas nuevas;
 - pedidos, checkout, pago o vaciado del carrito;
-- reintentos infinitos o escrituras en segundo plano.
+- reintentos ilimitados o escrituras en segundo plano.
 
-La sesión seguirá siendo local, ignorada por Git y tratada como una contraseña.
+La sesión sigue siendo local, ignorada por Git y tratada como una contraseña.
 
-## 9. Pruebas antes de tocar el carrito real
+## 9. Pruebas con datos ficticios
 
-La implementación futura tendrá pruebas con carritos ficticios para:
+La implementación incluye **256 pruebas del proyecto**, con carritos ficticios, para:
 
-- añadir un producto nuevo conservando las líneas existentes;
-- incrementar un producto existente;
-- no hacer nada si la cantidad ya es la deseada;
-- rechazar un carrito vacío;
-- rechazar `version` ausente o inválida;
-- abortar con `open_order_id` no nulo;
-- conservar `sources`;
-- detectar un conflicto de versión y recalcular una sola vez;
-- simular timeout y verificar que no se duplica la cantidad;
-- impedir dos ejecuciones simultáneas.
+- fijar una cantidad final mayor, menor o igual (no-op);
+- conservar todas las líneas y `sources`;
+- permitir añadir a un carrito inicialmente vacío, sin enviar nunca un cuerpo vacío;
+- rechazar cantidad cero, negativa o decimal;
+- rechazar un producto por pieza en la primera prueba;
+- rechazar `version` ausente o inválida y `open_order_id` no nulo;
+- detectar líneas duplicadas o sin `sources`;
+- distinguir un `400` de validación de un conflicto de versión;
+- no reintentar un timeout y marcarlo como ambiguo;
+- verificar el estado posterior.
 
 Ninguna prueba usará el token real ni enviará peticiones de escritura a Mercadona.
 
 ## 10. Secuencia de ejecución real (cuando se apruebe)
 
-1. Elegir **un** producto y la cantidad final. Preferiblemente uno que ya esté en el carrito
-   para que el cambio sea mínimo.
+1. Elegir **un** producto de envase fijo y la cantidad final. Preferiblemente uno que ya esté en
+   el carrito para que el cambio sea mínimo.
 2. Ejecutar el modo `--plan`: solo lee y muestra el diff exacto.
 3. Revisar el diff y la versión.
 4. Escribir la confirmación explícita.

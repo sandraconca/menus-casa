@@ -48,11 +48,13 @@ public/                       iconos PWA
 - Publicado en Vercel (`<URL de producción>`, commit `fb629c8`): C2, búsqueda, D1-D4, D5,
   rediseño premium, cabeceras fijas y Compra simplificada. 0016 está aplicada.
 - En local, rama `mercadona-lectura` (sin publicar): adaptador Node aislado de React para renovar una sesión
-  autorizada y **leer** el carrito, comando `npm run mercadona:cart` y documentación en
-  `docs/integracion-carrito-mercadona.md`. La lectura real funciona con 5 artículos y el total coincide; la
-  tienda no vende productos al peso. 239 pruebas y compilación correctas.
+  autorizada y **leer** el carrito (`npm run mercadona:cart`), más vista previa/aplicación de una cantidad final
+  para un producto (`npm run mercadona:set`, desactivada por defecto). La lectura real funciona con 5 artículos
+  y el total coincide; la tienda no vende productos al peso. Hay una propuesta preparada pero **no se ha
+  ejecutado ningún `PUT`**. 256 pruebas y compilación correctas.
 - La sesión real vive solo en `scripts/mercadona/.session.json`, ignorado por Git. No usar variables `VITE_*`
-  para credenciales. No hay escritura, pedidos, checkout, sincronización automática ni tablas nuevas.
+  para credenciales. No se ha ejecutado ninguna escritura real: el mecanismo existe pero está desactivado por
+  defecto. No hay pedidos, checkout, sincronización automática ni tablas nuevas.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
   alimentos. Los extras no crean platos ni ingredientes ficticios.
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.
