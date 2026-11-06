@@ -156,7 +156,18 @@ automáticamente. Los 6 productos comprados no se envían de nuevo; el producto 
 Los productos del carrito ajenos a la lista siguen en el carrito y se conservarán en el cuerpo
 completo de cualquier escritura futura, aunque no aparezcan como cambios en el resumen.
 
-No se ejecutó ningún `PUT`.
+### Aplicación real confirmada
+
+La propuesta de las cinco altas se aplicó después con un único `PUT` confirmado:
+
+- versión 8 → **9**;
+- 10 líneas finales: las 5 existentes conservadas y las 5 altas;
+- total del carrito: **X,XX €**;
+- verificación posterior correcta;
+- una nueva vista previa devolvió **0 añadir, 0 aumentar, 5 cubiertos**, sin otro `PUT`.
+
+Los 27 pendientes siguen fuera de Mercadona. No se marcó nada como comprado en Gordi's, no se
+creó ningún pedido y no se hizo checkout.
 
 ## 6. Arquitectura mínima para la nube y «Enviar a Mercadona»
 
