@@ -194,6 +194,9 @@ línea**. La escritura sería un `PUT` que reemplaza el carrito completo:
 Antes de implementarlo habrá que decidir cómo se representa la idempotencia de una operación y
 cómo se evita que dos personas de la misma cuenta se pisen. **No se implementa en esta fase.**
 
+El plan detallado, incluidos el diff previo, la idempotencia y los conflictos de versión, está en
+[plan-escritura-carrito-mercadona.md](plan-escritura-carrito-mercadona.md).
+
 ## 7. Licencias y límites
 
 | Proyecto | Licencia | Uso en esta entrega |
