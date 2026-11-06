@@ -63,6 +63,7 @@ var health_default = nodeHandler(async () => {
 	const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 	const service = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROL_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE;
 	let serviceCheck = { checked: false };
+	let serviceHttp = { checked: false };
 	if (url && service) {
 		const { error } = await createClient(url, service, { auth: {
 			persistSession: false,
@@ -77,6 +78,22 @@ var health_default = nodeHandler(async () => {
 			code: error?.code ?? null,
 			message: error?.message?.slice(0, 120) ?? null
 		};
+		try {
+			const response = await fetch(`${url}/rest/v1/household_members?select=household_id&limit=1`, { headers: {
+				apikey: service,
+				Authorization: `Bearer ${service}`
+			} });
+			serviceHttp = {
+				checked: true,
+				status: response.status,
+				body: (await response.text()).slice(0, 120)
+			};
+		} catch (error) {
+			serviceHttp = {
+				checked: true,
+				error: error instanceof Error ? error.message : "fetch"
+			};
+		}
 	}
 	return json({
 		commit: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
@@ -89,7 +106,8 @@ var health_default = nodeHandler(async () => {
 			tokenKey: Boolean(process.env.MERCADONA_TOKEN_KEY?.trim())
 		},
 		serviceJwt: service ? jwtInfo(service) : null,
-		serviceCheck
+		serviceCheck,
+		serviceHttp
 	});
 });
 export { health_default as default };

@@ -24,6 +24,7 @@ export default nodeHandler(async () => {
     process.env.SUPABASE_SERVICE_KEY ??
     process.env.SUPABASE_SERVICE_ROLE
   let serviceCheck: unknown = { checked: false }
+  let serviceHttp: unknown = { checked: false }
   if (url && service) {
     const db = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } })
     const { error } = await db.from('household_members').select('household_id', { head: true, count: 'exact' }).limit(1)
@@ -32,6 +33,18 @@ export default nodeHandler(async () => {
       ok: !error,
       code: error?.code ?? null,
       message: error?.message?.slice(0, 120) ?? null,
+    }
+    try {
+      const response = await fetch(`${url}/rest/v1/household_members?select=household_id&limit=1`, {
+        headers: { apikey: service, Authorization: `Bearer ${service}` },
+      })
+      serviceHttp = {
+        checked: true,
+        status: response.status,
+        body: (await response.text()).slice(0, 120),
+      }
+    } catch (error) {
+      serviceHttp = { checked: true, error: error instanceof Error ? error.message : 'fetch' }
     }
   }
   return json({
@@ -55,5 +68,6 @@ export default nodeHandler(async () => {
     },
     serviceJwt: service ? jwtInfo(service) : null,
     serviceCheck,
+    serviceHttp,
   })
 })
