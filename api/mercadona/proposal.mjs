@@ -1190,10 +1190,11 @@ async function getCart({ accessToken, customerId, deviceId = randomUUID(), fetch
 	return cart;
 }
 // server/_lib/mercadona-server.ts
-var SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
-var SUPABASE_ANON = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY;
-var SUPABASE_SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-var TOKEN_KEY = process.env.MERCADONA_TOKEN_KEY;
+var envValue = (name) => process.env[name]?.trim() || void 0;
+var SUPABASE_URL = envValue("SUPABASE_URL") ?? envValue("VITE_SUPABASE_URL");
+var SUPABASE_ANON = envValue("SUPABASE_ANON_KEY") ?? envValue("VITE_SUPABASE_ANON_KEY");
+var SUPABASE_SERVICE = envValue("SUPABASE_SERVICE_ROLE_KEY") ?? envValue("SUPABASE_SERVICE_KEY") ?? envValue("SUPABASE_SERVICE_ROLE");
+var TOKEN_KEY = envValue("MERCADONA_TOKEN_KEY");
 var HttpError = class extends Error {
 	status;
 	code;
@@ -1226,7 +1227,8 @@ async function withErrors(fn) {
 	}
 }
 function adminClient() {
-	if (!SUPABASE_URL || !SUPABASE_SERVICE) throw new HttpError(500, "SERVER_CONFIG", "Falta la configuración del servidor.");
+	const missing = [!SUPABASE_URL ? "SUPABASE_URL" : null, !SUPABASE_SERVICE ? "SUPABASE_SERVICE_ROLE_KEY" : null].filter(Boolean);
+	if (missing.length) throw new HttpError(500, "SERVER_CONFIG", `Falta la configuración del servidor: ${missing.join(", ")}.`);
 	return createClient(SUPABASE_URL, SUPABASE_SERVICE, { auth: {
 		persistSession: false,
 		autoRefreshToken: false
