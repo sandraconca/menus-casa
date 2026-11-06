@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Icon, { type IconName } from '../components/Icon'
+import MercadonaSendSheet from '../components/MercadonaSendSheet'
 import ProductPhoto from '../components/ProductPhoto'
 import ProductPicker from '../components/ProductPicker'
 import { AddChoiceSheet, AddExtraSheet, ExtraSheet, ItemSheet, ProductExtraSheet } from '../components/ShoppingSheets'
@@ -54,6 +55,8 @@ export default function Compra() {
   const [adding, setAdding] = useState<'choice' | 'text' | null>(null)
   const [pickingExtra, setPickingExtra] = useState<{ mode: 'new' } | { mode: 'edit'; extra: Extra } | null>(null)
   const [productExtra, setProductExtra] = useState<{ product: CatalogRow; extra?: Extra } | null>(null)
+  const [mercadonaOpen, setMercadonaOpen] = useState(false)
+  const [resumeMercadona, setResumeMercadona] = useState(false)
   const [showBasics, setShowBasics] = useState(false)
   const [showExcluded, setShowExcluded] = useState(false)
 
@@ -210,6 +213,17 @@ export default function Compra() {
                 {purchase.reviewCount > 0 ? ` · ${purchase.reviewCount} por revisar` : ''}
               </p>
             </div>
+          )}
+
+          {shop.hasSlots && (
+            <button
+              type="button"
+              onClick={() => setMercadonaOpen(true)}
+              className="mx-4 mt-2 flex h-11 items-center justify-center gap-2 rounded-full bg-card text-[13.5px] font-semibold text-red shadow-[var(--shadow-card)]"
+            >
+              <Icon name="compra" size={20} washColor="#F8E1E1" />
+              Enviar a Mercadona
+            </button>
           )}
 
           {issues.noIngredients.length > 0 && (
@@ -384,11 +398,21 @@ export default function Compra() {
           onUse={(product, asHabitual) => {
             shop.pickProduct(pickLine.need.ingredient.id, product, asHabitual)
             setPicking(null)
-            setOpenItem(pickLine.need.ingredient.id)
+            if (resumeMercadona) {
+              setResumeMercadona(false)
+              setMercadonaOpen(true)
+            } else {
+              setOpenItem(pickLine.need.ingredient.id)
+            }
           }}
           onClose={() => {
             setPicking(null)
-            setOpenItem(pickLine.need.ingredient.id)
+            if (resumeMercadona) {
+              setResumeMercadona(false)
+              setMercadonaOpen(true)
+            } else {
+              setOpenItem(pickLine.need.ingredient.id)
+            }
           }}
         />
       )}
@@ -452,6 +476,19 @@ export default function Compra() {
         />
       )}
       {adding === 'text' && <AddExtraSheet onAdd={shop.addExtra} onClose={() => setAdding(null)} />}
+      {mercadonaOpen && (
+        <MercadonaSendSheet
+          weekStart={weekStart}
+          weekLabel={`Semana del ${range}`}
+          onResolveProduct={(ingredientId) => {
+            setMercadonaOpen(false)
+            setOpenItem(null)
+            setResumeMercadona(true)
+            setPicking(ingredientId)
+          }}
+          onClose={() => setMercadonaOpen(false)}
+        />
+      )}
     </main>
   )
 }

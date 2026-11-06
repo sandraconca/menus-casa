@@ -77,7 +77,7 @@ no distingue «enviado» de «comprado»: enviar a Mercadona será una acción s
 - cambio de precio y total actualizado;
 - cambios de semana, lista, versión y líneas del carrito → huellas distintas.
 
-**273 pruebas del proyecto correctas** y compilación correcta.
+**277 pruebas del proyecto correctas** y compilación correcta.
 
 ## 5. Exportación autenticada y comparación real
 

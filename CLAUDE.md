@@ -56,10 +56,14 @@ public/                       iconos PWA
   La tienda no vende productos al peso. La comparación con la lista real del 2–8 de noviembre está en
   `src/shopping/mercadona-proposal.ts` y `docs/mercadona-propuesta.md`: se aplicaron 5 altas en un único
   `PUT` (versión 8→9, 10 líneas, total X,XX €) y una nueva vista previa quedó en 0 añadir / 5 cubiertos.
-  Quedan 27 pendientes sin enviar. 273 pruebas.
-- La sesión real vive solo en `scripts/mercadona/.session.json`, ignorado por Git. No usar variables `VITE_*`
-  para credenciales. El modo de escritura sigue desactivado por defecto y exige vista previa + confirmación;
-  no hay pedidos, checkout, sincronización automática ni tablas nuevas.
+  Quedan 27 pendientes sin enviar. 277 pruebas.
+- En local, rama `mercadona-cloud`: flujo «Enviar a Mercadona» desde Compra y servidor `api/mercadona/*`
+  (Vercel Functions + Supabase). Depende de `0017_mercadona_integration.sql`, de la service role y de
+  `MERCADONA_TOKEN_KEY` en Vercel. **No publicado y sin migración aplicada**; el flujo real no está probado.
+- La sesión real de Mercadona en la nube debe estar cifrada en `mercadona_sessions`; la clave AES vive solo
+  en el servidor. No usar variables `VITE_*` para credenciales. El modo de escritura sigue desactivado por
+  defecto y exige vista previa + confirmación; no hay pedidos, checkout, sincronización automática ni tablas
+  nuevas.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
   alimentos. Los extras no crean platos ni ingredientes ficticios.
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.
