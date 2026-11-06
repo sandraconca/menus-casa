@@ -199,6 +199,9 @@ cómo se evita que dos personas de la misma cuenta se pisen. **No se implementa 
 El plan detallado, incluidos el diff previo, la idempotencia y los conflictos de versión, está en
 [plan-escritura-carrito-mercadona.md](plan-escritura-carrito-mercadona.md).
 
+La comparación entre la compra pendiente de Gordi's y el carrito, y la arquitectura mínima para
+la nube, están en [mercadona-propuesta.md](mercadona-propuesta.md).
+
 ## 7. Fase 2: escritura de un producto
 
 ### Implementado
@@ -221,7 +224,7 @@ El plan detallado, incluidos el diff previo, la idempotencia y los conflictos de
 
 ### Probado con datos ficticios
 
-- **256 pruebas del proyecto correctas** (incluidas las nuevas pruebas de escritura) y
+- **268 pruebas del proyecto correctas** (incluidas las nuevas pruebas de escritura y propuesta) y
   compilación correcta.
 - Se cubren: cantidad final, no-op idempotente, carrito vacío, conservación de líneas y
   `sources`, rechazo de producto por pieza, pedido abierto, versiones inválidas, líneas
