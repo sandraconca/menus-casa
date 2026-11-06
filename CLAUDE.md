@@ -5,8 +5,8 @@ PWA (web instalable en el móvil) para que una pareja organice el menú semanal 
 A partir de una base de platos clasificados, genera una semana equilibrada y variada.
 Usuarias/os: 2 personas, cada una desde su móvil (iPhone o Android), datos sincronizados.
 Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2, D1-D4, D5 y rediseño
-premium publicados). La integración con el carrito de Mercadona está publicada como scripts locales;
-no se ejecuta desde Vercel ni desde el móvil.
+premium publicados). La integración con el carrito de Mercadona está publicada en Vercel Functions y
+Supabase; requiere conectar la cuenta una vez y todavía no se ha probado una escritura real desde el móvil.
 
 Plan de producto completo (documento): (documento privado)
 Nombre de la app: **Menú para dos**.
@@ -46,9 +46,10 @@ public/                       iconos PWA
 ```
 
 ## Estado (06/11/2026)
-- Publicado en Vercel (`<URL de producción>`, commit `c3fd492`): C2, búsqueda, D1-D4, D5,
-  rediseño premium, cabeceras fijas y Compra simplificada. 0016 está aplicada. La integración de Mercadona
-  está en el repositorio como scripts locales; **no se ejecuta desde Vercel ni desde el móvil**.
+- Publicado en Vercel (`<URL de producción>`, commit `f23918a`): C2, búsqueda, D1-D4, D5,
+  rediseño premium, cabeceras fijas, Compra simplificada y flujo «Enviar a Mercadona» server-side.
+  0017 está aplicada y las funciones `/api/mercadona/*` están desplegadas. Falta conectar la cuenta
+  desde la hoja (token cifrado) y probar la escritura real desde dos móviles.
 - La rama `mercadona-lectura` ya está integrada en `main`: adaptador Node aislado de React para leer el carrito
   (`npm run mercadona:cart`) y fijar una cantidad final para un producto (`npm run mercadona:set`).
   La lectura real funciona con 5 artículos y el total coincide. Se ha ejecutado **un único `PUT` controlado**
@@ -57,13 +58,12 @@ public/                       iconos PWA
   `src/shopping/mercadona-proposal.ts` y `docs/mercadona-propuesta.md`: se aplicaron 5 altas en un único
   `PUT` (versión 8→9, 10 líneas, total X,XX €) y una nueva vista previa quedó en 0 añadir / 5 cubiertos.
   Quedan 27 pendientes sin enviar. 277 pruebas.
-- En local, rama `mercadona-cloud`: flujo «Enviar a Mercadona» desde Compra y servidor `api/mercadona/*`
-  (Vercel Functions + Supabase). Depende de `0017_mercadona_integration.sql`, de la service role y de
-  `MERCADONA_TOKEN_KEY` en Vercel. **No publicado y sin migración aplicada**; el flujo real no está probado.
-- La sesión real de Mercadona en la nube debe estar cifrada en `mercadona_sessions`; la clave AES vive solo
-  en el servidor. No usar variables `VITE_*` para credenciales. El modo de escritura sigue desactivado por
-  defecto y exige vista previa + confirmación; no hay pedidos, checkout, sincronización automática ni tablas
-  nuevas.
+- La rama `mercadona-cloud` está integrada: flujo «Enviar a Mercadona» desde Compra y servidor
+  `api/mercadona/*` (Vercel Functions + Supabase). La migración 0017 está aplicada y las variables de
+  Production están configuradas; falta la prueba autenticada real.
+- La sesión real de Mercadona en la nube está cifrada en `mercadona_sessions`; la clave AES vive solo
+  en el servidor. No usar variables `VITE_*` para credenciales. El modo de escritura exige vista previa +
+  confirmación; no hay pedidos, checkout, sincronización automática ni tablas nuevas fuera de 0017.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
   alimentos. Los extras no crean platos ni ingredientes ficticios.
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.
