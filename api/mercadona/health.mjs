@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 resolve(dirname(fileURLToPath(import.meta.url)), ".session.json");
@@ -46,15 +47,49 @@ function nodeHandler(handler) {
 	};
 }
 // server/mercadona/health.ts
-var health_default = nodeHandler(async () => json({
-	commit: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
-	vercelEnv: process.env.VERCEL_ENV ?? null,
-	envNames: Object.keys(process.env).filter((key) => /SUPABASE|MERCADONA/.test(key)).sort(),
-	env: {
-		supabaseUrl: Boolean((process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL)?.trim()),
-		supabaseAnon: Boolean((process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY)?.trim()),
-		serviceRole: Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROL_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE)?.trim()),
-		tokenKey: Boolean(process.env.MERCADONA_TOKEN_KEY?.trim())
+function jwtInfo(token) {
+	try {
+		const payload = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8"));
+		return {
+			role: payload.role ?? null,
+			ref: payload.ref ?? null,
+			iss: payload.iss ?? null
+		};
+	} catch {
+		return null;
 	}
-}));
+}
+var health_default = nodeHandler(async () => {
+	const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
+	const service = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROL_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE;
+	let serviceCheck = { checked: false };
+	if (url && service) {
+		const { error } = await createClient(url, service, { auth: {
+			persistSession: false,
+			autoRefreshToken: false
+		} }).from("household_members").select("household_id", {
+			head: true,
+			count: "exact"
+		}).limit(1);
+		serviceCheck = {
+			checked: true,
+			ok: !error,
+			code: error?.code ?? null,
+			message: error?.message?.slice(0, 120) ?? null
+		};
+	}
+	return json({
+		commit: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
+		vercelEnv: process.env.VERCEL_ENV ?? null,
+		envNames: Object.keys(process.env).filter((key) => /SUPABASE|MERCADONA/.test(key)).sort(),
+		env: {
+			supabaseUrl: Boolean((process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL)?.trim()),
+			supabaseAnon: Boolean((process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY)?.trim()),
+			serviceRole: Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROL_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE)?.trim()),
+			tokenKey: Boolean(process.env.MERCADONA_TOKEN_KEY?.trim())
+		},
+		serviceJwt: service ? jwtInfo(service) : null,
+		serviceCheck
+	});
+});
 export { health_default as default };
