@@ -4,8 +4,8 @@
 PWA (web instalable en el móvil) para que una pareja organice el menú semanal de comidas y cenas.
 A partir de una base de platos clasificados, genera una semana equilibrada y variada.
 Usuarias/os: 2 personas, cada una desde su móvil (iPhone o Android), datos sincronizados.
-Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2, D1-D4 y D5 publicados).
-El rediseño visual premium está en local, pendiente de revisión y publicación.
+Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2, D1-D4, D5 y rediseño
+premium publicados). La integración de solo lectura con el carrito de Mercadona está en local, sin publicar.
 
 Plan de producto completo (documento): (documento privado)
 Nombre de la app: **Menú para dos**.
@@ -39,20 +39,22 @@ src/lib/supabase.ts           cliente de Supabase
 src/pages/                    Semana, Platos, Compra, Ajustes, Login
 src/components/
 scripts/importar-catalogo.mjs importador del catálogo (clave secreta solo en local)
+scripts/mercadona/            adaptador Node de solo lectura del carrito (sesión local ignorada)
 supabase/checks/              comprobaciones SQL de cada migración
 public/                       iconos PWA
 ```
 
-## Estado (04/11/2026)
-- Publicado en Vercel (`<URL de producción>`, commit d6be427): C2, búsqueda, D1-D4 y D5 (extras).
-  0016 está aplicada y las comprobaciones fueron confirmadas. El coste estimado ya no suma líneas quitadas ni
-  básicos no pedidos.
-- En local, rama `rework-premium` (sin publicar): rework visual completo en 6 commits (tokens y tipografía,
-  barra inferior, Inicio, Semana, resto de pantallas e iconos PWA). 229 pruebas y compilación correctas.
+## Estado (06/11/2026)
+- Publicado en Vercel (`<URL de producción>`, commit `fb629c8`): C2, búsqueda, D1-D4, D5,
+  rediseño premium, cabeceras fijas y Compra simplificada. 0016 está aplicada.
+- En local, rama `mercadona-lectura` (sin publicar): adaptador Node aislado de React para renovar una sesión
+  autorizada y **leer** el carrito, comando `npm run mercadona:cart` y documentación en
+  `docs/integracion-carrito-mercadona.md`. Todavía no se ha probado con una sesión real. 239 pruebas y
+  compilación correctas.
+- La sesión real vive solo en `scripts/mercadona/.session.json`, ignorado por Git. No usar variables `VITE_*`
+  para credenciales. No hay escritura, pedidos, checkout, sincronización automática ni tablas nuevas.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
   alimentos. Los extras no crean platos ni ingredientes ficticios.
-- La Compra queda como referencia para el paso B; en este rework solo se ha adaptado el marco visual compartido,
-  no su flujo ni su diseño interno.
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.
 
 ## Principios
