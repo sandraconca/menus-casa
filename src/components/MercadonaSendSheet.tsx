@@ -252,9 +252,8 @@ export default function MercadonaSendSheet({ weekStart, weekLabel, onResolveProd
 
               {phase === 'preview' && preview && (
                 <div className="mt-2 flex flex-col gap-2 rounded-[14px] bg-[#F7F1E7] p-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center">
                     <span className="text-[13px] font-bold">Cambio propuesto</span>
-                    <span className="text-[12px] text-ink-soft">Carrito v{preview.cartVersion}</span>
                   </div>
                   {preview.items.filter((i) => selected.has(i.productId)).map((item) => (
                     <div key={item.productId} className="flex items-center justify-between gap-2 text-[12.5px]">
