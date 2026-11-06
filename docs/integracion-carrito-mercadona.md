@@ -138,8 +138,15 @@ o precios.
 - **239 pruebas del proyecto correctas** y compilación correcta.
 - Probado sin credenciales: el comando detecta la falta de configuración y no hace ninguna
   petición.
-- **No probado todavía contra el carrito real**: no hay sesión configurada en el entorno de
-  desarrollo. No se afirma nada sobre cantidades, totales ni estructura real hasta esa prueba.
+- **Primera lectura real (6/11/2026):** la sesión fue válida y el carrito respondió con
+  `lines: []`, `products_count: 0` y `summary.total: 0`. Las claves de nivel superior fueron
+  `id`, `lines`, `open_order_id`, `products_count`, `summary` y `version`. No se mostró ni se
+  guardó ningún dato personal del carrito.
+- La segunda ejecución también fue válida, lo que confirma que el refresh token rotado se
+  guardó correctamente en el archivo local.
+- **No se pudo comparar ninguna muestra** porque el carrito estaba vacío. Por tanto siguen sin
+  verificarse el significado de `quantity`, los multipacks, los productos por peso ni la
+  moneda del total.
 
 ### Muestra pendiente de comparar con la web/app
 
