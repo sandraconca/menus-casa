@@ -155,12 +155,23 @@ o precios.
 - Un producto del carrito (`15265`) devolvió `404` en la consulta pública de producto, aunque
   seguía apareciendo correctamente en el carrito. La copia pública del catálogo no es, por
   tanto, una fuente completa para validar todos los artículos del carrito.
+- **Tercera lectura, con fruta añadida:** aparecieron manzana roja (`quantity: 2`,
+  `unit_price: 0.40`) y plátano de Canarias (`quantity: 1`, `unit_price: 0.49`). Ambos son
+  productos **por pieza** (`packaging: "Pieza"`), no por peso. El total pasó a `9.04`, que
+  coincide con `0.40 × 2 + 0.49 + 4.20 + 1.70 + 1.85`.
+- Por tanto, en todas las muestras observadas `quantity` es el **número de unidades de venta**
+  (piezas, packs o bandejas), no kilos ni litros. `unit_price` es el precio de esa unidad de
+  venta y el total es la suma de `quantity × unit_price`.
 
 ### Muestra pendiente de comparar con la web/app
 
-Ya están comprobados un producto envasado normal y dos packs. Falta un **producto vendido por
-peso** para confirmar si `quantity` representa kilos/litros o una cantidad de envase. No se
-añadirán artículos automáticamente; si la usuaria añade uno por peso, se repetirá la lectura.
+Ya están comprobados productos envasados, packs y fruta vendida por pieza. Sigue faltando un
+**producto vendido por peso** (importe por kg/l) para confirmar si en ese caso `quantity`
+representa kilos/litros o también una cantidad de envase. La manzana y el plátano no sirven
+para esa prueba porque Mercadona los vende por pieza en este almacén.
+
+No se añadirán artículos automáticamente; si la usuaria añade uno por peso, se repetirá la
+lectura.
 
 La moneda del total no viene etiquetada en la respuesta. En esta muestra los importes
 coinciden con los precios de la web en euros, pero el adaptador seguirá sin afirmar la moneda
@@ -198,7 +209,8 @@ propia y autorizada. No se debe convertir en un scraper ni en un servicio de ter
 ## 8. Dudas pendientes
 
 - ¿El carrito real devuelve `summary.total` con la forma esperada?
-- ¿`quantity` significa envases, peso o una mezcla según el producto?
+- En envases, packs y fruta por pieza, `quantity` es unidades de venta; falta confirmar qué
+  ocurre con un producto vendido por peso.
 - ¿El `customer_id` devuelto por la renovación coincide siempre con el de la ruta del carrito?
 - ¿El servidor exige `X-Customer-Device-Id` o lo ignora?
 - ¿La rotación del refresh token invalida el anterior en todos los casos?
