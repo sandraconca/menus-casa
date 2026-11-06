@@ -71,7 +71,7 @@ function PhotoFrame({ url, alt, size }: { url: string | null; alt: string; size:
   const [state, setState] = useState<'cargando' | 'ok' | 'error'>(url ? 'cargando' : 'error')
   return (
     <span
-      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#EEF0F3] bg-white"
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#EFE7DB] bg-white"
       style={{ width: size, height: size }}
     >
       {url && state !== 'error' && (
@@ -127,7 +127,7 @@ export default function MuestraCatalogo() {
                 </span>
               ))}
             </div>
-            <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-[#3E4757]">
+            <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-[#4A3F37]">
               <input type="checkbox" checked={broken} onChange={(e) => setBroken(e.target.checked)} className="h-5 w-5 accent-accent" />
               Simular fotos rotas
             </label>

@@ -288,7 +288,7 @@ export default function EditarPlato() {
 
           <label
             className={`relative flex min-h-[52px] items-center gap-3 rounded-[14px] px-3.5 text-[14.5px] font-semibold ${
-              reviewed ? 'bg-[#E8F5EA] text-[#22562B]' : 'bg-[#FBF4E4] text-[#4A3F37]'
+              reviewed ? 'bg-[#E3E9F8] text-[#22562B]' : 'bg-[#FBF4E4] text-[#4A3F37]'
             }`}
           >
             <span

@@ -75,7 +75,7 @@ export default function ChooseDishSheet({
         aria-label="Elegir plato"
         className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[600px] flex-col rounded-t-3xl bg-surface px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))]"
       >
-        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#D9DDE4]" />
+        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#CFC5B8]" />
 
         <div className="mt-2 flex items-start justify-between gap-2">
           <div className="mt-2 flex flex-col gap-0.5">

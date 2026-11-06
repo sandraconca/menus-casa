@@ -21,8 +21,8 @@ const STEP = { g: 50, ml: 50, ud: 1 } as const
 const r3 = (n: number) => Math.round(n * 1000) / 1000
 const showNumber = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 3, useGrouping: false })
 
-const secondary = 'h-[52px] flex-1 rounded-2xl border border-[#DDE1E7] bg-surface text-[14.5px] font-bold text-[#3E4757]'
-const primary = 'h-[52px] flex-1 rounded-2xl bg-accent text-[15px] font-bold text-white disabled:opacity-60'
+const secondary = 'h-11 flex-1 rounded-full border border-[#E2D8CA] bg-card text-[14.5px] font-semibold text-ink'
+const primary = 'h-11 flex-1 rounded-full bg-red text-[14.5px] font-semibold text-white disabled:opacity-60'
 
 /** Producto de Mercadona de la línea esta semana, para la hoja de detalle. */
 export type ItemProduct = {
@@ -82,7 +82,7 @@ export function ItemSheet({ line, product, purchase, onDecide, onManual, onReset
       <h2 className="mt-[18px] mb-1 text-[13px] font-semibold text-ink-soft">De dónde sale</h2>
       <ul className="m-0 list-none p-0">
         {need.sources.map((s, i) => (
-          <li key={i} className="flex items-center gap-2.5 border-t border-[#EEF0F3] py-2 text-sm first:border-t-0">
+          <li key={i} className="flex items-center gap-2.5 border-t border-[#EFE7DB] py-2 text-sm first:border-t-0">
             <span className="w-[34px] shrink-0 text-xs font-bold text-ink-soft uppercase">{dayShort(s.date)}</span>
             <span className="min-w-0 flex-1 font-semibold">{s.dishName}</span>
             <span className="font-bold whitespace-nowrap">{formatQuantity(s.quantity, s.unit)}</span>
@@ -91,14 +91,14 @@ export function ItemSheet({ line, product, purchase, onDecide, onManual, onReset
       </ul>
 
       <h2 className="mt-[18px] mb-2 text-[13px] font-semibold text-ink-soft">¿Tenéis ya en casa?</h2>
-      <div role="group" aria-label="Ya tengo" className="grid grid-cols-3 gap-1 rounded-[14px] bg-[#EEF0F3] p-1">
+      <div role="group" aria-label="Ya tengo" className="grid grid-cols-3 gap-1 rounded-[14px] bg-[#EFE7DB] p-1">
         {HAVE_OPTIONS.filter((o) => o.value !== 'parte' || single).map((o) => (
           <button
             key={o.value}
             type="button"
             aria-pressed={mode === o.value}
             onClick={() => setHave(o.value)}
-            className={`h-[42px] rounded-[10px] text-sm ${mode === o.value ? 'bg-surface font-bold text-ink' : 'font-semibold text-[#4A5262]'}`}
+            className={`h-[42px] rounded-[10px] text-sm ${mode === o.value ? 'bg-card font-bold text-ink' : 'font-semibold text-[#4A5262]'}`}
           >
             {o.label}
           </button>
@@ -113,11 +113,11 @@ export function ItemSheet({ line, product, purchase, onDecide, onManual, onReset
 
       {mode === 'parte' && single && (
         <div className="mt-2.5 flex items-center justify-between gap-3">
-          <label htmlFor="tenemos" className="text-sm text-[#3E4757]">
+          <label htmlFor="tenemos" className="text-sm text-[#4A3F37]">
             Tenemos
           </label>
           <div className="flex items-center gap-1.5">
-            <button type="button" aria-label="Menos" onClick={() => step(-STEP[single.unit])} className="h-11 w-11 rounded-xl border border-[#DDE1E7] text-xl font-semibold text-[#3E4757]">
+            <button type="button" aria-label="Menos" onClick={() => step(-STEP[single.unit])} className="h-11 w-11 rounded-xl border border-[#E2D8CA] text-xl font-semibold text-[#4A3F37]">
               −
             </button>
             <span className="flex items-baseline justify-center gap-1">
@@ -127,18 +127,18 @@ export function ItemSheet({ line, product, purchase, onDecide, onManual, onReset
                 value={qty}
                 onChange={(e) => setQty(e.target.value)}
                 onBlur={() => onDecide(haveDecision(line, 'parte', value))}
-                className="w-14 rounded-lg border border-transparent text-right text-base font-bold outline-none focus:border-[#DDE1E7]"
+                className="w-14 rounded-lg border border-transparent text-right text-base font-bold outline-none focus:border-[#E2D8CA]"
               />
               <span className="text-base font-bold">{unit}</span>
             </span>
-            <button type="button" aria-label="Más" onClick={() => step(STEP[single.unit])} className="h-11 w-11 rounded-xl border border-[#DDE1E7] text-xl font-semibold text-[#3E4757]">
+            <button type="button" aria-label="Más" onClick={() => step(STEP[single.unit])} className="h-11 w-11 rounded-xl border border-[#E2D8CA] text-xl font-semibold text-[#4A3F37]">
               +
             </button>
           </div>
         </div>
       )}
 
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-[14px] bg-[#E8F5EA] px-4 py-3.5 text-[#22562B]">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-[14px] bg-[#E3E9F8] px-4 py-3.5 text-[#2448B8]">
         <span className="text-[15px] font-semibold">Hay que comprar</span>
         <span className="text-right text-xl font-bold">{pendingText}</span>
       </div>
@@ -193,7 +193,7 @@ function PurchaseBox({
   }, [purchase?.packages, purchase?.purchaseQty, purchase?.status])
 
   if (!purchase) {
-    return <p className="mt-3 mb-0 rounded-[14px] bg-[#F1F3F6] px-3.5 py-3 text-[12.5px] leading-snug text-ink-soft">Elegid producto para calcular envases, cantidad y coste.</p>
+    return <p className="mt-3 mb-0 rounded-[14px] bg-[#F3EDE4] px-3.5 py-3 text-[12.5px] leading-snug text-ink-soft">Elegid producto para calcular envases, cantidad y coste.</p>
   }
 
   const usesPackages = purchase.packages !== null
@@ -207,12 +207,12 @@ function PurchaseBox({
   const unit = usesPackages ? 'envases' : purchase.unit
 
   return (
-    <div className="mt-3 rounded-[14px] border border-[#ECEEF2] p-3">
+    <div className="mt-3 rounded-[14px] border border-[#EFE7DB] p-3">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[13px] font-semibold text-ink-soft">Comprar</span>
         <strong className="text-[15px]">{purchaseTitle(purchase)}</strong>
       </div>
-      <p className="mt-1 mb-0 text-[12.5px] leading-snug text-[#3E4757]">
+      <p className="mt-1 mb-0 text-[12.5px] leading-snug text-[#4A3F37]">
         {purchase.cost === null ? 'Precio pendiente: no cuenta como 0' : `${euro(purchase.cost)} estimados`}
         {' · '}
         {purchase.cost === null ? `sin precio en la copia del ${shortDate(purchase.priceDate)}` : `precios del ${shortDate(purchase.priceDate)}`}
@@ -224,7 +224,7 @@ function PurchaseBox({
         <p className="mt-1 mb-0 text-[12px] text-ink-soft">Se comparte con: {purchase.origins.map((o) => o.ingredientName).join(', ')}</p>
       )}
       {(purchase.extras.length > 0 || (purchase.menu.purchaseQty ?? 0) > 0) && (
-        <div className="mt-2 flex flex-col gap-1 rounded-[10px] bg-[#F7F8FA] px-3 py-2 text-[12px] text-[#3E4757]">
+        <div className="mt-2 flex flex-col gap-1 rounded-[10px] bg-[#FBF4E4] px-3 py-2 text-[12px] text-[#4A3F37]">
           {(purchase.menu.purchaseQty ?? 0) > 0 && (
             <div className="flex items-baseline justify-between gap-2">
               <span>Para el menú:</span>
@@ -249,15 +249,15 @@ function PurchaseBox({
               </strong>
             </div>
           ))}
-          <div className="mt-0.5 flex items-baseline justify-between border-t border-[#E3E6EB] pt-1 font-semibold">
+          <div className="mt-0.5 flex items-baseline justify-between border-t border-[#E2D8CA] pt-1 font-semibold">
             <span>Total de esta línea:</span>
             <strong>{purchase.cost === null ? 'precio pendiente' : euro(purchase.cost)}</strong>
           </div>
         </div>
       )}
-      {purchase.basis === 'escurrido' && <p className="mt-1 mb-0 text-[12px] text-[#8A5A00]">Cantidad escurrida.</p>}
+      {purchase.basis === 'escurrido' && <p className="mt-1 mb-0 text-[12px] text-[#6B5210]">Cantidad escurrida.</p>}
       {purchase.reasons.length > 0 && (
-        <ul className="mt-2 mb-0 list-none rounded-[10px] bg-[#FFF4D6] px-3 py-2 text-[12px] leading-snug text-[#5C3F00]">
+        <ul className="mt-2 mb-0 list-none rounded-[10px] bg-[#FCF2CC] px-3 py-2 text-[12px] leading-snug text-[#6B5210]">
           {purchase.reasons.map((r) => (
             <li key={r}>{r}</li>
           ))}
@@ -265,7 +265,7 @@ function PurchaseBox({
       )}
 
       {canEquivalence && (
-        <div className="mt-2 rounded-[10px] bg-[#F1F3F6] p-2.5">
+        <div className="mt-2 rounded-[10px] bg-[#F3EDE4] p-2.5">
           <p className="m-0 text-[12.5px] font-semibold">Falta la equivalencia de una pieza</p>
           <div className="mt-1.5 flex items-center gap-2">
             <span className="text-[12.5px] text-ink-soft">1 ud ≈</span>
@@ -275,14 +275,14 @@ function PurchaseBox({
               value={grams}
               onChange={(e) => setGrams(e.target.value)}
               placeholder="150"
-              className="h-10 w-20 rounded-lg border border-[#DDE1E7] bg-surface px-2 text-right text-base outline-none"
+              className="h-10 w-20 rounded-lg border border-[#E2D8CA] bg-card px-2 text-right text-base outline-none"
             />
             <span className="text-[12.5px] text-ink-soft">{purchase.product.usable_unit}</span>
             <button
               type="button"
               disabled={!parseQuantity(grams)}
               onClick={() => parseQuantity(grams) && onEquivalence(parseQuantity(grams)!)}
-              className="ml-auto h-10 rounded-xl bg-ink px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
+              className="ml-auto h-10 rounded-xl bg-red px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
             >
               Guardar
             </button>
@@ -299,21 +299,21 @@ function PurchaseBox({
               inputMode={usesPackages ? 'numeric' : 'decimal'}
               value={qty}
               onChange={(e) => setQty(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[#DDE1E7] bg-surface px-3 text-base font-bold text-ink outline-none focus:border-accent"
+              className="h-11 w-full rounded-xl border border-[#E2D8CA] bg-card px-3 text-base font-bold text-ink outline-none focus:border-accent"
             />
           </label>
           <button
             type="button"
             disabled={!valid}
             onClick={() => valid && onManual(amount!, unit)}
-            className="h-11 rounded-xl bg-accent px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
+            className="h-11 rounded-xl bg-red px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
           >
             Guardar compra
           </button>
         </div>
       )}
       {purchase.manual && (
-        <button type="button" onClick={onReset} className="mt-2 h-11 text-[12.5px] font-bold text-accent">
+        <button type="button" onClick={onReset} className="mt-2 h-11 text-[12.5px] font-bold text-red">
           Volver al cálculo automático
         </button>
       )}
@@ -336,14 +336,14 @@ function ProductBox({ product, missing, isHabitual, catalog, catalogError, remov
           type="button"
           onClick={onPick}
           disabled={catalogError}
-          className="flex min-h-[52px] items-center gap-3 rounded-[14px] border-[1.5px] border-dashed border-[#C9CED6] px-3.5 py-2 text-left disabled:opacity-60"
+          className="flex min-h-[52px] items-center gap-3 rounded-[14px] border-[1.5px] border-dashed border-[#CFC5B8] px-3.5 py-2 text-left disabled:opacity-60"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F1F3F6] text-[#9AA1AD]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3EDE4] text-[#9AA1AD]">
             <Icon name="compra" size={22} wash={false} />
           </span>
-          <span className="flex-1 text-[14.5px] font-bold text-accent">Elegir producto</span>
+          <span className="flex-1 text-[14.5px] font-bold text-red">Elegir producto</span>
         </button>
-        {note && <p className={`m-0 text-[12.5px] ${missing ? 'text-[#8A5A00]' : 'text-ink-soft'}`}>{note}</p>}
+        {note && <p className={`m-0 text-[12.5px] ${missing ? 'text-[#6B5210]' : 'text-ink-soft'}`}>{note}</p>}
       </div>
     )
   }
@@ -352,13 +352,13 @@ function ProductBox({ product, missing, isHabitual, catalog, catalogError, remov
     !product.published || product.unavailable_from ? 'Mercadona lo marca como no disponible.' : null,
   ].filter(Boolean)
   return (
-    <div className="mt-3 flex flex-col gap-2.5 rounded-[14px] border border-[#ECEEF2] p-3">
+    <div className="mt-3 flex flex-col gap-2.5 rounded-[14px] border border-[#EFE7DB] p-3">
       <div className="flex items-center gap-3">
         <ProductPhoto url={product.photo_url ?? product.thumbnail_url} alt={product.name} size={96} eager />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {isHabitual && <span className="self-start rounded-full bg-[#E8F5EA] px-2 py-0.5 text-[11.5px] font-bold text-[#22562B]">Vuestro habitual</span>}
+          {isHabitual && <span className="self-start rounded-full bg-[#E3E9F8] px-2 py-0.5 text-[11.5px] font-bold text-[#2448B8]">Vuestro habitual</span>}
           <span className="text-[15px] leading-tight font-bold">{product.name}</span>
-          <span className="text-[12.5px] leading-snug text-[#3E4757]">{offerText(product)}</span>
+          <span className="text-[12.5px] leading-snug text-[#4A3F37]">{offerText(product)}</span>
           <span className="text-[11.5px] text-ink-soft">
             Precio de referencia del {shortDate(product.price_date)}
             {catalog?.warehouse ? '' : ' · almacén sin determinar'}
@@ -366,15 +366,15 @@ function ProductBox({ product, missing, isHabitual, catalog, catalogError, remov
         </div>
       </div>
       {warnings.map((w) => (
-        <p key={w} className="m-0 rounded-[10px] bg-[#FFF4D6] px-3 py-2 text-[12.5px] text-[#5C3F00]">
+        <p key={w} className="m-0 rounded-[10px] bg-[#FCF2CC] px-3 py-2 text-[12.5px] text-[#6B5210]">
           {w}
         </p>
       ))}
       <div className="flex gap-2">
-        <button type="button" onClick={onPick} className="h-11 flex-1 rounded-xl border border-[#DDE1E7] text-sm font-bold text-[#3E4757]">
+        <button type="button" onClick={onPick} className="h-11 flex-1 rounded-xl border border-[#E2D8CA] text-sm font-bold text-[#4A3F37]">
           Cambiar
         </button>
-        <button type="button" onClick={onRemove} className="h-11 flex-1 rounded-xl border border-[#DDE1E7] text-sm font-bold text-[#3E4757]">
+        <button type="button" onClick={onRemove} className="h-11 flex-1 rounded-xl border border-[#E2D8CA] text-sm font-bold text-[#4A3F37]">
           Quitar producto
         </button>
       </div>
@@ -385,7 +385,7 @@ function ProductBox({ product, missing, isHabitual, catalog, catalogError, remov
 function SectionPicker({ section, onChange }: { section: Section; onChange: (s: Section) => void }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-semibold text-[#3E4757]">Sección</span>
+      <span className="text-[13px] font-semibold text-[#4A3F37]">Sección</span>
       <div className="flex flex-wrap gap-2">
         {SECTIONS.map((s) => (
           <button
@@ -393,7 +393,7 @@ function SectionPicker({ section, onChange }: { section: Section; onChange: (s: 
             type="button"
             aria-pressed={section === s}
             onClick={() => onChange(s)}
-            className={`h-11 rounded-full px-3.5 text-[13px] font-semibold ${section === s ? 'bg-ink text-white' : 'border border-[#E3E6EB] bg-surface text-ink'}`}
+            className={`h-11 rounded-full px-3.5 text-[13px] font-semibold ${section === s ? 'bg-red text-white' : 'border border-[#E2D8CA] bg-card text-ink'}`}
           >
             {s}
           </button>
@@ -423,11 +423,11 @@ export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, on
     <Sheet label={extra.name} subtitle={extra.section} title={extra.name} onClose={onClose}>
       {product ? (
         <>
-          <div className="flex items-center gap-3 rounded-[14px] border border-[#ECEEF2] p-3">
+          <div className="flex items-center gap-3 rounded-[14px] border border-[#EFE7DB] p-3">
             <ProductPhoto url={product.thumbnail_url} alt={product.name} size={80} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-[15px] leading-tight font-bold">{product.name}</span>
-              <span className="text-[12.5px] leading-snug text-[#3E4757]">{offerText(product)}</span>
+              <span className="text-[12.5px] leading-snug text-[#4A3F37]">{offerText(product)}</span>
               <span className="text-[11.5px] text-ink-soft">
                 Precio de referencia del {shortDate(product.price_date)}
                 {product.absent_since ? ' · ya no aparece en la copia' : ''}
@@ -443,7 +443,7 @@ export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, on
                   inputMode={unit === 'envases' ? 'numeric' : 'decimal'}
                   value={qty}
                   onChange={(e) => setQty(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#DDE1E7] bg-surface px-3 text-base font-bold text-ink outline-none focus:border-accent"
+                  className="h-11 w-full rounded-xl border border-[#E2D8CA] bg-card px-3 text-base font-bold text-ink outline-none focus:border-accent"
                 />
                 <span className="text-[14px] font-bold text-ink-soft">{unit === 'envases' ? 'envases' : unit}</span>
               </div>
@@ -452,7 +452,7 @@ export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, on
               type="button"
               disabled={!valid}
               onClick={() => valid && onQuantity(amount!)}
-              className="h-11 rounded-xl bg-accent px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
+              className="h-11 rounded-xl bg-red px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
             >
               Guardar
             </button>
@@ -461,11 +461,11 @@ export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, on
             <SectionPicker section={extra.section} onChange={onSection} />
           </div>
           {extra.bought && extra.buy_qty !== null && extra.bought_qty !== null && extra.buy_qty > extra.bought_qty && (
-            <p className="mt-3 mb-0 rounded-[10px] bg-[#FFF4D6] px-3 py-2 text-[12.5px] text-[#5C3F00]">
+            <p className="mt-3 mb-0 rounded-[10px] bg-[#FCF2CC] px-3 py-2 text-[12.5px] text-[#6B5210]">
               Aumentaste la cantidad después de marcarlo: vuelve a quedar pendiente.
             </p>
           )}
-          <button type="button" onClick={onPickProduct} className="mt-3 h-11 text-[13px] font-bold text-accent">
+          <button type="button" onClick={onPickProduct} className="mt-3 h-11 text-[13px] font-bold text-red">
             Cambiar producto
           </button>
         </>
@@ -475,7 +475,7 @@ export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, on
           <button
             type="button"
             onClick={onPickProduct}
-            className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-dashed border-[#C9CED6] px-3.5 text-[14px] font-bold text-accent"
+            className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-dashed border-[#CFC5B8] px-3.5 text-[14px] font-bold text-red"
           >
             Elegir producto
           </button>
@@ -515,13 +515,13 @@ export function AddChoiceSheet({ onSearch, onText, onClose }: ChoiceProps) {
           onClick={onSearch}
           className="flex min-h-[64px] flex-col items-start justify-center rounded-[14px] border-[1.5px] border-accent px-4 text-left"
         >
-          <span className="text-[15px] font-bold text-accent">Buscar en Mercadona</span>
+          <span className="text-[15px] font-bold text-red">Buscar en Mercadona</span>
           <span className="text-[12.5px] text-ink-soft">Foto, formato, precio y cantidad de compra</span>
         </button>
         <button
           type="button"
           onClick={onText}
-          className="flex min-h-[64px] flex-col items-start justify-center rounded-[14px] border border-[#DDE1E7] px-4 text-left"
+          className="flex min-h-[64px] flex-col items-start justify-center rounded-[14px] border border-[#E2D8CA] px-4 text-left"
         >
           <span className="text-[15px] font-bold text-ink">Añadir texto libre</span>
           <span className="text-[12.5px] text-ink-soft">Para lo que no está en el catálogo o no es comida</span>
@@ -549,11 +549,11 @@ export function ProductExtraSheet({ product, initial, title = 'Añadir producto'
 
   return (
     <Sheet label={title} subtitle={product.name} title={title} onClose={onClose}>
-      <div className="flex items-center gap-3 rounded-[14px] border border-[#ECEEF2] p-3">
+      <div className="flex items-center gap-3 rounded-[14px] border border-[#EFE7DB] p-3">
         <ProductPhoto url={product.thumbnail_url} alt={product.name} size={80} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-[15px] leading-tight font-bold">{product.name}</span>
-          <span className="text-[12.5px] leading-snug text-[#3E4757]">{offerText(product)}</span>
+          <span className="text-[12.5px] leading-snug text-[#4A3F37]">{offerText(product)}</span>
           <span className="text-[11.5px] text-ink-soft">
             Precio de referencia del {shortDate(product.price_date)}
             {product.absent_since ? ' · ya no aparece en la copia' : ''}
@@ -567,7 +567,7 @@ export function ProductExtraSheet({ product, initial, title = 'Añadir producto'
             inputMode={unit === 'envases' ? 'numeric' : 'decimal'}
             value={qty}
             onChange={(e) => setQty(e.target.value)}
-            className="h-11 w-full rounded-xl border border-[#DDE1E7] bg-surface px-3 text-base font-bold text-ink outline-none focus:border-accent"
+            className="h-11 w-full rounded-xl border border-[#E2D8CA] bg-card px-3 text-base font-bold text-ink outline-none focus:border-accent"
           />
           <span className="text-[14px] font-bold text-ink-soft">{unit === 'envases' ? 'envases' : unit}</span>
         </div>
@@ -614,7 +614,7 @@ export function AddExtraSheet({ onAdd, onClose }: AddProps) {
           className="h-12 rounded-[14px] border-[1.5px] border-accent px-3.5 text-base outline-none"
         />
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold text-[#3E4757]">Sección</span>
+          <span className="text-[13px] font-semibold text-[#4A3F37]">Sección</span>
           <div className="flex flex-wrap gap-2">
             {SECTIONS.map((s) => (
               <button
@@ -623,7 +623,7 @@ export function AddExtraSheet({ onAdd, onClose }: AddProps) {
                 aria-pressed={section === s}
                 onClick={() => setSection(s)}
                 className={`h-11 rounded-full px-3.5 text-[13.5px] font-semibold ${
-                  section === s ? 'bg-ink text-white' : 'border border-[#E3E6EB] bg-surface text-ink'
+                  section === s ? 'bg-red text-white' : 'border border-[#E2D8CA] bg-card text-ink'
                 }`}
               >
                 {s}

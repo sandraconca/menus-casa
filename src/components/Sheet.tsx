@@ -23,13 +23,13 @@ export default function Sheet({ label, title, subtitle, onClose, children }: Pro
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[600px] flex-col rounded-t-3xl bg-surface px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-3xl"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[600px] flex-col rounded-t-3xl bg-card px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-3xl"
       >
-        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#D9DDE4]" />
+        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#CFC5B8]" />
         <div className="mt-2 flex items-start justify-between gap-2">
           <div className="mt-2 flex min-w-0 flex-col gap-0.5">
             {subtitle && <span className="text-[13px] font-semibold text-ink-soft">{subtitle}</span>}
-            <h1 className="m-0 text-[22px] font-bold tracking-[-0.2px]">{title}</h1>
+            <h1 className="m-0 font-display text-[24px] leading-[1.1] font-semibold text-red">{title}</h1>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-soft">
             <CloseIcon size={22} />

@@ -77,7 +77,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
         aria-label="Añadir ingrediente"
         className="absolute inset-x-0 bottom-0 mx-auto flex h-[680px] max-h-[92dvh] max-w-[600px] flex-col rounded-t-3xl bg-surface px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))]"
       >
-        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#D9DDE4]" />
+        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#CFC5B8]" />
         <div className="mt-2 flex items-center justify-between">
           <h1 className="m-0 text-[22px] font-bold tracking-[-0.2px]">Añadir ingrediente</h1>
           <button onClick={onClose} aria-label="Cerrar" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft">

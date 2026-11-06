@@ -87,20 +87,20 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
 
       <div aria-live="polite" className="mt-2 flex flex-col">
         {error && (
-          <p className="m-0 rounded-[14px] bg-[#FFF4D6] p-3 text-[13px] text-[#5C3F00]">
+          <p className="m-0 rounded-[14px] bg-[#FCF2CC] p-3 text-[13px] text-[#6B5210]">
             No se puede consultar el catálogo ahora. La lista sigue funcionando sin producto.
           </p>
         )}
         {!error && empty && results?.adequate.length === 0 && results?.alternatives.length === 0 && (
-          <p className="m-0 rounded-[14px] bg-[#FFF4D6] p-3 text-[13px] text-[#5C3F00]">El catálogo aún no está importado.</p>
+          <p className="m-0 rounded-[14px] bg-[#FCF2CC] p-3 text-[13px] text-[#6B5210]">El catálogo aún no está importado.</p>
         )}
         {!error && !empty && results && results.adequate.length === 0 && results.alternatives.length === 0 && term.trim().length === 0 && (
-          <p className="m-0 rounded-[14px] bg-[#FFF4D6] p-3 text-[13px] text-[#5C3F00]">
+          <p className="m-0 rounded-[14px] bg-[#FCF2CC] p-3 text-[13px] text-[#6B5210]">
             Escribe un nombre para buscar en Mercadona.
           </p>
         )}
         {!error && !empty && results && results.adequate.length === 0 && results.alternatives.length === 0 && term.trim().length > 0 && (
-          <p className="m-0 rounded-[14px] bg-[#FFF4D6] p-3 text-[13px] text-[#5C3F00]">
+          <p className="m-0 rounded-[14px] bg-[#FCF2CC] p-3 text-[13px] text-[#6B5210]">
             Nada con «{term.trim()}». Prueba con otra palabra o amplía la búsqueda.
           </p>
         )}
@@ -135,7 +135,7 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
           <button
             type="button"
             onClick={() => setBroadened(true)}
-            className="mt-3 min-h-11 rounded-xl border border-[#DDE1E7] bg-surface px-3 text-[13.5px] font-bold text-accent"
+            className="mt-3 min-h-11 rounded-xl border border-[#E2D8CA] bg-card px-3 text-[13.5px] font-bold text-red"
           >
             Ver más resultados
           </button>
@@ -145,12 +145,12 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
         )}
       </div>
 
-      <div className="sticky bottom-0 -mx-4 mt-2 flex gap-2.5 bg-surface px-4 pt-3">
+      <div className="sticky bottom-0 -mx-4 mt-2 flex gap-2.5 bg-card px-4 pt-3">
         <button
           type="button"
           disabled={!confirmable}
           onClick={() => confirmable && onUse(confirmable, false)}
-          className="h-[52px] flex-1 rounded-2xl border border-[#DDE1E7] bg-surface text-[14px] font-bold text-[#3E4757] disabled:opacity-50"
+          className="h-[52px] flex-1 rounded-2xl border border-[#E2D8CA] bg-card text-[14px] font-bold text-[#4A3F37] disabled:opacity-50"
         >
           Usar esta semana
         </button>
@@ -158,7 +158,7 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
           type="button"
           disabled={!confirmable}
           onClick={() => confirmable && onUse(confirmable, true)}
-          className="h-[52px] flex-1 rounded-2xl bg-accent px-2 text-[14px] leading-tight font-bold text-white disabled:opacity-50"
+          className="h-[52px] flex-1 rounded-2xl bg-red px-2 text-[14px] leading-tight font-bold text-white disabled:opacity-50"
         >
           Usar y guardar como habitual
         </button>
@@ -194,16 +194,16 @@ function HitRow({
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-start justify-between gap-2">
             <span className="text-[14.5px] leading-tight font-bold">{p.name}</span>
-            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${review ? 'bg-[#FFF3D6] text-[#7A5200]' : 'bg-[#E8F5EA] text-[#22562B]'}`}>
+            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${review ? 'bg-[#FFF3D6] text-[#7A5200]' : 'bg-[#E3E9F8] text-[#2448B8]'}`}>
               {review ? 'Revisar' : 'Coincide'}
             </span>
           </span>
-          <span className="text-[12.5px] leading-snug text-[#3E4757]">{offerText(p)}</span>
+          <span className="text-[12.5px] leading-snug text-[#4A3F37]">{offerText(p)}</span>
           <span className="truncate text-[11.5px] text-ink-soft">
             {p.id === currentId ? 'Elegido esta semana · ' : p.id === habitualId ? 'Vuestro habitual · ' : ''}
             {p.category}
           </span>
-          {hit.reasons.length > 0 && <span className="text-[11.5px] leading-snug text-[#8A5A00]">{hit.reasons.join(' · ')}</span>}
+          {hit.reasons.length > 0 && <span className="text-[11.5px] leading-snug text-[#6B5210]">{hit.reasons.join(' · ')}</span>}
         </span>
       </button>
     </li>
