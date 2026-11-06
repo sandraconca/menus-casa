@@ -246,7 +246,16 @@ export default function Compra() {
               const style = SECTION_STYLE[section]
               return (
                 <section key={section} className="flex flex-col">
-                  <button type="button" aria-expanded={open} onClick={() => toggleSection(section)} className="flex min-h-10 items-center gap-2 px-1 pb-1.5 text-left">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => toggleSection(section)}
+                    className={`flex items-center gap-2 text-left ${
+                      open
+                        ? 'min-h-10 px-1 pb-1.5'
+                        : 'min-h-[52px] rounded-[16px] bg-card px-3 shadow-[var(--shadow-card)]'
+                    }`}
+                  >
                     <Icon name={style.icon} size={24} washColor={style.wash} />
                     <h2 className="m-0 flex-1 text-[12px] font-bold tracking-[0.8px] text-ink-soft uppercase">{section}</h2>
                     <span className="text-[12px] text-ink-muted">{left} por coger</span>
