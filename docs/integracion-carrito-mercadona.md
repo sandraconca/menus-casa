@@ -2,7 +2,7 @@
 
 **Fecha:** 6 de noviembre de 2026  
 **Alcance:** prueba pequeña de conexión y lectura. No hay escritura, sincronización, pedidos ni checkout.  
-**Estado:** código y pruebas preparados; **pendiente de la primera lectura real** con una sesión autorizada.
+**Estado:** lectura real realizada con una sesión autorizada; quedan pendientes las muestras de producto por peso y la decisión sobre la escritura.
 
 ## 1. Qué se ha comprobado
 
@@ -144,21 +144,27 @@ o precios.
   guardó ningún dato personal del carrito.
 - La segunda ejecución también fue válida, lo que confirma que el refresh token rotado se
   guardó correctamente en el archivo local.
-- **No se pudo comparar ninguna muestra** porque el carrito estaba vacío. Por tanto siguen sin
-  verificarse el significado de `quantity`, los multipacks, los productos por peso ni la
-  moneda del total.
+- **Segunda lectura, ya con tres artículos añadidos manualmente por la usuaria:** la API
+  devolvió exactamente esos tres productos, con `quantity: 1` en cada uno:
+  - cerveza en pack de 6 (`total_units: 6`), `unit_price: 4.20`;
+  - noodles en pack de 4 (`total_units: 4`), `unit_price: 1.70`;
+  - pasta fresca en bandeja de 200 g, `unit_price: 1.85`.
+- El total de la respuesta fue `7.75`, que coincide exactamente con `4.20 + 1.70 + 1.85`.
+  Para esta muestra, `quantity` se comporta como **unidades de envase/pack**, no como número
+  de unidades físicas: un pack de 6 cervezas tiene `quantity: 1`.
+- Un producto del carrito (`15265`) devolvió `404` en la consulta pública de producto, aunque
+  seguía apareciendo correctamente en el carrito. La copia pública del catálogo no es, por
+  tanto, una fuente completa para validar todos los artículos del carrito.
 
 ### Muestra pendiente de comparar con la web/app
 
-Cuando esté configurada la sesión, hay que contrastar al menos:
+Ya están comprobados un producto envasado normal y dos packs. Falta un **producto vendido por
+peso** para confirmar si `quantity` representa kilos/litros o una cantidad de envase. No se
+añadirán artículos automáticamente; si la usuaria añade uno por peso, se repetirá la lectura.
 
-1. un producto envasado normal;
-2. un multipack, si existe en el carrito;
-3. un producto vendido por peso, si existe.
-
-No se añadirán artículos para completar la muestra. Si no hay multipack o producto por peso,
-se registrará como no verificado. También hay que comprobar si `quantity` es una cantidad de
-envases, una cantidad física o una suma de ambas cosas en cada caso.
+La moneda del total no viene etiquetada en la respuesta. En esta muestra los importes
+coinciden con los precios de la web en euros, pero el adaptador seguirá sin afirmar la moneda
+hasta confirmarlo con más datos.
 
 ## 6. Siguiente paso: una escritura controlada, sin ejecutarla
 
@@ -199,4 +205,6 @@ propia y autorizada. No se debe convertir en un scraper ni en un servicio de ter
 - ¿Qué código devuelve un conflicto de `version` en una futura escritura?
 - ¿La API cambia el carrito si se abre la app oficial mientras se lee?
 
-Estas respuestas se obtendrán con la primera lectura real, sin modificar el carrito.
+Estas respuestas se irán cerrando con lecturas reales, sin modificar el carrito. Las primeras
+lecturas ya han confirmado la sesión, el formato básico del carrito y el comportamiento de
+`quantity` en envases y packs; queda el producto por peso.
