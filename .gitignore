@@ -15,6 +15,7 @@ dev-dist/
 scripts/mercadona/.session.json*
 scripts/mercadona/.build/
 scripts/mercadona/.snapshot.json*
+scripts/mercadona/gordi-compra-*.json
 scripts/mercadona/snapshots/
 
 .DS_Store

@@ -56,6 +56,8 @@ export type ProposalInput = {
   extras?: ExtraPurchase[]
   /** Extras ya comprados en Gordi's: no deben volver a proponerse. */
   boughtExtraIds?: Set<string>
+  /** Extras de texto o sin producto: no se pueden comparar, pero deben verse. */
+  pendingExtras?: { name: string; reason: string }[]
 }
 
 export type ProposalItem = {
@@ -79,6 +81,12 @@ export type ProposalPending = {
   pending: string
 }
 
+export type ProposalBought = {
+  ingredientId: string
+  name: string
+  quantity: string
+}
+
 export type MercadonaProposal = {
   weekStart: string
   listId: string
@@ -87,6 +95,7 @@ export type MercadonaProposal = {
   version: number
   items: ProposalItem[]
   pending: ProposalPending[]
+  bought: ProposalBought[]
   foreignLines: { productId: string; name: string; quantity: number }[]
   priceChanges: { productId: string; name: string; from: number; to: number }[]
   totalCurrent: number | null
@@ -123,8 +132,9 @@ const formatOf = (p: CatalogProduct) => {
 
 const cartProductName = (line: MercadonaCartLine) => line.product.name?.trim() || line.product.id
 
-function activeNeeds(input: ProposalInput): { needs: Need[]; decisions: Map<string, Decision> } {
+function activeNeeds(input: ProposalInput): { needs: Need[]; decisions: Map<string, Decision>; bought: ProposalBought[] } {
   const out: Need[] = []
+  const bought: ProposalBought[] = []
   const decisions = new Map(input.decisions)
   for (const need of input.needs) {
     const decision = decisions.get(need.ingredient.id) ?? NO_DECISION
@@ -136,11 +146,14 @@ function activeNeeds(input: ProposalInput): { needs: Need[]; decisions: Map<stri
       continue
     }
     // Ya estaba comprado y el menú no ha crecido: no queda nada.
-    if (!line.boughtStale) continue
+    if (!line.boughtStale) {
+      bought.push({ ingredientId: need.ingredient.id, name: need.ingredient.name, quantity: quantityText(line.pending) })
+      continue
+    }
     // Creció después de marcarlo: solo proponemos la diferencia sobre lo que ya se compró.
     // No se reutiliza el texto de la pantalla; se parte de la cantidad pendiente y de la
     // instantánea que guardó «en el carrito».
-    const bought =
+    const coveredAmounts =
       decision.bought_amounts && decision.bought_amounts.length > 0
         ? decision.bought_amounts
         : line.single && decision.bought_qty !== null
@@ -148,11 +161,14 @@ function activeNeeds(input: ProposalInput): { needs: Need[]; decisions: Map<stri
           : []
     const remaining = line.pending
       .map((amount) => {
-        const covered = bought.filter((b) => b.unit === amount.unit).reduce((n, b) => n + b.quantity, 0)
+        const covered = coveredAmounts.filter((b) => b.unit === amount.unit).reduce((n, b) => n + b.quantity, 0)
         return { unit: amount.unit, quantity: Math.max(0, Math.round((amount.quantity - covered) * 1000) / 1000) }
       })
       .filter((amount) => amount.quantity > 0)
-    if (remaining.length === 0) continue
+    if (remaining.length === 0) {
+      bought.push({ ingredientId: need.ingredient.id, name: need.ingredient.name, quantity: quantityText(line.pending) })
+      continue
+    }
     // La copia evita que lineOf vuelva a considerar esta necesidad como comprada al pasarla a
     // purchaseFor; el cálculo de envases sigue siendo el de purchaseFor.
     out.push({ ...need, amounts: remaining, toTaste: false })
@@ -163,7 +179,7 @@ function activeNeeds(input: ProposalInput): { needs: Need[]; decisions: Map<stri
       bought_amounts: null,
     })
   }
-  return { needs: out, decisions }
+  return { needs: out, decisions, bought }
 }
 
 function cartTotal(cart: MercadonaCart, lines: MercadonaCartLine[]): number | null {
@@ -201,7 +217,12 @@ export function buildMercadonaProposal(input: ProposalInput): MercadonaProposal 
   })
   const byCart = new Map(cart.lines.map((line) => [String(line.product.id), line]))
   const items: ProposalItem[] = []
-  const pending: ProposalPending[] = []
+  const pending: ProposalPending[] = (input.pendingExtras ?? []).map((extra) => ({
+    ingredientId: `extra:${extra.name}`,
+    name: extra.name,
+    reason: extra.reason,
+    pending: '—',
+  }))
   const priceChanges: { productId: string; name: string; from: number; to: number }[] = []
 
   for (const line of purchase.lines) {
@@ -350,6 +371,7 @@ export function buildMercadonaProposal(input: ProposalInput): MercadonaProposal 
     })),
     items,
     pending,
+    bought: active.bought,
   })
 
   return {
@@ -360,6 +382,7 @@ export function buildMercadonaProposal(input: ProposalInput): MercadonaProposal 
     version: cart.version,
     items,
     pending,
+    bought: active.bought,
     foreignLines,
     priceChanges,
     totalCurrent: cartTotal(cart, cart.lines),

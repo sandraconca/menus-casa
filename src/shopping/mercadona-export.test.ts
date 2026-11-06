@@ -48,6 +48,8 @@ const bought: Decision = {
   bought: true,
   bought_qty: 500,
   bought_amounts: [{ unit: 'g', quantity: 500 }],
+  have_qty: 200,
+  have_unit: 'g',
 }
 const extra: Extra = {
   id: 'extra',
@@ -80,7 +82,7 @@ describe('buildShoppingSnapshot', () => {
     })
     expect(snapshot.weekStart).toBe('2026-11-02')
     expect(snapshot.listId).toBe('list')
-    expect(snapshot.decisions[0][1]).toMatchObject({ bought: true, bought_qty: 500 })
+    expect(snapshot.decisions[0][1]).toMatchObject({ bought: true, bought_qty: 500, have_qty: 200, have_unit: 'g' })
     expect(snapshot.decisions[0][1].bought_amounts).toEqual([{ unit: 'g', quantity: 500 }])
     expect(snapshot.extras[0]).toMatchObject({ bought: true, bought_qty: 2, buy_qty: 2 })
     expect(snapshot.manual[0][1]).toEqual(manual)

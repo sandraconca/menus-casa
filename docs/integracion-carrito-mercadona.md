@@ -224,7 +224,7 @@ la nube, están en [mercadona-propuesta.md](mercadona-propuesta.md).
 
 ### Probado con datos ficticios
 
-- **272 pruebas del proyecto correctas** (incluidas las nuevas pruebas de escritura y propuesta) y
+- **273 pruebas del proyecto correctas** (incluidas las nuevas pruebas de escritura y propuesta) y
   compilación correcta.
 - Se cubren: cantidad final, no-op idempotente, carrito vacío, conservación de líneas y
   `sources`, rechazo de producto por pieza, pedido abierto, versiones inválidas, líneas

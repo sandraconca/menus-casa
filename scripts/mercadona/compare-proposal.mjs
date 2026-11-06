@@ -14,6 +14,14 @@ function arg(argv, name) {
   return i >= 0 ? argv[i + 1] : undefined
 }
 
+function weekLabel(iso) {
+  const start = new Date(`${iso}T12:00:00`)
+  const end = new Date(start)
+  end.setDate(start.getDate() + 6)
+  const fmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' })
+  return `${fmt.format(start)} – ${fmt.format(end)} de ${end.getFullYear()}`
+}
+
 function numberOrNull(value) {
   if (typeof value === 'number' && Number.isFinite(value)) return value
   if (typeof value === 'string' && value.trim() !== '') {
@@ -115,9 +123,13 @@ async function run(snapshot) {
     (snapshot.equivalences ?? []).map((e) => [equivalenceKey(e.context, e.productId), e]),
   )
   const extras = []
+  const pendingExtras = []
   const boughtExtraIds = new Set()
   for (const e of snapshot.extras ?? []) {
-    if (!e.product_id || !(e.buy_qty > 0) || !e.buy_unit || !e.buy_format || !products.get(e.product_id)) continue
+    if (!e.product_id || !(e.buy_qty > 0) || !e.buy_unit || !e.buy_format || !products.get(e.product_id)) {
+      pendingExtras.push({ name: e.name, reason: 'extra manual sin producto de Mercadona asociado' })
+      continue
+    }
     const covered = e.bought && e.bought_qty !== null ? e.bought_qty : 0
     const remaining = Math.max(0, e.buy_qty - covered)
     if (remaining <= 0) {
@@ -149,14 +161,16 @@ async function run(snapshot) {
     equivalences,
     extras,
     boughtExtraIds,
+    pendingExtras,
   })
 
-  console.log(`Semana de Gordi's: ${snapshot.weekStart} (${snapshot.weekStart} → ${snapshot.listId})`)
+  console.log(`Semana de Gordi's: ${weekLabel(snapshot.weekStart)} (${snapshot.weekStart} → ${snapshot.listId})`)
   console.log(`Carrito: versión ${proposal.version} · cuenta ${proposal.accountRef}`)
   console.log(`Resumen: ${proposal.counts.add} añadir · ${proposal.counts.increase} aumentar · ${proposal.counts.covered} cubiertos · ${proposal.counts.pending} pendientes`)
   printSection('SE AÑADIRÍA', proposal.items.filter((i) => i.state === 'add'), (i) => `${i.name} · ${i.format} · Gordi's ${i.requiredQty} · Mercadona 0 → ${i.finalQty} · ${i.priceTo === null ? 'precio actual desconocido' : `${i.priceTo} €/unidad`}`)
   printSection('SE AUMENTARÍA', proposal.items.filter((i) => i.state === 'increase'), (i) => `${i.name} · Gordi's ${i.requiredQty} · Mercadona ${i.cartQty} → ${i.finalQty} · ${i.priceTo === null ? 'precio actual desconocido' : `${i.priceTo} €/unidad`}`)
-  printSection('YA CUBIERTO', proposal.items.filter((i) => i.state === 'covered'), (i) => `${i.name} · Gordi's ${i.requiredQty} · Mercadona ${i.cartQty} (se conserva)`)
+  printSection('YA CUBIERTO EN MERCADONA', proposal.items.filter((i) => i.state === 'covered'), (i) => `${i.name} · Gordi's ${i.requiredQty} · Mercadona ${i.cartQty} (se conserva)`)
+  printSection('YA COMPRADO EN GORDI\'S (no se envía)', proposal.bought, (b) => `${b.name} · ${b.quantity}`)
   printSection('PENDIENTE DE RESOLVER', proposal.pending, (p) => `${p.name}: ${p.reason} (${p.pending})`)
   printSection('SE CONSERVA DEL CARRITO', proposal.foreignLines, (f) => `${f.name} × ${f.quantity}`)
   if (proposal.priceChanges.length) {

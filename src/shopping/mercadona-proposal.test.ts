@@ -120,6 +120,7 @@ describe('buildMercadonaProposal: exclusiones y pendientes', () => {
       input({ decisions: new Map([['arroz', decision('p', { bought: true })]]) }),
     )
     expect(result.items).toEqual([])
+    expect(result.bought).toEqual([{ ingredientId: 'arroz', name: 'arroz', quantity: '600 g' }])
     expect(result.foreignLines).toEqual([{ productId: 'p', name: 'Producto de prueba', quantity: 1 }])
     expect(result.counts).toMatchObject({ add: 0, increase: 0, covered: 0, pending: 0 })
   })
@@ -220,6 +221,20 @@ describe('buildMercadonaProposal: extras y precios', () => {
     )
     expect(result.items).toHaveLength(1)
     expect(result.items[0]).toMatchObject({ productId: 'extra-product', requiredQty: 2, state: 'add' })
+  })
+
+  it('muestra como pendiente un extra de texto sin producto', () => {
+    const result = buildMercadonaProposal(
+      input({
+        cart: cart([]),
+        needs: [],
+        decisions: new Map(),
+        pendingExtras: [{ name: 'Cereales', reason: 'extra manual sin producto de Mercadona asociado' }],
+      }),
+    )
+    expect(result.pending).toHaveLength(1)
+    expect(result.pending[0]).toMatchObject({ name: 'Cereales', reason: expect.stringContaining('sin producto') })
+    expect(result.partial).toBe(true)
   })
 
   it('no propone un extra ya comprado', () => {

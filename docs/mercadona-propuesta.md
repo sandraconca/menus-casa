@@ -77,7 +77,7 @@ no distingue «enviado» de «comprado»: enviar a Mercadona será una acción s
 - cambio de precio y total actualizado;
 - cambios de semana, lista, versión y líneas del carrito → huellas distintas.
 
-**272 pruebas del proyecto correctas** y compilación correcta.
+**273 pruebas del proyecto correctas** y compilación correcta.
 
 ## 5. Exportación autenticada y comparación real
 
@@ -113,12 +113,28 @@ El precio actual es `price_instructions.unit_price` de la ficha actual. El preci
 snapshot solo se usa para el cálculo de envases; nunca se presenta como precio actual. Si la
 ficha actual no se puede leer, el producto queda pendiente y el total es incompleto.
 
-### Semana real
+### Primera propuesta real (2–8 de noviembre de 2026)
 
-Todavía no se ha generado una propuesta real porque falta que el usuario ejecute la exportación
-desde su sesión autenticada. No se ha usado una clave administrativa ni se ha inventado la semana.
-El primer paso es abrir la app en desarrollo, seleccionar la semana en Compra y descargar el
-snapshot; después se ejecuta el comando anterior.
+Se exportó la lista real desde la app y se comparó con el carrito actual:
+
+- **43 necesidades** de recetas.
+- **13 decisiones** guardadas; solo **7 productos asociados**.
+- De esos 7: **6 marcados como comprados** y **1 quitado**.
+- **1 extra de texto** («Cereales») sin producto de Mercadona.
+- **5 productos ajenos** en el carrito, todos conservados.
+- Carrito: versión 8, total actual X,XX €.
+
+Resultado: **0 añadir · 0 aumentar · 0 cubiertos en Mercadona · 32 pendientes**.
+El total propuesto es X,XX € y la propuesta es **parcial**.
+
+Los 32 pendientes son 31 ingredientes sin producto asociado y el extra de texto. No se eligen
+sustitutos automáticamente. Los 6 productos comprados no se envían de nuevo; el producto quitado
+tampoco. Por eso no hay líneas de compra que añadir o aumentar en esta semana concreta.
+
+Los productos del carrito ajenos a la lista siguen en el carrito y se conservarán en el cuerpo
+completo de cualquier escritura futura, aunque no aparezcan como cambios en el resumen.
+
+No se ejecutó ningún `PUT`.
 
 ## 6. Arquitectura mínima para la nube y «Enviar a Mercadona»
 
