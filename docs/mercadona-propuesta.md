@@ -109,6 +109,19 @@ El comando:
 6. llama a `buildMercadonaProposal` con los precios actuales, no con los importados;
 7. muestra el resumen y no escribe nada.
 
+Para aplicar las líneas validadas de la propuesta hay un comando separado, también con vista
+previa por defecto:
+
+```powershell
+npm run mercadona:apply -- --file "C:\ruta\gordi-compra-2026-11-02.json"
+```
+
+Solo con `--apply --confirm <huella>` envía un único `PUT`. El cuerpo parte de **todas** las
+líneas del carrito actual, incluidas las ajenas, y solo añade o aumenta las líneas `add`/`increase`
+validadas. Las líneas pendientes no se envían y se indica que la aplicación es parcial. Antes del
+`PUT` se vuelve a leer el carrito; si cambió la versión o la huella, no se aplica el cuerpo antiguo.
+No hay reintentos automáticos.
+
 El precio actual es `price_instructions.unit_price` de la ficha actual. El precio importado del
 snapshot solo se usa para el cálculo de envases; nunca se presenta como precio actual. Si la
 ficha actual no se puede leer, el producto queda pendiente y el total es incompleto.
