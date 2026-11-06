@@ -5,7 +5,8 @@ PWA (web instalable en el móvil) para que una pareja organice el menú semanal 
 A partir de una base de platos clasificados, genera una semana equilibrada y variada.
 Usuarias/os: 2 personas, cada una desde su móvil (iPhone o Android), datos sincronizados.
 Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2, D1-D4, D5 y rediseño
-premium publicados). La integración con el carrito de Mercadona está en local, sin publicar.
+premium publicados). La integración con el carrito de Mercadona está publicada como scripts locales;
+no se ejecuta desde Vercel ni desde el móvil.
 
 Plan de producto completo (documento): (documento privado)
 Nombre de la app: **Menú para dos**.
@@ -45,9 +46,10 @@ public/                       iconos PWA
 ```
 
 ## Estado (06/11/2026)
-- Publicado en Vercel (`<URL de producción>`, commit `fb629c8`): C2, búsqueda, D1-D4, D5,
-  rediseño premium, cabeceras fijas y Compra simplificada. 0016 está aplicada.
-- En local, rama `mercadona-lectura` (sin publicar): adaptador Node aislado de React para leer el carrito
+- Publicado en Vercel (`<URL de producción>`, commit `c3fd492`): C2, búsqueda, D1-D4, D5,
+  rediseño premium, cabeceras fijas y Compra simplificada. 0016 está aplicada. La integración de Mercadona
+  está en el repositorio como scripts locales; **no se ejecuta desde Vercel ni desde el móvil**.
+- La rama `mercadona-lectura` ya está integrada en `main`: adaptador Node aislado de React para leer el carrito
   (`npm run mercadona:cart`) y fijar una cantidad final para un producto (`npm run mercadona:set`).
   La lectura real funciona con 5 artículos y el total coincide. Se ha ejecutado **un único `PUT` controlado**
   (un producto de 1 a 2, versión 7→8, total X,XX→X,XX) con verificación posterior y sin reiniciar el carrito.
