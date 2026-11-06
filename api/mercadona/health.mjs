@@ -1,0 +1,58 @@
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+resolve(dirname(fileURLToPath(import.meta.url)), ".session.json");
+// server/_lib/mercadona-server.ts
+var envValue = (name) => process.env[name]?.trim() || void 0;
+envValue("SUPABASE_URL") ?? envValue("VITE_SUPABASE_URL");
+envValue("SUPABASE_ANON_KEY") ?? envValue("VITE_SUPABASE_ANON_KEY");
+envValue("SUPABASE_SERVICE_ROLE_KEY") ?? envValue("SUPABASE_SERVICE_KEY") ?? envValue("SUPABASE_SERVICE_ROLE");
+envValue("MERCADONA_TOKEN_KEY");
+var json = (body, status = 200) => new Response(JSON.stringify(body), {
+	status,
+	headers: {
+		"Content-Type": "application/json; charset=utf-8",
+		"Cache-Control": "no-store"
+	}
+});
+// server/_lib/http.ts
+async function requestFromNode(req) {
+	const url = `${String(req.headers?.["x-forwarded-proto"] ?? "https")}://${String(req.headers?.host ?? "localhost")}${req.url ?? "/"}`;
+	const chunks = [];
+	for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+	const body = chunks.length ? Buffer.concat(chunks) : void 0;
+	return new Request(url, {
+		method: req.method,
+		headers: req.headers,
+		body
+	});
+}
+async function sendNode(res, response) {
+	res.statusCode = response.status;
+	response.headers.forEach((value, key) => res.setHeader(key, value));
+	res.end(Buffer.from(await response.arrayBuffer()));
+}
+function nodeHandler(handler) {
+	return async (req, res) => {
+		try {
+			await sendNode(res, await handler(await requestFromNode(req)));
+		} catch {
+			res.statusCode = 500;
+			res.setHeader("Content-Type", "application/json; charset=utf-8");
+			res.end(JSON.stringify({
+				error: "SERVER_ERROR",
+				message: "Error interno del servidor."
+			}));
+		}
+	};
+}
+// server/mercadona/health.ts
+var health_default = nodeHandler(async () => json({
+	commit: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
+	env: {
+		supabaseUrl: Boolean((process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL)?.trim()),
+		supabaseAnon: Boolean((process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY)?.trim()),
+		serviceRole: Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE)?.trim()),
+		tokenKey: Boolean(process.env.MERCADONA_TOKEN_KEY?.trim())
+	}
+}));
+export { health_default as default };

@@ -4,7 +4,7 @@ import { readdirSync, rmSync } from 'node:fs'
 import { build } from 'vite'
 
 const outDir = 'api/mercadona'
-for (const name of ['status', 'session', 'proposal', 'apply']) {
+for (const name of ['status', 'session', 'proposal', 'apply', 'health']) {
   const file = `${outDir}/${name}.mjs`
   try {
     rmSync(file)
