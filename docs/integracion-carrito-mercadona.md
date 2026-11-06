@@ -2,7 +2,9 @@
 
 **Fecha:** 6 de noviembre de 2026  
 **Alcance:** prueba pequeña de conexión y lectura. No hay escritura, sincronización, pedidos ni checkout.  
-**Estado:** lectura real completada con una sesión autorizada. La tienda no ofrece productos al peso, así que la prueba se cierra con esa limitación documentada; la escritura queda para una fase posterior.
+**Estado:** lectura real completada y una escritura controlada de un único producto ejecutada con
+confirmación explícita. La tienda no ofrece productos al peso, así que esa variante queda documentada
+como no disponible.
 
 ## 1. Qué se ha comprobado
 
@@ -176,7 +178,7 @@ La moneda del total no viene etiquetada en la respuesta. En esta muestra los imp
 coinciden con los precios de la web en euros, pero el adaptador seguirá sin afirmar la moneda
 hasta confirmarlo con más datos.
 
-## 6. Siguiente paso: una escritura controlada, sin ejecutarla
+## 6. Escritura controlada de un producto
 
 La documentación de referencia coincide en que **no existe un endpoint para modificar una sola
 línea**. La escritura sería un `PUT` que reemplaza el carrito completo:
@@ -233,15 +235,24 @@ El plan detallado, incluidos el diff previo, la idempotencia y los conflictos de
   - producto: **producto de prueba** (envase fijo);
   - cantidad actual: 1 unidad de venta;
   - cantidad final propuesta: 2 unidades de venta;
-  - huella de esa propuesta: `f48cd60bf8479f64`;
-  - no se ejecutó el `PUT`.
-- El carrito se ha vuelto a leer solo para la vista previa; **no se ha modificado**.
+  - huella de esa propuesta: `f48cd60bf8479f64`.
+- **Aplicación real confirmada el 6/11/2026:** se envió un único `PUT` con la huella anterior.
+  La lectura posterior confirmó:
+  - El producto de prueba pasó de 1 a 2 unidades de venta;
+  - las otras cuatro líneas conservaron sus identificadores, cantidades y `sources`;
+  - la versión pasó de 7 a 8;
+  - el total pasó de X,XX a X,XX.
+- Una nueva vista previa con cantidad final 2 devolvió **«ya está aplicado»**, sin enviar otro
+  `PUT`. Una tentativa con la huella antigua fue rechazada con código 8 y no escribió nada.
+- No se hizo checkout, pedido ni pago. No hubo reintentos.
 
 ### Pendiente
 
-- Aplicar la propuesta concreta solo después de una confirmación explícita.
-- Observar el comportamiento real de un conflicto de versión o de un timeout.
+- Observar el comportamiento real de un conflicto de versión o de un timeout; no se han
+  provocado en esta prueba.
 - Decidir la política de concurrencia con la app oficial antes de generalizar.
+- No se ha probado la escritura desde la interfaz ni la sincronización automática, y no se
+  implementarán en esta fase.
 
 ## 8. Licencias y límites
 

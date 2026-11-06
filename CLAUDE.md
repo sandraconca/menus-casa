@@ -5,7 +5,7 @@ PWA (web instalable en el móvil) para que una pareja organice el menú semanal 
 A partir de una base de platos clasificados, genera una semana equilibrada y variada.
 Usuarias/os: 2 personas, cada una desde su móvil (iPhone o Android), datos sincronizados.
 Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2, D1-D4, D5 y rediseño
-premium publicados). La integración de solo lectura con el carrito de Mercadona está en local, sin publicar.
+premium publicados). La integración con el carrito de Mercadona está en local, sin publicar.
 
 Plan de producto completo (documento): (documento privado)
 Nombre de la app: **Menú para dos**.
@@ -39,7 +39,7 @@ src/lib/supabase.ts           cliente de Supabase
 src/pages/                    Semana, Platos, Compra, Ajustes, Login
 src/components/
 scripts/importar-catalogo.mjs importador del catálogo (clave secreta solo en local)
-scripts/mercadona/            adaptador Node de solo lectura del carrito (sesión local ignorada)
+scripts/mercadona/            adaptador Node del carrito: lectura y cambio controlado (sesión local ignorada)
 supabase/checks/              comprobaciones SQL de cada migración
 public/                       iconos PWA
 ```
@@ -47,14 +47,14 @@ public/                       iconos PWA
 ## Estado (06/11/2026)
 - Publicado en Vercel (`<URL de producción>`, commit `fb629c8`): C2, búsqueda, D1-D4, D5,
   rediseño premium, cabeceras fijas y Compra simplificada. 0016 está aplicada.
-- En local, rama `mercadona-lectura` (sin publicar): adaptador Node aislado de React para renovar una sesión
-  autorizada y **leer** el carrito (`npm run mercadona:cart`), más vista previa/aplicación de una cantidad final
-  para un producto (`npm run mercadona:set`, desactivada por defecto). La lectura real funciona con 5 artículos
-  y el total coincide; la tienda no vende productos al peso. Hay una propuesta preparada pero **no se ha
-  ejecutado ningún `PUT`**. 256 pruebas y compilación correctas.
+- En local, rama `mercadona-lectura` (sin publicar): adaptador Node aislado de React para leer el carrito
+  (`npm run mercadona:cart`) y fijar una cantidad final para un producto (`npm run mercadona:set`).
+  La lectura real funciona con 5 artículos y el total coincide. Se ha ejecutado **un único `PUT` controlado**
+  (un producto de 1 a 2, versión 7→8, total X,XX→X,XX) con verificación posterior y sin reiniciar el carrito.
+  La tienda no vende productos al peso. 256 pruebas y compilación correctas.
 - La sesión real vive solo en `scripts/mercadona/.session.json`, ignorado por Git. No usar variables `VITE_*`
-  para credenciales. No se ha ejecutado ninguna escritura real: el mecanismo existe pero está desactivado por
-  defecto. No hay pedidos, checkout, sincronización automática ni tablas nuevas.
+  para credenciales. El modo de escritura sigue desactivado por defecto y exige vista previa + confirmación;
+  no hay pedidos, checkout, sincronización automática ni tablas nuevas.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
   alimentos. Los extras no crean platos ni ingredientes ficticios.
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.

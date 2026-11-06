@@ -1,6 +1,6 @@
 # Plan de escritura de un único producto en el carrito de Mercadona
 
-**Estado:** vista previa y mecanismo de aplicación implementados; **ningún `PUT` ejecutado**.  
+**Estado:** vista previa y mecanismo de aplicación implementados; **un `PUT` controlado ejecutado y verificado**.  
 **Fecha:** 6 de noviembre de 2026.  
 **Base:** `scripts/mercadona/client.mjs` y `scripts/mercadona/write-cart.mjs` (rama
 `mercadona-lectura`).  
@@ -204,16 +204,17 @@ La implementación incluye **256 pruebas del proyecto**, con carritos ficticios,
 
 Ninguna prueba usará el token real ni enviará peticiones de escritura a Mercadona.
 
-## 10. Secuencia de ejecución real (cuando se apruebe)
+## 10. Secuencia de ejecución real (realizada una vez)
 
-1. Elegir **un** producto de envase fijo y la cantidad final. Preferiblemente uno que ya esté en
-   el carrito para que el cambio sea mínimo.
-2. Ejecutar el modo `--plan`: solo lee y muestra el diff exacto.
-3. Revisar el diff y la versión.
-4. Escribir la confirmación explícita.
-5. Ejecutar un único `PUT`.
-6. Releer y verificar.
-7. Registrar el resultado en `docs/integracion-carrito-mercadona.md`.
-8. Si hay cualquier duda, no continuar.
+1. Producto elegido: **producto de prueba**, envase fijo.
+2. Vista previa: versión 7, cantidad 1 → 2, huella `f48cd60bf8479f64`.
+3. Confirmación explícita de la usuaria.
+4. El modo `--apply` releyó el carrito, comprobó la huella y envió un único `PUT`.
+5. Verificación posterior: cantidad 2, cinco líneas conservadas, versión 8 y total X,XX €.
+6. Repetición de la vista previa: «ya está aplicado», sin nuevo `PUT`.
+7. Una huella antigua fue rechazada con código 8 y no escribió nada.
 
-**Este documento no ejecuta los pasos 4-5.** Solo prepara el diseño.
+No se provocaron conflictos de versión ni timeouts reales. No se hizo checkout ni pedido.
+
+La prueba de un producto queda cerrada. Cualquier nueva escritura requiere una nueva vista previa,
+una nueva huella y una nueva confirmación explícita.

@@ -23,7 +23,7 @@ function readArg(argv, name) {
 
 const unitText = (quantity) => (quantity === 1 ? 'unidad de venta' : 'unidades de venta')
 
-function printPlan(plan, state, { applying = false } = {}) {
+function printPlan(plan, state) {
   console.log(`Cuenta/carrito: ${plan.accountRef} / ${plan.cartId}`)
   console.log(`Versión: ${plan.version}`)
   console.log(`Producto: ${plan.productName} (id ${plan.productId})`)
@@ -35,10 +35,6 @@ function printPlan(plan, state, { applying = false } = {}) {
   console.log('')
   console.log('Cuerpo exacto que se enviaría:')
   console.log(JSON.stringify(plan.body, null, 2))
-  if (applying) {
-    console.log('')
-    console.log('ATENCIÓN: modo --apply. El cuerpo anterior se enviará a Mercadona si la relectura coincide.')
-  }
   if (!state) return
 }
 
@@ -85,7 +81,7 @@ async function main() {
     finalQuantity,
     product,
   })
-  printPlan(plan, state, { applying: apply })
+  printPlan(plan, state)
 
   if (!apply) {
     console.log('')
@@ -130,6 +126,7 @@ async function main() {
     return
   }
 
+  console.log('Modo aplicación confirmado: se enviará un único PUT con el cuerpo aprobado.')
   try {
     await putCart({ state: fresh, body: freshPlan.body })
   } catch (error) {
