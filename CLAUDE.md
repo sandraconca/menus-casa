@@ -57,7 +57,7 @@ public/                       iconos PWA
   La tienda no vende productos al peso. La comparación con la lista real del 2–8 de noviembre está en
   `src/shopping/mercadona-proposal.ts` y `docs/mercadona-propuesta.md`: se aplicaron 5 altas en un único
   `PUT` (versión 8→9, 10 líneas, total X,XX €) y una nueva vista previa quedó en 0 añadir / 5 cubiertos.
-  Quedan 27 pendientes sin enviar. 277 pruebas.
+  Quedan 27 pendientes sin enviar. 241 pruebas.
 - La rama `mercadona-cloud` está integrada: flujo «Enviar a Mercadona» desde Compra y servidor
   `api/mercadona/*` (Vercel Functions + Supabase). La migración 0017 está aplicada y las variables de
   Production están configuradas; falta la prueba autenticada real.

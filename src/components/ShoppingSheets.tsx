@@ -1,33 +1,27 @@
-// Hojas de la lista de la compra: detalle de un artículo (docs/mockup/DetalleArticulo.dc.html),
-// algo añadido a mano y «Añadir algo».
-import { useEffect, useState, type FormEvent } from 'react'
+// Hojas de la lista de la compra: producto elegido, «ya lo tengo», en el carro y extras.
+// Compra no muestra ni edita cantidades: cada producto va con una unidad de venta.
+import { useState, type FormEvent } from 'react'
 import type { CatalogInfo, CatalogRow } from '../lib/products'
-import { SECTIONS, formatQuantity, parseQuantity, type Section } from '../lib/recipes'
-import { euro, offerText, shortDate } from '../mercadona/format'
+import { SECTIONS, type Section } from '../lib/recipes'
+import { offerText, shortDate } from '../mercadona/format'
 import { dayShort } from '../lib/week'
-import { defaultExtraQuantity, extraQuantityText, sectionForCategory } from '../shopping/extras'
-import { formatAmounts, haveDecision, type Decision, type Extra, type HaveMode, type Line } from '../shopping/list'
-import type { PurchaseLine, PurchaseUnit } from '../shopping/purchase'
+import { sectionForCategory } from '../shopping/extras'
+import { boughtDecision, haveDecision, type Decision, type Extra, type HaveMode, type Line } from '../shopping/list'
 import Icon from './Icon'
+import { CheckIcon } from './icons'
 import ProductPhoto from './ProductPhoto'
 import Sheet from './Sheet'
 
-const HAVE_OPTIONS: { value: HaveMode; label: string }[] = [
-  { value: 'nada', label: 'Nada' },
-  { value: 'parte', label: 'Una parte' },
-  { value: 'todo', label: 'Todo' },
+const HAVE_OPTIONS: { value: Exclude<HaveMode, 'parte'>; label: string }[] = [
+  { value: 'nada', label: 'No' },
+  { value: 'todo', label: 'Sí, ya lo tengo' },
 ]
-const STEP = { g: 50, ml: 50, ud: 1 } as const
-const r3 = (n: number) => Math.round(n * 1000) / 1000
-const showNumber = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 3, useGrouping: false })
 
 const secondary = 'h-11 flex-1 rounded-full border border-[#E2D8CA] bg-card text-[14.5px] font-semibold text-ink'
 const primary = 'h-11 flex-1 rounded-full bg-red text-[14.5px] font-semibold text-white disabled:opacity-60'
 
-/** Producto de Mercadona de la línea esta semana, para la hoja de detalle. */
 export type ItemProduct = {
   product: CatalogRow | null
-  /** El producto guardado (de esta semana o habitual) no está en el catálogo. */
   missing: boolean
   isHabitual: boolean
   catalog: CatalogInfo | null
@@ -39,111 +33,54 @@ export type ItemProduct = {
 type ItemProps = {
   line: Line
   product: ItemProduct
-  purchase: PurchaseLine | null
   onDecide: (patch: Partial<Decision>) => void
-  onManual: (qty: number, unit: PurchaseUnit) => void
-  onResetPurchase: () => void
-  onEquivalence: (grams: number) => void
   onClose: () => void
 }
 
-export function ItemSheet({ line, product, purchase, onDecide, onManual, onResetPurchase, onEquivalence, onClose }: ItemProps) {
-  const { need, single } = line
-  const unit = single?.unit
-  const [mode, setMode] = useState<HaveMode>(line.have)
-  const [qty, setQty] = useState(line.have === 'parte' && line.decision.have_qty !== null ? showNumber(line.decision.have_qty) : '')
-  const value = parseQuantity(qty) ?? 0
-
-  function setHave(next: HaveMode, amount = value) {
-    setMode(next)
-    if (next === 'parte' && single) {
-      // Primera vez: un paso (o la mitad, si la necesidad es menor).
-      const start = amount > 0 ? amount : STEP[single.unit] < single.quantity ? STEP[single.unit] : r3(single.quantity / 2)
-      setQty(showNumber(start))
-      onDecide(haveDecision(line, 'parte', start))
-    } else onDecide(haveDecision(line, next))
-  }
-
-  function step(delta: number) {
-    if (!single) return
-    const next = r3(Math.min(Math.max(value + delta, 0), single.quantity))
-    setQty(showNumber(next))
-    onDecide(haveDecision(line, 'parte', next))
-  }
-
-  const pendingText = line.pending.length || (need.toTaste && line.have !== 'todo') ? formatAmounts(line.pending, need.toTaste && line.have !== 'todo') : 'Nada'
-
+export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
+  const { need } = line
   return (
     <Sheet label={need.ingredient.name} subtitle={need.ingredient.section} title={need.ingredient.name} onClose={onClose}>
-      <p className="m-0 text-[15px] font-semibold text-ink-soft">
-        Necesitáis <strong className="text-ink">{formatAmounts(need.amounts, need.toTaste)}</strong>
-      </p>
-
-      <h2 className="mt-[18px] mb-1 text-[13px] font-semibold text-ink-soft">De dónde sale</h2>
+      <h2 className="mt-1 mb-1 text-[13px] font-semibold text-ink-soft">De dónde sale</h2>
       <ul className="m-0 list-none p-0">
         {need.sources.map((s, i) => (
           <li key={i} className="flex items-center gap-2.5 border-t border-[#EFE7DB] py-2 text-sm first:border-t-0">
             <span className="w-[34px] shrink-0 text-xs font-bold text-ink-soft uppercase">{dayShort(s.date)}</span>
             <span className="min-w-0 flex-1 font-semibold">{s.dishName}</span>
-            <span className="font-bold whitespace-nowrap">{formatQuantity(s.quantity, s.unit)}</span>
           </li>
         ))}
       </ul>
 
-      <h2 className="mt-[18px] mb-2 text-[13px] font-semibold text-ink-soft">¿Tenéis ya en casa?</h2>
-      <div role="group" aria-label="Ya tengo" className="grid grid-cols-3 gap-1 rounded-[14px] bg-[#EFE7DB] p-1">
-        {HAVE_OPTIONS.filter((o) => o.value !== 'parte' || single).map((o) => (
+      <h2 className="mt-[18px] mb-2 text-[13px] font-semibold text-ink-soft">¿Ya lo tienes en casa?</h2>
+      <div role="group" aria-label="Ya lo tengo" className="grid grid-cols-2 gap-1 rounded-[14px] bg-[#EFE7DB] p-1">
+        {HAVE_OPTIONS.map((o) => (
           <button
             key={o.value}
             type="button"
-            aria-pressed={mode === o.value}
-            onClick={() => setHave(o.value)}
-            className={`h-[42px] rounded-[10px] text-sm ${mode === o.value ? 'bg-card font-bold text-ink' : 'font-semibold text-[#4A5262]'}`}
+            aria-pressed={line.have === o.value}
+            onClick={() => onDecide(haveDecision(line, o.value))}
+            className={`h-[42px] rounded-[10px] text-sm ${line.have === o.value ? 'bg-card font-bold text-ink' : 'font-semibold text-[#4A5262]'}`}
           >
             {o.label}
           </button>
         ))}
       </div>
-      {!single && (
-        <p className="mt-2 mb-0 text-[12.5px] text-ink-soft">
-          {need.toTaste ? 'Va «al gusto»' : 'Va en varias unidades'}: solo «Nada» o «Todo».
-          {line.have === 'parte' ? ' Ya tenéis una parte; «Todo» cubre lo que falta ahora y las unidades nuevas volverán a faltar.' : ''}
-        </p>
-      )}
 
-      {mode === 'parte' && single && (
-        <div className="mt-2.5 flex items-center justify-between gap-3">
-          <label htmlFor="tenemos" className="text-sm text-[#4A3F37]">
-            Tenemos
-          </label>
-          <div className="flex items-center gap-1.5">
-            <button type="button" aria-label="Menos" onClick={() => step(-STEP[single.unit])} className="h-11 w-11 rounded-xl border border-[#E2D8CA] text-xl font-semibold text-[#4A3F37]">
-              −
-            </button>
-            <span className="flex items-baseline justify-center gap-1">
-              <input
-                id="tenemos"
-                inputMode="decimal"
-                value={qty}
-                onChange={(e) => setQty(e.target.value)}
-                onBlur={() => onDecide(haveDecision(line, 'parte', value))}
-                className="w-14 rounded-lg border border-transparent text-right text-base font-bold outline-none focus:border-[#E2D8CA]"
-              />
-              <span className="text-base font-bold">{unit}</span>
-            </span>
-            <button type="button" aria-label="Más" onClick={() => step(STEP[single.unit])} className="h-11 w-11 rounded-xl border border-[#E2D8CA] text-xl font-semibold text-[#4A3F37]">
-              +
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-[14px] bg-[#E3E9F8] px-4 py-3.5 text-[#2448B8]">
-        <span className="text-[15px] font-semibold">Hay que comprar</span>
-        <span className="text-right text-xl font-bold">{pendingText}</span>
-      </div>
       <ProductBox {...product} removed={line.decision.product_state === 'quitado'} />
-      <PurchaseBox purchase={purchase} line={line} onManual={onManual} onReset={onResetPurchase} onEquivalence={onEquivalence} />
+
+      <button
+        type="button"
+        aria-pressed={line.decision.bought}
+        onClick={() => onDecide(boughtDecision(line, !line.decision.bought))}
+        className={`mt-4 flex min-h-[52px] w-full items-center justify-between rounded-[14px] px-3.5 text-left ${
+          line.decision.bought ? 'bg-[#E3E9F8] text-[#2448B8]' : 'border border-[#E2D8CA] bg-card text-ink'
+        }`}
+      >
+        <span className="text-[14.5px] font-semibold">En el carro</span>
+        <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] border-current">
+          {line.decision.bought && <CheckIcon size={14} />}
+        </span>
+      </button>
 
       <div className="mt-5 flex gap-2.5">
         <button
@@ -161,163 +98,6 @@ export function ItemSheet({ line, product, purchase, onDecide, onManual, onReset
         </button>
       </div>
     </Sheet>
-  )
-}
-
-function purchaseTitle(p: PurchaseLine): string {
-  if (p.packages !== null) return `${p.packages} ${p.packages === 1 ? 'paquete' : 'paquetes'}`
-  if (p.purchaseQty !== null) return `${p.approximate ? '≈ ' : ''}${formatQuantity(p.purchaseQty, p.unit)}`
-  return 'Revisar cantidad'
-}
-
-function PurchaseBox({
-  purchase,
-  line,
-  onManual,
-  onReset,
-  onEquivalence,
-}: {
-  purchase: PurchaseLine | null
-  line: Line
-  onManual: (qty: number, unit: PurchaseUnit) => void
-  onReset: () => void
-  onEquivalence: (grams: number) => void
-}) {
-  const [qty, setQty] = useState('')
-  const [grams, setGrams] = useState('')
-
-  useEffect(() => {
-    if (purchase?.packages !== null && purchase?.packages !== undefined) setQty(showNumber(purchase.packages))
-    else if (purchase?.purchaseQty !== null && purchase?.purchaseQty !== undefined) setQty(showNumber(purchase.purchaseQty))
-    else setQty('')
-  }, [purchase?.packages, purchase?.purchaseQty, purchase?.status])
-
-  if (!purchase) {
-    return <p className="mt-3 mb-0 rounded-[14px] bg-[#F3EDE4] px-3.5 py-3 text-[12.5px] leading-snug text-ink-soft">Elegid producto para calcular envases, cantidad y coste.</p>
-  }
-
-  const usesPackages = purchase.packages !== null
-  const amount = usesPackages ? (Number.isInteger(Number(qty)) ? Number(qty) : null) : parseQuantity(qty)
-  const valid = amount !== null && amount > 0 && (!usesPackages || Number.isInteger(amount))
-  const needsEquivalence = purchase.reasons.some((r) => r.includes('equivalencia'))
-  const canEquivalence =
-    needsEquivalence &&
-    line.need.amounts.some((a) => a.unit === 'ud') &&
-    (purchase.product.usable_unit === 'g' || purchase.product.usable_unit === 'ml')
-  const unit = usesPackages ? 'envases' : purchase.unit
-
-  return (
-    <div className="mt-3 rounded-[14px] border border-[#EFE7DB] p-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-semibold text-ink-soft">Comprar</span>
-        <strong className="text-[15px]">{purchaseTitle(purchase)}</strong>
-      </div>
-      <p className="mt-1 mb-0 text-[12.5px] leading-snug text-[#4A3F37]">
-        {purchase.cost === null ? 'Precio pendiente: no cuenta como 0' : `${euro(purchase.cost)} estimados`}
-        {' · '}
-        {purchase.cost === null ? `sin precio en la copia del ${shortDate(purchase.priceDate)}` : `precios del ${shortDate(purchase.priceDate)}`}
-      </p>
-      {purchase.leftover !== null && purchase.leftover > 0 && (
-        <p className="mt-1 mb-0 text-[12px] text-ink-soft">Sobra previsto: {formatQuantity(purchase.leftover, purchase.unit)}</p>
-      )}
-      {purchase.origins.length > 1 && (
-        <p className="mt-1 mb-0 text-[12px] text-ink-soft">Se comparte con: {purchase.origins.map((o) => o.ingredientName).join(', ')}</p>
-      )}
-      {(purchase.extras.length > 0 || (purchase.menu.purchaseQty ?? 0) > 0) && (
-        <div className="mt-2 flex flex-col gap-1 rounded-[10px] bg-[#FBF4E4] px-3 py-2 text-[12px] text-[#4A3F37]">
-          {(purchase.menu.purchaseQty ?? 0) > 0 && (
-            <div className="flex items-baseline justify-between gap-2">
-              <span>Para el menú:</span>
-              <strong className="text-right">
-                {purchase.menu.packages !== null
-                  ? `${purchase.menu.packages} ${purchase.menu.packages === 1 ? 'paquete' : 'paquetes'}`
-                  : purchase.menu.purchaseQty !== null
-                    ? formatQuantity(purchase.menu.purchaseQty, purchase.unit)
-                    : 'revisar'}
-                {' · '}
-                {purchase.menu.cost === null ? 'precio pendiente' : euro(purchase.menu.cost)}
-              </strong>
-            </div>
-          )}
-          {purchase.extras.map((e) => (
-            <div key={e.id} className="flex items-baseline justify-between gap-2">
-              <span className="min-w-0 truncate">Añadido a mano: {e.name}</span>
-              <strong className="shrink-0 text-right">
-                {e.packages !== null ? `${e.packages} ${e.packages === 1 ? 'envase' : 'envases'}` : extraQuantityText(e.qty, e.unit)}
-                {' · '}
-                {e.cost === null ? 'precio pendiente' : euro(e.cost)}
-              </strong>
-            </div>
-          ))}
-          <div className="mt-0.5 flex items-baseline justify-between border-t border-[#E2D8CA] pt-1 font-semibold">
-            <span>Total de esta línea:</span>
-            <strong>{purchase.cost === null ? 'precio pendiente' : euro(purchase.cost)}</strong>
-          </div>
-        </div>
-      )}
-      {purchase.basis === 'escurrido' && <p className="mt-1 mb-0 text-[12px] text-[#6B5210]">Cantidad escurrida.</p>}
-      {purchase.reasons.length > 0 && (
-        <ul className="mt-2 mb-0 list-none rounded-[10px] bg-[#FCF2CC] px-3 py-2 text-[12px] leading-snug text-[#6B5210]">
-          {purchase.reasons.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-      )}
-
-      {canEquivalence && (
-        <div className="mt-2 rounded-[10px] bg-[#F3EDE4] p-2.5">
-          <p className="m-0 text-[12.5px] font-semibold">Falta la equivalencia de una pieza</p>
-          <div className="mt-1.5 flex items-center gap-2">
-            <span className="text-[12.5px] text-ink-soft">1 ud ≈</span>
-            <input
-              aria-label="Gramos por unidad"
-              inputMode="decimal"
-              value={grams}
-              onChange={(e) => setGrams(e.target.value)}
-              placeholder="150"
-              className="h-10 w-20 rounded-lg border border-[#E2D8CA] bg-card px-2 text-right text-base outline-none"
-            />
-            <span className="text-[12.5px] text-ink-soft">{purchase.product.usable_unit}</span>
-            <button
-              type="button"
-              disabled={!parseQuantity(grams)}
-              onClick={() => parseQuantity(grams) && onEquivalence(parseQuantity(grams)!)}
-              className="ml-auto h-10 rounded-xl bg-red px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
-            >
-              Guardar
-            </button>
-          </div>
-          <p className="mt-1 mb-0 text-[11.5px] leading-snug text-ink-soft">Solo se aplica a este producto y formato; no se inventa.</p>
-        </div>
-      )}
-
-      {purchase.purchaseQty !== null && (
-        <div className="mt-3 flex items-end gap-2">
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-[12px] font-semibold text-ink-soft">
-            {usesPackages ? 'Envases finales' : `Cantidad final (${purchase.unit})`}
-            <input
-              inputMode={usesPackages ? 'numeric' : 'decimal'}
-              value={qty}
-              onChange={(e) => setQty(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[#E2D8CA] bg-card px-3 text-base font-bold text-ink outline-none focus:border-accent"
-            />
-          </label>
-          <button
-            type="button"
-            disabled={!valid}
-            onClick={() => valid && onManual(amount!, unit)}
-            className="h-11 rounded-xl bg-red px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
-          >
-            Guardar compra
-          </button>
-        </div>
-      )}
-      {purchase.manual && (
-        <button type="button" onClick={onReset} className="mt-2 h-11 text-[12.5px] font-bold text-red">
-          Volver al cálculo automático
-        </button>
-      )}
-    </div>
   )
 }
 
@@ -407,18 +187,12 @@ type ExtraProps = {
   extra: Extra
   product: CatalogRow | null
   onRemove: () => void
-  onQuantity: (qty: number) => void
   onSection: (section: Section) => void
   onPickProduct: () => void
   onClose: () => void
 }
 
-export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, onPickProduct, onClose }: ExtraProps) {
-  const [qty, setQty] = useState(extra.buy_qty !== null ? showNumber(extra.buy_qty) : '')
-  const unit = extra.buy_unit
-  const amount = parseQuantity(qty)
-  const valid = amount !== null && amount > 0 && (unit !== 'envases' || Number.isInteger(amount))
-
+export function ExtraSheet({ extra, product, onRemove, onSection, onPickProduct, onClose }: ExtraProps) {
   return (
     <Sheet label={extra.name} subtitle={extra.section} title={extra.name} onClose={onClose}>
       {product ? (
@@ -428,50 +202,15 @@ export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, on
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-[15px] leading-tight font-bold">{product.name}</span>
               <span className="text-[12.5px] leading-snug text-[#4A3F37]">{offerText(product)}</span>
-              <span className="text-[11.5px] text-ink-soft">
-                Precio de referencia del {shortDate(product.price_date)}
-                {product.absent_since ? ' · ya no aparece en la copia' : ''}
-              </span>
             </div>
           </div>
-
-          <div className="mt-3 flex items-end gap-2">
-            <label className="flex min-w-0 flex-1 flex-col gap-1 text-[12px] font-semibold text-ink-soft">
-              Cantidad que quieres comprar
-              <div className="flex items-center gap-2">
-                <input
-                  inputMode={unit === 'envases' ? 'numeric' : 'decimal'}
-                  value={qty}
-                  onChange={(e) => setQty(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#E2D8CA] bg-card px-3 text-base font-bold text-ink outline-none focus:border-accent"
-                />
-                <span className="text-[14px] font-bold text-ink-soft">{unit === 'envases' ? 'envases' : unit}</span>
-              </div>
-            </label>
-            <button
-              type="button"
-              disabled={!valid}
-              onClick={() => valid && onQuantity(amount!)}
-              className="h-11 rounded-xl bg-red px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
-            >
-              Guardar
-            </button>
-          </div>
-          <div className="mt-3">
-            <SectionPicker section={extra.section} onChange={onSection} />
-          </div>
-          {extra.bought && extra.buy_qty !== null && extra.bought_qty !== null && extra.buy_qty > extra.bought_qty && (
-            <p className="mt-3 mb-0 rounded-[10px] bg-[#FCF2CC] px-3 py-2 text-[12.5px] text-[#6B5210]">
-              Aumentaste la cantidad después de marcarlo: vuelve a quedar pendiente.
-            </p>
-          )}
           <button type="button" onClick={onPickProduct} className="mt-3 h-11 text-[13px] font-bold text-red">
             Cambiar producto
           </button>
         </>
       ) : (
         <>
-          <p className="m-0 text-sm text-ink-soft">Añadido a mano a la lista de esta semana. Elige un producto si quieres foto, formato y precio.</p>
+          <p className="m-0 text-sm text-ink-soft">Añadido a mano a la lista de esta semana. Elige un producto si quieres foto y precio.</p>
           <button
             type="button"
             onClick={onPickProduct}
@@ -479,12 +218,11 @@ export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, on
           >
             Elegir producto
           </button>
-          <div className="mt-4">
-            <SectionPicker section={extra.section} onChange={onSection} />
-          </div>
         </>
       )}
-
+      <div className="mt-4">
+        <SectionPicker section={extra.section} onChange={onSection} />
+      </div>
       <div className="mt-5 flex gap-2.5">
         <button
           type="button"
@@ -504,9 +242,7 @@ export function ExtraSheet({ extra, product, onRemove, onQuantity, onSection, on
   )
 }
 
-type ChoiceProps = { onSearch: () => void; onText: () => void; onClose: () => void }
-
-export function AddChoiceSheet({ onSearch, onText, onClose }: ChoiceProps) {
+export function AddChoiceSheet({ onSearch, onText, onClose }: { onSearch: () => void; onText: () => void; onClose: () => void }) {
   return (
     <Sheet label="Añadir a la lista" title="Añadir a la lista" onClose={onClose}>
       <div className="flex flex-col gap-2.5">
@@ -516,7 +252,7 @@ export function AddChoiceSheet({ onSearch, onText, onClose }: ChoiceProps) {
           className="flex min-h-[64px] flex-col items-start justify-center rounded-[14px] border-[1.5px] border-accent px-4 text-left"
         >
           <span className="text-[15px] font-bold text-red">Buscar en Mercadona</span>
-          <span className="text-[12.5px] text-ink-soft">Foto, formato, precio y cantidad de compra</span>
+          <span className="text-[12.5px] text-ink-soft">Foto y precio del producto</span>
         </button>
         <button
           type="button"
@@ -531,22 +267,13 @@ export function AddChoiceSheet({ onSearch, onText, onClose }: ChoiceProps) {
   )
 }
 
-type ProductExtraProps = {
+export function ProductExtraSheet({ product, title = 'Añadir producto', onSave, onClose }: {
   product: CatalogRow
-  initial?: { qty: number; unit: PurchaseUnit; section: Section } | null
   title?: string
-  onSave: (qty: number, unit: PurchaseUnit, section: Section) => void
+  onSave: (section: Section) => void
   onClose: () => void
-}
-
-export function ProductExtraSheet({ product, initial, title = 'Añadir producto', onSave, onClose }: ProductExtraProps) {
-  const defaults = defaultExtraQuantity(product)
-  const unit = initial?.unit ?? defaults.unit
-  const [qty, setQty] = useState(showNumber(initial?.qty ?? defaults.qty))
-  const [section, setSection] = useState<Section>(initial?.section ?? sectionForCategory(product.category))
-  const amount = parseQuantity(qty)
-  const valid = amount !== null && amount > 0 && (unit !== 'envases' || Number.isInteger(amount))
-
+}) {
+  const [section, setSection] = useState<Section>(sectionForCategory(product.category))
   return (
     <Sheet label={title} subtitle={product.name} title={title} onClose={onClose}>
       <div className="flex items-center gap-3 rounded-[14px] border border-[#EFE7DB] p-3">
@@ -554,42 +281,19 @@ export function ProductExtraSheet({ product, initial, title = 'Añadir producto'
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-[15px] leading-tight font-bold">{product.name}</span>
           <span className="text-[12.5px] leading-snug text-[#4A3F37]">{offerText(product)}</span>
-          <span className="text-[11.5px] text-ink-soft">
-            Precio de referencia del {shortDate(product.price_date)}
-            {product.absent_since ? ' · ya no aparece en la copia' : ''}
-          </span>
         </div>
       </div>
-      <label className="mt-3 flex flex-col gap-1 text-[12px] font-semibold text-ink-soft">
-        Cantidad que quieres comprar
-        <div className="flex items-center gap-2">
-          <input
-            inputMode={unit === 'envases' ? 'numeric' : 'decimal'}
-            value={qty}
-            onChange={(e) => setQty(e.target.value)}
-            className="h-11 w-full rounded-xl border border-[#E2D8CA] bg-card px-3 text-base font-bold text-ink outline-none focus:border-accent"
-          />
-          <span className="text-[14px] font-bold text-ink-soft">{unit === 'envases' ? 'envases' : unit}</span>
-        </div>
-      </label>
       <div className="mt-3">
         <SectionPicker section={section} onChange={setSection} />
       </div>
-      <button
-        type="button"
-        disabled={!valid}
-        onClick={() => valid && onSave(amount!, unit, section)}
-        className={`${primary} mt-4`}
-      >
+      <button type="button" onClick={() => onSave(section)} className={`${primary} mt-4`}>
         Añadir a la lista
       </button>
     </Sheet>
   )
 }
 
-type AddProps = { onAdd: (name: string, section: Section) => void; onClose: () => void }
-
-export function AddExtraSheet({ onAdd, onClose }: AddProps) {
+export function AddExtraSheet({ onAdd, onClose }: { onAdd: (name: string, section: Section) => void; onClose: () => void }) {
   const [name, setName] = useState('')
   const [section, setSection] = useState<Section>('Otros')
   const clean = name.trim().replace(/\s+/g, ' ')

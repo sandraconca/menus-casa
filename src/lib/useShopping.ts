@@ -2,18 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Slot } from '../generator'
 import { NO_DECISION, buildList, weekIssues, weekNeeds, type Decision, type DishInfo, type Extra } from '../shopping/list'
-import {
-  equivalenceKey,
-  formatFingerprint,
-  purchaseFor,
-  purchaseKey,
-  type Equivalence,
-  type ExtraPurchase,
-  type ManualPurchase,
-  type PurchaseResult,
-  type PurchaseUnit,
-} from '../shopping/purchase'
-import { chooseProduct, habitualsToApply, removeProduct, weekProductId, type Habitual } from '../shopping/products'
+import { formatFingerprint, purchaseFor, type ExtraPurchase, type PurchaseResult } from '../shopping/purchase'
+import { chooseProduct, habitualsToApply, removeProduct, type Habitual } from '../shopping/products'
 import { buildShoppingSnapshot } from '../shopping/mercadona-export'
 import { useHouseholdId } from './auth'
 import { listDishes } from './dishes'
@@ -28,14 +18,9 @@ import {
   getShoppingList,
   insertProductExtra,
   listDecisions,
-  listEquivalences,
   listExtras,
-  listPurchases,
   removeExtra,
-  removePurchase,
   saveDecision,
-  saveEquivalence,
-  savePurchase,
   setExtraBought,
   updateExtra as patchExtra,
   type ShoppingListRow,
@@ -52,10 +37,6 @@ type Data = {
   decisions: Map<string, Decision>
   extras: Extra[]
   habituals: Map<string, Habitual>
-  /** Cantidad manual por producto (la clave real lleva lista + contexto + producto). */
-  purchases: Map<string, ManualPurchase>
-  /** Equivalencias revisadas, por contexto|producto. */
-  equivalences: Map<string, Equivalence>
   /** Productos del catálogo que usa esta semana (elegidos y habituales). */
   products: Map<string, CatalogRow>
   catalog: CatalogInfo | null
@@ -67,7 +48,6 @@ type Data = {
 
 /** Comensales mientras no haya selector (se guarda en shopping_lists.diners). */
 const DEFAULT_DINERS = 2
-const r3 = (n: number) => Math.round(n * 1000) / 1000
 
 const EMPTY: Omit<Data, 'menu'> = {
   slots: [],
@@ -78,8 +58,6 @@ const EMPTY: Omit<Data, 'menu'> = {
   decisions: new Map(),
   extras: [],
   habituals: new Map(),
-  purchases: new Map(),
-  equivalences: new Map(),
   products: new Map(),
   catalog: null,
   catalogError: false,
@@ -123,9 +101,6 @@ export function useShopping(weekStart: string) {
     ])
     const decisions = list ? await listDecisions(list.id) : []
     const extras = list ? await listExtras(list.id) : []
-    // 0015 puede no estar aplicada todavía: no debe tumbar la lista que ya funcionaba.
-    const purchases = list ? await listPurchases(list.id).catch(() => []) : []
-    const equivalences = await listEquivalences(householdId).catch(() => [])
     if (seq !== loadSeq.current) return
     // Primero la lista (con lo del catálogo que ya hubiera de esta semana); el catálogo, después:
     // si no responde, supabase-js reintenta varios segundos y la lista no debe esperar.
@@ -138,8 +113,6 @@ export function useShopping(weekStart: string) {
       list,
       decisions: new Map(decisions.map(({ ingredient_id, ...d }) => [ingredient_id, d])),
       extras,
-      purchases: new Map(purchases.map((p) => [p.product_id, { qty: p.buy_qty, unit: p.buy_unit, format: p.buy_format }])),
-      equivalences: new Map(equivalences.map((e) => [equivalenceKey(e.context, e.productId), e])),
       habituals: prev?.menu?.id === saved.menu.id ? prev.habituals : new Map(),
       products: prev?.menu?.id === saved.menu.id ? prev.products : new Map(),
       catalog: prev?.catalog ?? null,
@@ -195,9 +168,6 @@ export function useShopping(weekStart: string) {
     on('household_products', hh, 'INSERT')
     on('household_products', hh, 'UPDATE')
     onDelete('household_products')
-    on('product_equivalences', hh, 'INSERT')
-    on('product_equivalences', hh, 'UPDATE')
-    onDelete('product_equivalences')
     if (menuId) {
       on('menu_slots', `menu_id=eq.${menuId}`, 'INSERT')
       on('menu_slots', `menu_id=eq.${menuId}`, 'UPDATE')
@@ -210,9 +180,6 @@ export function useShopping(weekStart: string) {
       on('shopping_list_extras', `list_id=eq.${listId}`, 'INSERT')
       on('shopping_list_extras', `list_id=eq.${listId}`, 'UPDATE')
       onDelete('shopping_list_extras')
-      on('shopping_purchases', `list_id=eq.${listId}`, 'INSERT')
-      on('shopping_purchases', `list_id=eq.${listId}`, 'UPDATE')
-      onDelete('shopping_purchases')
     }
     channel.subscribe()
     const onVisible = () => document.visibilityState === 'visible' && later()
@@ -281,9 +248,7 @@ export function useShopping(weekStart: string) {
     (ingredientId: string, product: CatalogRow, asHabitual: boolean) => {
       const d = dataRef.current
       if (!d) return
-      const oldId = weekProductId(d.decisions.get(ingredientId))
       const patch = chooseProduct(d.decisions.get(ingredientId) ?? NO_DECISION, product.id)
-      const oldContext = oldId ? (d.products.get(oldId)?.context ?? CATALOG_CONTEXT) : null
       save(
         (x) => {
           const next = patchDecision(x, ingredientId, patch)
@@ -291,13 +256,11 @@ export function useShopping(weekStart: string) {
           const habituals = asHabitual
             ? new Map(x.habituals).set(ingredientId, { ingredient_id: ingredientId, product_id: product.id, piece_grams: x.habituals.get(ingredientId)?.piece_grams ?? null })
             : x.habituals
-          const purchases = oldId && oldId !== product.id ? new Map([...x.purchases].filter(([id]) => id !== oldId)) : x.purchases
-          return { ...next, products, habituals, purchases }
+          return { ...next, products, habituals }
         },
         async (list) => {
           await saveDecision(householdId, list.id, ingredientId, patch)
           if (asHabitual) await saveHabitual(householdId, ingredientId, product.id)
-          if (oldId && oldId !== product.id && oldContext) await removePurchase(list.id, oldContext, oldId)
         },
       )
     },
@@ -306,64 +269,12 @@ export function useShopping(weekStart: string) {
 
   const dropProduct = useCallback(
     (ingredientId: string) => {
-      const d = dataRef.current
-      const oldId = d ? weekProductId(d.decisions.get(ingredientId)) : null
-      const context = oldId ? (d?.products.get(oldId)?.context ?? CATALOG_CONTEXT) : CATALOG_CONTEXT
       const patch = removeProduct()
       save(
-        (x) => {
-          const purchases = oldId ? new Map([...x.purchases].filter(([id]) => id !== oldId)) : x.purchases
-          return { ...patchDecision(x, ingredientId, patch), purchases }
-        },
+        (x) => patchDecision(x, ingredientId, patch),
         async (list) => {
           await saveDecision(householdId, list.id, ingredientId, patch)
-          if (oldId) await removePurchase(list.id, context, oldId)
         },
-      )
-    },
-    [save, householdId],
-  )
-
-  /** Cantidad final editada de un producto; `qty` en envases o en la base del producto. */
-  const setManualPurchase = useCallback(
-    (productId: string, qty: number, unit: PurchaseUnit) => {
-      const d = dataRef.current
-      const product = d?.products.get(productId)
-      if (!d || !product) return
-      const manual: ManualPurchase = { qty, unit, format: formatFingerprint(product) }
-      save(
-        (x) => ({ ...x, purchases: new Map(x.purchases).set(productId, manual) }),
-        (list) => savePurchase(householdId, list.id, product.context, productId, manual),
-      )
-    },
-    [save, householdId],
-  )
-
-  const resetManualPurchase = useCallback(
-    (productId: string) => {
-      const d = dataRef.current
-      const context = d?.products.get(productId)?.context ?? CATALOG_CONTEXT
-      save(
-        (x) => {
-          const purchases = new Map(x.purchases)
-          purchases.delete(productId)
-          return { ...x, purchases }
-        },
-        (list) => removePurchase(list.id, context, productId),
-      )
-    },
-    [save],
-  )
-
-  const addEquivalence = useCallback(
-    (productId: string, pieceGrams: number) => {
-      const d = dataRef.current
-      const product = d?.products.get(productId)
-      if (!d || !product || !(pieceGrams > 0)) return
-      const eq: Equivalence = { productId, context: product.context, format: formatFingerprint(product), pieceGrams }
-      save(
-        (x) => ({ ...x, equivalences: new Map(x.equivalences).set(equivalenceKey(eq.context, productId), eq) }),
-        () => saveEquivalence(householdId, eq),
       )
     },
     [save, householdId],
@@ -394,21 +305,9 @@ export function useShopping(weekStart: string) {
     [save, householdId],
   )
 
-  /** Añade un producto del catálogo como compra extra; si ya está, acumula cantidad. */
+  /** Añade un producto del catálogo como compra extra, sin cantidad. */
   const addProductExtra = useCallback(
-    (product: CatalogRow, qty: number, unit: PurchaseUnit, section: Section) => {
-      const d = dataRef.current
-      if (!d || !(qty > 0)) return
-      const format = formatFingerprint(product)
-      const existing = d.extras.find((e) => e.product_id === product.id)
-      if (existing) {
-        const nextQty = r3((existing.buy_qty ?? 0) + qty)
-        save(
-          (x) => ({ ...x, extras: x.extras.map((e) => (e.id === existing.id ? { ...e, buy_qty: nextQty, buy_unit: unit, buy_format: format, section } : e)) }),
-          () => patchExtra(existing.id, { buy_qty: nextQty, buy_unit: unit, buy_format: format, section }),
-        )
-        return
-      }
+    (product: CatalogRow, section: Section) => {
       const temp: Extra = {
         id: `nuevo-${Date.now()}`,
         name: product.name,
@@ -416,9 +315,9 @@ export function useShopping(weekStart: string) {
         bought: false,
         product_id: product.id,
         context: product.context,
-        buy_qty: qty,
-        buy_unit: unit,
-        buy_format: format,
+        buy_qty: 1,
+        buy_unit: 'envases',
+        buy_format: formatFingerprint(product),
         bought_qty: null,
       }
       save(
@@ -429,26 +328,15 @@ export function useShopping(weekStart: string) {
             section,
             productId: product.id,
             context: product.context,
-            qty,
-            unit,
-            format,
+            qty: 1,
+            unit: 'envases',
+            format: formatFingerprint(product),
           })
           setData((x) => (x ? { ...x, extras: x.extras.map((e) => (e.id === temp.id ? extra : e)) } : x))
         },
       )
     },
     [save, householdId],
-  )
-
-  const setExtraQuantity = useCallback(
-    (extra: Extra, qty: number) => {
-      if (!(qty > 0)) return
-      save(
-        (d) => ({ ...d, extras: d.extras.map((e) => (e.id === extra.id ? { ...e, buy_qty: qty } : e)) }),
-        () => patchExtra(extra.id, { buy_qty: qty }),
-      )
-    },
-    [save],
   )
 
   const setExtraSection = useCallback(
@@ -460,35 +348,15 @@ export function useShopping(weekStart: string) {
     [save],
   )
 
-  /** Convierte un texto libre en producto o cambia el producto, acumulando si ya existía. */
+  /** Convierte un texto libre en producto o cambia el producto, sin cantidad. */
   const setExtraProduct = useCallback(
-    (extra: Extra, product: CatalogRow, qty: number, unit: PurchaseUnit, section: Section) => {
-      const d = dataRef.current
-      if (!d || !(qty > 0)) return
-      const format = formatFingerprint(product)
-      const other = d.extras.find((e) => e.product_id === product.id && e.id !== extra.id)
-      if (other) {
-        const nextQty = r3((other.buy_qty ?? 0) + qty)
-        save(
-          (x) => ({
-            ...x,
-            extras: x.extras
-              .filter((e) => e.id !== extra.id)
-              .map((e) => (e.id === other.id ? { ...e, buy_qty: nextQty, buy_unit: unit, buy_format: format, section } : e)),
-          }),
-          async () => {
-            await patchExtra(other.id, { buy_qty: nextQty, buy_unit: unit, buy_format: format, section })
-            await removeExtra(extra.id)
-          },
-        )
-        return
-      }
+    (extra: Extra, product: CatalogRow, section: Section) => {
       save(
         (x) => ({
           ...x,
           extras: x.extras.map((e) =>
             e.id === extra.id
-              ? { ...e, name: product.name, section, product_id: product.id, context: product.context, buy_qty: qty, buy_unit: unit, buy_format: format, bought: false, bought_qty: null }
+              ? { ...e, name: product.name, section, product_id: product.id, context: product.context, buy_qty: 1, buy_unit: 'envases', buy_format: formatFingerprint(product), bought: false, bought_qty: null }
               : e,
           ),
         }),
@@ -498,9 +366,9 @@ export function useShopping(weekStart: string) {
             section,
             product_id: product.id,
             context: product.context,
-            buy_qty: qty,
-            buy_unit: unit,
-            buy_format: format,
+            buy_qty: 1,
+            buy_unit: 'envases',
+            buy_format: formatFingerprint(product),
             bought: false,
             bought_qty: null,
           }),
@@ -533,24 +401,17 @@ export function useShopping(weekStart: string) {
     if (!data?.menu) return null
     const diners = data.list?.diners ?? DEFAULT_DINERS
     const needs = weekNeeds(data.slots, data.dishes, data.links, data.ingredients, diners)
-    const listId = data.list?.id ?? 'sin-lista'
-    const manual = new Map<string, ManualPurchase>()
-    for (const [productId, m] of data.purchases) manual.set(purchaseKey(listId, CATALOG_CONTEXT, productId), m)
     const extraPurchases: ExtraPurchase[] = []
     for (const e of data.extras) {
-      if (!e.product_id || e.buy_qty === null || !e.buy_unit || !e.buy_format) continue
+      if (!e.product_id || e.bought) continue
       const product = data.products.get(e.product_id)
       if (!product) continue
-      extraPurchases.push({ id: e.id, name: e.name, section: e.section, product, qty: e.buy_qty, unit: e.buy_unit, format: e.buy_format })
+      extraPurchases.push({ id: e.id, name: e.name, section: e.section, product })
     }
     const purchase: PurchaseResult = purchaseFor({
-      listId,
-      context: CATALOG_CONTEXT,
       needs,
       decisions: data.decisions,
       products: data.products,
-      equivalences: data.equivalences,
-      manual,
       extras: extraPurchases,
     })
     return {
@@ -593,8 +454,6 @@ export function useShopping(weekStart: string) {
     list: computed?.list,
     listId: data?.list?.id ?? null,
     purchase: computed?.purchase ?? null,
-    purchases: data?.purchases ?? new Map<string, ManualPurchase>(),
-    equivalences: data?.equivalences ?? new Map<string, Equivalence>(),
     saving,
     lastSavedAt,
     products: data?.products ?? new Map<string, CatalogRow>(),
@@ -605,12 +464,8 @@ export function useShopping(weekStart: string) {
     decide,
     pickProduct,
     dropProduct,
-    setManualPurchase,
-    resetManualPurchase,
-    addEquivalence,
     addExtra,
     addProductExtra,
-    setExtraQuantity,
     setExtraSection,
     setExtraProduct,
     toggleExtra,
@@ -628,8 +483,8 @@ export function useShopping(weekStart: string) {
         needs: computed.needs,
         decisions: data.decisions,
         products: new Map(data.products),
-        manual: data.purchases,
-        equivalences: data.equivalences,
+        manual: new Map(),
+        equivalences: new Map(),
         extras: data.extras,
       })
     },

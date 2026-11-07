@@ -6,7 +6,6 @@ import { createClient } from '@supabase/supabase-js'
 import { buildMercadonaProposal } from '../../src/shopping/mercadona-proposal'
 import { bodyForSelection, selectProposal } from '../../src/shopping/mercadona-selection'
 import { weekNeeds } from '../../src/shopping/list'
-import { equivalenceKey, purchaseKey } from '../../src/shopping/purchase'
 import type { CatalogProduct } from '../../src/mercadona/adapter'
 import { adaptProduct } from '../../src/mercadona/adapter'
 import { getCart, getCurrentProduct, refreshSession } from '../../scripts/mercadona/client.mjs'
@@ -164,8 +163,6 @@ type LinkRow = { dish_id: string; ingredient_id: string; quantity: number | null
 type IngredientRow = { id: string; name: string; name_norm: string; section: string; is_basic: boolean; aliases: string[] }
 type DecisionRow = Record<string, unknown> & { ingredient_id: string }
 type ExtraRow = Record<string, unknown> & { product_id: string | null }
-type PurchaseRow = { product_id: string; buy_qty: number; buy_unit: string; buy_format: string; context: string }
-type EquivalenceRow = { product_id: string; context: string; format: string; piece_grams: number }
 
 export async function loadGordiContext(householdId: string, weekStart: string, db: ReturnType<typeof adminClient>) {
   const { data: menu, error: menuError } = await db
@@ -184,11 +181,9 @@ export async function loadGordiContext(householdId: string, weekStart: string, d
     db.from('shopping_lists').select('id,menu_id,diners').eq('menu_id', menu.id).maybeSingle(),
   ])
   if (!list) throw new HttpError(404, 'NO_LIST', 'La lista de esa semana aún no existe.')
-  const [{ data: decisions }, { data: extras }, { data: purchases }, { data: equivalences }] = await Promise.all([
+  const [{ data: decisions }, { data: extras }] = await Promise.all([
     db.from('shopping_list_ingredients').select('*').eq('list_id', list.id),
     db.from('shopping_list_extras').select('*').eq('list_id', list.id),
-    db.from('shopping_purchases').select('*').eq('list_id', list.id),
-    db.from('product_equivalences').select('*').eq('household_id', householdId),
   ])
   if (!slots || !dishes || !links || !ingredients) throw new HttpError(500, 'LIST_DATA', 'Faltan datos de la lista.')
 
@@ -214,40 +209,21 @@ export async function loadGordiContext(householdId: string, weekStart: string, d
   const productIds = [
     ...[...decisionMap.values()].flatMap((d: { product_id?: string | null }) => (d.product_id ? [d.product_id] : [])),
     ...extraRows.flatMap((e) => (e.product_id ? [e.product_id] : [])),
-    ...((purchases as PurchaseRow[]) ?? []).map((p) => p.product_id),
   ]
   if (productIds.length) {
     const { data: catalog } = await db.from('catalog_products').select('*').in('id', [...new Set(productIds)])
     for (const row of catalog ?? []) productsById.set(String((row as { id: string }).id), row as CatalogProduct)
   }
-  const manual = new Map(
-    ((purchases as PurchaseRow[]) ?? []).map((p) => [
-      purchaseKey(list.id, p.context, p.product_id),
-      { qty: Number(p.buy_qty), unit: p.buy_unit as never, format: p.buy_format },
-    ]),
-  )
-  const equivalenceMap = new Map(
-    ((equivalences as EquivalenceRow[]) ?? []).map((e) => [
-      equivalenceKey(e.context, e.product_id),
-      { productId: e.product_id, context: e.context, format: e.format, pieceGrams: Number(e.piece_grams) },
-    ]),
-  )
   const extraPurchases = extraRows.flatMap((e) => {
-    if (!e.product_id || !(Number(e.buy_qty) > 0) || !e.buy_unit || !e.buy_format) return []
+    if (!e.product_id) return []
     const product = productsById.get(e.product_id)
-    return product
-      ? [{ id: String(e.id), name: String(e.name), section: String(e.section), product, qty: Number(e.buy_qty), unit: e.buy_unit as never, format: String(e.buy_format) }]
-      : []
+    return product ? [{ id: String(e.id), name: String(e.name), section: String(e.section), product }] : []
   })
-  const boughtExtraIds = new Set(
-    extraRows
-      .filter((e) => e.bought && e.buy_qty !== null && e.bought_qty !== null && Number(e.buy_qty) <= Number(e.bought_qty))
-      .map((e) => String(e.id)),
-  )
+  const boughtExtraIds = new Set(extraRows.filter((e) => Boolean(e.bought)).map((e) => String(e.id)))
   const pendingExtras = extraRows
     .filter((e) => !e.product_id || !(Number(e.buy_qty) > 0) || !e.buy_unit || !e.buy_format)
     .map((e) => ({ name: String(e.name), reason: 'extra manual sin producto de Mercadona asociado' }))
-  return { menu, list, needs, decisions: decisionMap, products: productsById, manual, equivalences: equivalenceMap, extras: extraPurchases, boughtExtraIds, pendingExtras }
+  return { menu, list, needs, decisions: decisionMap, products: productsById, extras: extraPurchases, boughtExtraIds, pendingExtras }
 }
 
 async function currentProductsFor(auth: { accessToken: string; customerId: string }, productIds: string[], imported: Map<string, CatalogProduct>) {
@@ -315,8 +291,6 @@ export async function buildCloudProposal(
     decisions: context.decisions,
     products: context.products,
     currentProducts,
-    manual: context.manual,
-    equivalences: context.equivalences,
     extras: context.extras,
     boughtExtraIds: context.boughtExtraIds,
     pendingExtras: context.pendingExtras,

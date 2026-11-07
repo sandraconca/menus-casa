@@ -117,488 +117,36 @@ function lineOf(need, decision = NO_DECISION) {
 		boughtStale: decision.bought && grew
 	};
 }
-// src/shopping/products.ts
-/** Producto de la línea esta semana (null también si se quitó). */
-var weekProductId = (d) => d && (d.product_state === "habitual" || d.product_state === "elegido") ? d.product_id : null;
 // src/shopping/purchase.ts
 var r3$1 = (n) => Math.round(n * 1e3) / 1e3;
-var ceil = (n) => Math.ceil(n - 1e-9);
-/** Huella del formato: si cambia, las equivalencias y cantidades manuales dejan de valer. */
-function formatFingerprint(p) {
-	return [
-		p.packaging,
-		p.selling_method,
-		p.size,
-		p.size_format,
-		p.approx_size,
-		p.is_pack,
-		p.pack_size,
-		p.total_units,
-		p.drained_weight,
-		p.usable_qty,
-		p.usable_unit,
-		p.usable_basis
-	].join("|");
-}
-var purchaseKey = (listId, context, productId) => `${listId}|${context}|${productId}`;
-var equivalenceKey = (context, productId) => `${context}|${productId}`;
-function baseUnit(p) {
-	if (p.usable_unit) return p.usable_unit;
-	const f = (p.size_format ?? "").toLowerCase();
-	if (f === "kg" || f === "g") return "g";
-	if (f === "l" || f === "ml") return "ml";
-	if (f === "ud") return "ud";
-	return null;
-}
-function sizeToBase(value, format, unit) {
-	if (value === null || value === void 0) return null;
-	switch ((format ?? "").toLowerCase()) {
-		case "kg": return unit === "g" ? r3$1(value * 1e3) : null;
-		case "l": return unit === "ml" ? r3$1(value * 1e3) : null;
-		case "g": return unit === "g" ? value : null;
-		case "ml": return unit === "ml" ? value : null;
-		case "ud": return unit === "ud" ? value : null;
-		default: return null;
-	}
-}
-function convert(amount, p, eq) {
-	const base = baseUnit(p);
-	if (!base) return { error: "No se sabe en qué unidad se aprovecha el producto" };
-	if (p.selling_method === "envase" && (p.usable_qty === null || p.usable_qty <= 0)) return { error: "El envase no dice cuánto se aprovecha" };
-	const approximate = p.approx_size || p.usable_basis === "aproximado";
-	if (amount.unit === base) return {
-		qty: amount.quantity,
-		unit: base,
-		approximate,
-		basis: p.usable_basis
-	};
-	const validEq = eq !== void 0 && eq.productId === p.id && eq.context === p.context && eq.format === formatFingerprint(p) && eq.pieceGrams > 0;
-	if (amount.unit === "ud" && (base === "g" || base === "ml")) {
-		if (!validEq) return { error: "Falta la equivalencia revisada 1 ud ≈ X g para este producto" };
-		return {
-			qty: r3$1(amount.quantity * eq.pieceGrams),
-			unit: base,
-			approximate: true,
-			basis: p.usable_basis
-		};
-	}
-	if ((amount.unit === "g" || amount.unit === "ml") && base === "ud") {
-		if (!validEq) return { error: "Falta la equivalencia revisada X g ≈ 1 ud para este producto" };
-		return {
-			qty: r3$1(amount.quantity / eq.pieceGrams),
-			unit: base,
-			approximate: true,
-			basis: p.usable_basis
-		};
-	}
-	return { error: `No se puede pasar ${amount.unit} a ${base} sin una equivalencia revisada` };
-}
-function granelCost(p, qty, unit) {
-	const price = p.bulk_price ?? p.reference_price;
-	if (price === null) return null;
-	const per = (p.size_format ?? p.reference_unit ?? "").toLowerCase();
-	if (unit === "g" && per === "kg") return r3$1(qty / 1e3 * price);
-	if (unit === "ml" && per === "l") return r3$1(qty / 1e3 * price);
-	if (unit === "g" && per === "g") return r3$1(qty * price);
-	if (unit === "ml" && per === "ml") return r3$1(qty * price);
-	if (unit === "ud" && per === "ud") return r3$1(qty * price);
-	return null;
-}
-function autoNumbers(g) {
-	const p = g.product;
-	if (!g.unit) return {
-		ok: false,
-		error: "No se puede calcular la unidad de compra"
-	};
+/**
+* Una unidad de venta: envase = 1; granel = mínimo que permite la tienda.
+* El coste es el de esa cantidad, no una estimación de la receta.
+*/
+function oneSaleUnit(p) {
 	if (p.selling_method === "granel") {
-		const step = sizeToBase(p.step, p.size_format, g.unit);
-		if (!step || step <= 0) return {
-			ok: false,
-			error: "No se sabe el paso de venta a granel"
+		const quantity = p.min_amount && p.min_amount > 0 ? p.min_amount : p.step && p.step > 0 ? p.step : 1;
+		const price = p.bulk_price ?? p.reference_price;
+		if (price === null) return {
+			quantity,
+			cost: null,
+			price: null
 		};
-		const min = sizeToBase(p.min_amount, p.size_format, g.unit) ?? 0;
-		const units = g.pending > 0 ? ceil(g.pending / step) : 0;
-		const purchaseQty = g.pending > 0 ? r3$1(Math.max(min, units * step)) : 0;
+		const per = (p.size_format ?? p.reference_unit ?? "").toLowerCase();
 		return {
-			ok: true,
-			numbers: {
-				packages: null,
-				purchaseQty,
-				leftover: r3$1(purchaseQty - g.pending),
-				cost: granelCost(p, purchaseQty, g.unit),
-				approximate: true
-			}
+			quantity,
+			cost: per === "g" || per === "ml" ? r3$1(quantity / 1e3 * price) : r3$1(quantity * price),
+			price
 		};
 	}
-	if (p.usable_qty === null || p.usable_qty <= 0) return {
-		ok: false,
-		error: "El envase no dice cuánto se aprovecha"
-	};
-	const packages = g.pending > 0 ? ceil(g.pending / p.usable_qty) : 0;
-	const purchaseQty = r3$1(packages * p.usable_qty);
 	return {
-		ok: true,
-		numbers: {
-			packages,
-			purchaseQty,
-			leftover: r3$1(purchaseQty - g.pending),
-			cost: p.pack_price === null ? null : r3$1(packages * p.pack_price),
-			approximate: p.approx_size || p.usable_basis === "aproximado" || g.approximate
-		}
-	};
-}
-function manualNumbers(g, m) {
-	const p = g.product;
-	if (!(m.qty > 0)) return {
-		ok: false,
-		error: "La cantidad de compra debe ser mayor que cero"
-	};
-	if (m.unit === "envases") {
-		if (!Number.isInteger(m.qty)) return {
-			ok: false,
-			error: "Los envases tienen que ser un número entero"
-		};
-		if (p.selling_method !== "envase" || p.usable_qty === null || p.usable_qty <= 0) return {
-			ok: false,
-			error: "Este producto no se compra por envases"
-		};
-		const purchaseQty = r3$1(m.qty * p.usable_qty);
-		return {
-			ok: true,
-			numbers: {
-				packages: m.qty,
-				purchaseQty,
-				leftover: r3$1(purchaseQty - g.pending),
-				cost: p.pack_price === null ? null : r3$1(m.qty * p.pack_price),
-				approximate: p.approx_size || p.usable_basis === "aproximado" || g.approximate
-			}
-		};
-	}
-	if (p.selling_method === "granel" && m.unit === g.unit) return {
-		ok: true,
-		numbers: {
-			packages: null,
-			purchaseQty: m.qty,
-			leftover: r3$1(m.qty - g.pending),
-			cost: granelCost(p, m.qty, m.unit),
-			approximate: true
-		}
-	};
-	return {
-		ok: false,
-		error: "La cantidad manual no encaja con la forma de venta del producto"
-	};
-}
-function extraNumbers(p, qty, unit) {
-	if (!(qty > 0)) return {
-		ok: false,
-		error: "La cantidad añadida debe ser mayor que cero"
-	};
-	const base = baseUnit(p);
-	if (!base) return {
-		ok: false,
-		error: "No se sabe en qué unidad se compra el producto"
-	};
-	if (p.selling_method === "granel") {
-		if (unit !== base) return {
-			ok: false,
-			error: `A granel, la cantidad se indica en ${base}`
-		};
-		const step = sizeToBase(p.step, p.size_format, base);
-		const min = sizeToBase(p.min_amount, p.size_format, base) ?? 0;
-		const purchaseQty = step && step > 0 ? r3$1(Math.max(min, ceil(qty / step) * step)) : qty;
-		const cost = granelCost(p, purchaseQty, base);
-		return {
-			ok: true,
-			base: purchaseQty,
-			packages: 0,
-			cost,
-			approximate: true,
-			item: {
-				id: "",
-				name: p.name,
-				qty,
-				unit,
-				packages: null,
-				purchaseQty,
-				cost,
-				approximate: true
-			}
-		};
-	}
-	if (unit !== "envases") return {
-		ok: false,
-		error: "Para un envase fijo, la cantidad se indica en envases"
-	};
-	if (!Number.isInteger(qty)) return {
-		ok: false,
-		error: "Los envases tienen que ser un número entero"
-	};
-	if (p.usable_qty === null || p.usable_qty <= 0) return {
-		ok: false,
-		error: "El envase no dice cuánto se aprovecha"
-	};
-	const purchaseQty = r3$1(qty * p.usable_qty);
-	return {
-		ok: true,
-		base: purchaseQty,
-		packages: qty,
-		cost: p.pack_price === null ? null : r3$1(qty * p.pack_price),
-		approximate: p.approx_size || p.usable_basis === "aproximado",
-		item: {
-			id: "",
-			name: p.name,
-			qty,
-			unit,
-			packages: qty,
-			purchaseQty,
-			cost: p.pack_price === null ? null : r3$1(qty * p.pack_price),
-			approximate: p.approx_size || p.usable_basis === "aproximado"
-		}
-	};
-}
-function lineOfGroup(g, input) {
-	const reasons = [...g.reasons];
-	let review = g.blocked;
-	let manual = false;
-	let menuNumbers = null;
-	if (g.origins.length === 0) menuNumbers = g.blocked ? null : {
-		packages: 0,
-		purchaseQty: 0,
-		leftover: 0,
-		cost: 0,
-		approximate: false
-	};
-	else if (!g.blocked) {
-		const auto = autoNumbers(g);
-		if (!auto.ok) {
-			review = true;
-			reasons.push(auto.error);
-		} else menuNumbers = auto.numbers;
-	}
-	if (g.origins.length > 0 && menuNumbers) {
-		const m = input.manual.get(purchaseKey(input.listId, input.context, g.product.id));
-		if (m) {
-			if (m.format !== formatFingerprint(g.product)) {
-				review = true;
-				reasons.push("El formato del producto cambió; se vuelve al cálculo automático");
-			} else {
-				const mm = manualNumbers(g, m);
-				if (!mm.ok) {
-					review = true;
-					reasons.push(mm.error);
-				} else {
-					menuNumbers = mm.numbers;
-					manual = true;
-					if (menuNumbers.purchaseQty !== null && menuNumbers.purchaseQty < g.pending) reasons.push("Compráis menos de lo necesario");
-				}
-			}
-		}
-	}
-	let numbers = null;
-	if (menuNumbers) {
-		if (g.product.selling_method === "granel") {
-			const qty = r3$1((menuNumbers.purchaseQty ?? 0) + g.extraBase);
-			numbers = {
-				packages: null,
-				purchaseQty: qty,
-				leftover: r3$1(qty - g.pending - g.extraBase),
-				cost: granelCost(g.product, qty, g.unit ?? "g"),
-				approximate: true
-			};
-		} else if (g.product.usable_qty !== null && g.product.usable_qty > 0) {
-			const packages = (menuNumbers.packages ?? 0) + g.extraPackages;
-			const purchaseQty = r3$1(packages * g.product.usable_qty);
-			numbers = {
-				packages,
-				purchaseQty,
-				leftover: r3$1(purchaseQty - g.pending - g.extraBase),
-				cost: g.product.pack_price === null ? null : r3$1(packages * g.product.pack_price),
-				approximate: menuNumbers.approximate || g.extras.some((e) => e.approximate)
-			};
-		} else {
-			review = true;
-			reasons.push("El envase no dice cuánto se aprovecha");
-		}
-	}
-	if (!numbers) review = true;
-	const status = review ? "review" : manual ? "manual" : "auto";
-	return {
-		product: g.product,
-		origins: g.origins,
-		unit: g.unit ?? "g",
-		pending: g.pending,
-		packages: numbers?.packages ?? null,
-		purchaseQty: numbers?.purchaseQty ?? null,
-		leftover: numbers?.leftover ?? null,
-		cost: numbers?.cost ?? null,
-		pricePending: numbers === null || numbers.cost === null,
-		approximate: numbers?.approximate ?? false,
-		basis: g.basis,
-		manual,
-		status,
-		reasons: [...new Set(reasons)],
-		priceDate: g.product.price_date,
-		menu: {
-			packages: menuNumbers?.packages ?? null,
-			purchaseQty: menuNumbers?.purchaseQty ?? null,
-			cost: menuNumbers?.cost ?? null
-		},
-		extras: g.extras,
-		extraPurchaseQty: g.extraBase,
-		extraCost: g.extraCost
-	};
-}
-function purchaseFor(input) {
-	const groups = /* @__PURE__ */ new Map();
-	const unassigned = [];
-	for (const need of input.needs) {
-		const decision = input.decisions.get(need.ingredient.id) ?? NO_DECISION;
-		if (decision.excluded) continue;
-		if (need.ingredient.is_basic && !decision.wanted) continue;
-		const productId = weekProductId(decision);
-		const line = lineOf(need, decision);
-		if (!line.toBuy) continue;
-		if (!productId) {
-			unassigned.push({
-				ingredientId: need.ingredient.id,
-				ingredientName: need.ingredient.name,
-				pending: line.pending,
-				reasons: ["Sin producto elegido"]
-			});
-			continue;
-		}
-		const product = input.products.get(productId);
-		if (!product) {
-			unassigned.push({
-				ingredientId: need.ingredient.id,
-				ingredientName: need.ingredient.name,
-				pending: line.pending,
-				reasons: ["El producto ya no está en el catálogo"]
-			});
-			continue;
-		}
-		let g = groups.get(productId);
-		if (!g) {
-			g = {
-				product,
-				unit: null,
-				pending: 0,
-				approximate: false,
-				basis: product.usable_basis,
-				blocked: false,
-				reasons: [],
-				origins: [],
-				extras: [],
-				extraBase: 0,
-				extraPackages: 0,
-				extraCost: 0
-			};
-			groups.set(productId, g);
-		}
-		g.origins.push({
-			ingredientId: need.ingredient.id,
-			ingredientName: need.ingredient.name,
-			needed: need.amounts,
-			have: {
-				mode: line.have,
-				qty: decision.have_qty,
-				unit: decision.have_unit,
-				all: decision.have_all
-			},
-			pending: line.pending,
-			sources: need.sources
-		});
-		if (product.context !== input.context) {
-			g.blocked = true;
-			g.reasons.push("El producto es de otro contexto de catálogo");
-		}
-		if (need.toTaste) {
-			g.blocked = true;
-			g.reasons.push("Cantidad al gusto: hay que revisarla");
-		}
-		for (const amount of line.pending) {
-			const c = convert(amount, product, input.equivalences.get(equivalenceKey(input.context, productId)));
-			if ("error" in c) {
-				g.blocked = true;
-				g.reasons.push(c.error);
-				continue;
-			}
-			if (g.unit && g.unit !== c.unit) {
-				g.blocked = true;
-				g.reasons.push("Unidades incompatibles en el mismo producto");
-				continue;
-			}
-			g.unit = c.unit;
-			g.pending = r3$1(g.pending + c.qty);
-			g.approximate ||= c.approximate;
-			g.basis ||= c.basis;
-		}
-	}
-	for (const extra of input.extras ?? []) {
-		const product = extra.product;
-		let g = groups.get(product.id);
-		if (!g) {
-			g = {
-				product,
-				unit: null,
-				pending: 0,
-				approximate: false,
-				basis: product.usable_basis,
-				blocked: false,
-				reasons: [],
-				origins: [],
-				extras: [],
-				extraBase: 0,
-				extraPackages: 0,
-				extraCost: 0
-			};
-			groups.set(product.id, g);
-		}
-		if (product.context !== input.context) {
-			g.blocked = true;
-			g.reasons.push("El producto añadido es de otro contexto de catálogo");
-		}
-		if (extra.format !== formatFingerprint(product)) {
-			g.blocked = true;
-			g.reasons.push("El formato del producto añadido cambió; revisad la cantidad");
-			continue;
-		}
-		const n = extraNumbers(product, extra.qty, extra.unit);
-		if (!n.ok) {
-			g.blocked = true;
-			g.reasons.push(n.error);
-			continue;
-		}
-		const base = baseUnit(product);
-		if (base && g.unit && g.unit !== base) {
-			g.blocked = true;
-			g.reasons.push("Unidades incompatibles en el mismo producto");
-			continue;
-		}
-		if (base) g.unit = base;
-		g.extraBase = r3$1(g.extraBase + n.base);
-		g.extraPackages += n.packages;
-		g.extraCost = g.extraCost === null || n.cost === null ? null : r3$1(g.extraCost + n.cost);
-		g.extras.push({
-			...n.item,
-			id: extra.id,
-			name: extra.name
-		});
-	}
-	const lines = [...groups.values()].map((g) => lineOfGroup(g, input));
-	return {
-		lines,
-		unassigned,
-		totalKnown: r3$1(lines.reduce((n, l) => n + (l.cost ?? 0), 0)),
-		pendingPriceCount: lines.filter((l) => l.purchaseQty !== null && l.cost === null).length,
-		reviewCount: lines.filter((l) => l.status === "review").length,
-		priceDates: [...new Set(lines.map((l) => l.priceDate))].sort()
+		quantity: 1,
+		cost: p.pack_price,
+		price: p.pack_price
 	};
 }
 // src/shopping/mercadona-proposal.ts
 var r3 = (n) => Math.round(n * 1e3) / 1e3;
-/** Huella estable de 16 hex; no es una firma criptográfica, sirve para invalidar propuestas. */
 function fingerprint(value) {
 	const text = JSON.stringify(value);
 	let a = 2166136261;
@@ -612,199 +160,157 @@ function fingerprint(value) {
 	}
 	return (a >>> 0).toString(16).padStart(8, "0") + (b >>> 0).toString(16).padStart(8, "0");
 }
-var quantityText = (amounts) => amounts.length ? amounts.map((a) => `${a.quantity} ${a.unit}`).join(" + ") : "cantidad no disponible";
 var formatOf = (p) => {
 	return [p.packaging, p.size !== null && p.size_format !== null ? `${p.size} ${p.size_format}` : null].filter(Boolean).join(" · ") || "formato sin especificar";
 };
-var cartProductName = (line) => line.product.name?.trim() || line.product.id;
-function activeNeeds(input) {
-	const out = [];
-	const bought = [];
-	const decisions = new Map(input.decisions);
-	for (const need of input.needs) {
-		const decision = decisions.get(need.ingredient.id) ?? NO_DECISION;
-		if (decision.excluded) continue;
-		if (need.ingredient.is_basic && !decision.wanted) continue;
-		const line = lineOf(need, decision);
-		if (!decision.bought) {
-			out.push(need);
-			continue;
-		}
-		if (!line.boughtStale) {
-			bought.push({
-				ingredientId: need.ingredient.id,
-				name: need.ingredient.name,
-				quantity: quantityText(line.pending)
-			});
-			continue;
-		}
-		const coveredAmounts = decision.bought_amounts && decision.bought_amounts.length > 0 ? decision.bought_amounts : line.single && decision.bought_qty !== null ? [{
-			unit: line.single.unit,
-			quantity: decision.bought_qty
-		}] : [];
-		const remaining = line.pending.map((amount) => {
-			const covered = coveredAmounts.filter((b) => b.unit === amount.unit).reduce((n, b) => n + b.quantity, 0);
-			return {
-				unit: amount.unit,
-				quantity: Math.max(0, Math.round((amount.quantity - covered) * 1e3) / 1e3)
-			};
-		}).filter((amount) => amount.quantity > 0);
-		if (remaining.length === 0) {
-			bought.push({
-				ingredientId: need.ingredient.id,
-				name: need.ingredient.name,
-				quantity: quantityText(line.pending)
-			});
-			continue;
-		}
-		out.push({
-			...need,
-			amounts: remaining,
-			toTaste: false
-		});
-		decisions.set(need.ingredient.id, {
-			...decision,
-			bought: false,
-			bought_qty: null,
-			bought_amounts: null
-		});
-	}
-	return {
-		needs: out,
-		decisions,
-		bought
-	};
-}
-function cartTotal(cart, lines) {
+var cartTotal = (cart) => {
 	const summary = cart.summary?.total;
 	if (typeof summary === "number" && Number.isFinite(summary)) return summary;
 	let total = 0;
-	for (const line of lines) {
+	for (const line of cart.lines) {
 		if (typeof line.product.price !== "number" || !Number.isFinite(line.product.price)) return null;
 		total += line.product.price * line.quantity;
 	}
 	return r3(total);
-}
+};
 /**
-* Construye la propuesta. Devuelve también una huella que incluye cuenta, carrito,
-* versión, contenido de Gordi's y líneas del carrito: cualquier cambio invalida la vista previa.
+* Construye la propuesta. Cada producto se envía una sola vez con una unidad de venta;
+* si ya está en el carrito no se toca. Los productos al peso usan el mínimo de la tienda.
 */
 function buildMercadonaProposal(input) {
 	const cart = input.cart;
 	if (!cart?.id || !input.customerId || !input.listId || !input.weekStart) throw new Error("Faltan datos para vincular la propuesta a la cuenta, la lista o el carrito.");
 	if (!Number.isInteger(cart.version)) throw new Error("El carrito no trae una versión utilizable.");
-	const active = activeNeeds(input);
-	const extras = (input.extras ?? []).filter((extra) => !input.boughtExtraIds?.has(extra.id));
-	const purchase = purchaseFor({
-		listId: input.listId,
-		context: input.context,
-		needs: active.needs,
-		products: input.products,
-		decisions: active.decisions,
-		manual: input.manual,
-		equivalences: input.equivalences,
-		extras
-	});
 	const byCart = new Map(cart.lines.map((line) => [String(line.product.id), line]));
-	const items = [];
-	const pending = (input.pendingExtras ?? []).map((extra) => ({
+	const selected = /* @__PURE__ */ new Map();
+	const pending = [];
+	const bought = [];
+	for (const need of input.needs) {
+		const decision = input.decisions.get(need.ingredient.id) ?? NO_DECISION;
+		if (decision.excluded) continue;
+		if (need.ingredient.is_basic && !decision.wanted) continue;
+		if (decision.bought) {
+			bought.push({
+				ingredientId: need.ingredient.id,
+				name: need.ingredient.name,
+				quantity: ""
+			});
+			continue;
+		}
+		if (!lineOf(need, decision).toBuy) continue;
+		if (!decision.product_id) {
+			pending.push({
+				ingredientId: need.ingredient.id,
+				name: need.ingredient.name,
+				reason: "Sin producto elegido",
+				pending: "—"
+			});
+			continue;
+		}
+		const imported = input.products.get(decision.product_id);
+		if (!imported) {
+			pending.push({
+				ingredientId: need.ingredient.id,
+				name: need.ingredient.name,
+				reason: "El producto ya no está en el catálogo",
+				pending: "—"
+			});
+			continue;
+		}
+		const current = input.currentProducts.get(decision.product_id);
+		if (!current || current.published === false) {
+			pending.push({
+				ingredientId: need.ingredient.id,
+				name: need.ingredient.name,
+				reason: "Mercadona ya no vende o no publica este producto",
+				pending: "—"
+			});
+			continue;
+		}
+		if (!selected.has(decision.product_id)) selected.set(decision.product_id, {
+			product: imported,
+			current,
+			name: current.name
+		});
+	}
+	for (const extra of input.extras ?? []) {
+		if (input.boughtExtraIds?.has(extra.id)) continue;
+		const current = input.currentProducts.get(extra.product.id);
+		if (!current || current.published === false) {
+			pending.push({
+				ingredientId: `extra:${extra.id}`,
+				name: extra.name,
+				reason: "Mercadona ya no vende o no publica este producto",
+				pending: "—"
+			});
+			continue;
+		}
+		if (!selected.has(extra.product.id)) selected.set(extra.product.id, {
+			product: extra.product,
+			current,
+			name: current.name
+		});
+	}
+	for (const extra of input.pendingExtras ?? []) pending.push({
 		ingredientId: `extra:${extra.name}`,
 		name: extra.name,
 		reason: extra.reason,
 		pending: "—"
-	}));
+	});
+	const items = [];
 	const priceChanges = [];
-	for (const line of purchase.lines) {
-		const productId = String(line.product.id);
-		const current = input.currentProducts.get(productId);
+	for (const [productId, entry] of selected) {
+		const unit = oneSaleUnit(entry.current);
 		const cartLine = byCart.get(productId);
 		const cartQty = cartLine && Number.isFinite(cartLine.quantity) ? cartLine.quantity : 0;
-		const formatMismatch = Boolean(current && cartLine?.format && cartLine.format !== formatFingerprint(current));
-		const formatChanged = Boolean(current && formatFingerprint(current) !== formatFingerprint(line.product));
-		const currentName = current?.name ?? line.product.name;
-		const currentFormat = current ? formatOf(current) : formatOf(line.product);
-		const currentPrice = current?.pack_price ?? null;
-		const pendingReason = !current ? "no se pudo consultar la ficha actual de Mercadona" : current.published === false ? "producto no disponible en la ficha actual" : formatChanged ? "el formato actual no coincide con el importado" : line.status === "review" ? line.reasons.join("; ") || "producto pendiente de revisión" : line.packages === null || line.purchaseQty === null ? "no se puede convertir la cantidad a unidades de venta" : !Number.isInteger(line.packages) ? "cantidad de envases no entera" : !Number.isInteger(cartQty) ? "cantidad del carrito no entera" : formatMismatch ? "el formato del carrito no coincide con la ficha actual" : null;
-		if (pendingReason) {
-			pending.push({
-				ingredientId: line.origins[0]?.ingredientId ?? productId,
-				name: currentName,
-				reason: pendingReason,
-				pending: line.purchaseQty === null ? "—" : `${line.purchaseQty} ${line.unit}`
-			});
-			items.push({
-				productId,
-				name: currentName,
-				format: currentFormat,
-				requiredQty: line.packages,
-				cartQty: Math.max(0, cartQty),
-				finalQty: null,
-				state: "pending",
-				reason: pendingReason,
-				priceFrom: cartLine?.product.price ?? null,
-				priceTo: currentPrice,
-				priceChanged: false
-			});
-			continue;
-		}
-		const required = line.packages;
-		const finalQty = Math.max(required, cartQty);
-		const state = required > cartQty ? cartQty === 0 ? "add" : "increase" : "covered";
+		const existing = cartQty > 0;
+		const state = existing ? "covered" : "add";
 		const priceFrom = cartLine?.product.price ?? null;
-		const priceTo = currentPrice;
-		const priceChanged = priceFrom !== null && priceTo !== null && priceFrom !== priceTo;
-		if (priceChanged && priceFrom !== null && priceTo !== null) priceChanges.push({
+		const priceTo = unit.price;
+		if (priceFrom !== null && priceTo !== null && priceFrom !== priceTo) priceChanges.push({
 			productId,
-			name: currentName,
+			name: entry.name,
 			from: priceFrom,
 			to: priceTo
 		});
 		items.push({
 			productId,
-			name: currentName,
-			format: currentFormat,
-			requiredQty: required,
+			name: entry.name,
+			format: formatOf(entry.current),
+			requiredQty: unit.quantity,
 			cartQty: Math.max(0, cartQty),
-			finalQty,
+			finalQty: existing ? cartQty : unit.quantity,
 			state,
 			reason: null,
 			priceFrom,
 			priceTo,
-			priceChanged
+			priceChanged: priceFrom !== null && priceTo !== null && priceFrom !== priceTo
 		});
 	}
-	for (const un of purchase.unassigned) pending.push({
-		ingredientId: un.ingredientId,
-		name: un.ingredientName,
-		reason: un.reasons.join("; "),
-		pending: quantityText(un.pending)
-	});
 	const listedIds = new Set(items.map((item) => item.productId));
 	const foreignLines = cart.lines.filter((line) => !listedIds.has(String(line.product.id))).map((line) => ({
 		productId: String(line.product.id),
-		name: cartProductName(line),
+		name: line.product.name?.trim() || String(line.product.id),
 		quantity: line.quantity
 	}));
-	let totalProposed = cartTotal(cart, cart.lines);
+	let totalProposed = cartTotal(cart);
 	let partial = pending.length > 0;
 	if (totalProposed !== null) for (const item of items) {
-		if (item.state !== "add" && item.state !== "increase") continue;
-		const price = item.priceTo;
-		if (price === null || !Number.isFinite(price) || item.finalQty === null) {
+		if (item.state !== "add") continue;
+		if (item.priceTo === null || !Number.isFinite(item.priceTo)) {
 			totalProposed = null;
 			partial = true;
 			break;
 		}
-		totalProposed = r3(totalProposed + (item.finalQty - item.cartQty) * price);
+		totalProposed = r3(totalProposed + item.requiredQty * item.priceTo);
 	}
 	else partial = true;
 	const counts = {
 		add: items.filter((item) => item.state === "add").length,
-		increase: items.filter((item) => item.state === "increase").length,
+		increase: 0,
 		covered: items.filter((item) => item.state === "covered").length,
 		pending: pending.length
 	};
-	const relevantDecision = input.needs.map((need) => [need.ingredient.id, input.decisions.get(need.ingredient.id) ?? NO_DECISION]);
 	const accountRef = fingerprint({ customerId: input.customerId }).slice(0, 8);
 	const hash = fingerprint({
 		accountRef,
@@ -813,31 +319,24 @@ function buildMercadonaProposal(input) {
 		version: cart.version,
 		listId: input.listId,
 		weekStart: input.weekStart,
-		activeNeeds: active.needs.map((need) => ({
+		needs: input.needs.map((need) => ({
 			id: need.ingredient.id,
-			amounts: need.amounts,
 			sources: need.sources,
 			toTaste: need.toTaste
 		})),
-		decisions: relevantDecision,
-		extras: extras.map((extra) => ({
+		decisions: input.needs.map((need) => [need.ingredient.id, input.decisions.get(need.ingredient.id) ?? NO_DECISION]),
+		extras: (input.extras ?? []).map((extra) => ({
 			id: extra.id,
-			product: extra.product.id,
-			qty: extra.qty,
-			unit: extra.unit,
-			format: extra.format
+			product: extra.product.id
 		})),
-		manual: [...input.manual.entries()],
-		equivalences: [...input.equivalences.values()],
 		cartLines: cart.lines.map((line) => ({
 			id: line.product.id,
 			quantity: line.quantity,
-			sources: line.sources ?? [],
-			format: line.format ?? null
+			sources: line.sources ?? []
 		})),
 		items,
 		pending,
-		bought: active.bought
+		bought
 	});
 	return {
 		weekStart: input.weekStart,
@@ -847,10 +346,10 @@ function buildMercadonaProposal(input) {
 		version: cart.version,
 		items,
 		pending,
-		bought: active.bought,
+		bought,
 		foreignLines,
 		priceChanges,
-		totalCurrent: cartTotal(cart, cart.lines),
+		totalCurrent: cartTotal(cart),
 		totalProposed,
 		partial,
 		counts,
@@ -1491,12 +990,7 @@ async function loadGordiContext(householdId, weekStart, db) {
 		db.from("shopping_lists").select("id,menu_id,diners").eq("menu_id", menu.id).maybeSingle()
 	]);
 	if (!list) throw new HttpError(404, "NO_LIST", "La lista de esa semana aún no existe.");
-	const [{ data: decisions }, { data: extras }, { data: purchases }, { data: equivalences }] = await Promise.all([
-		db.from("shopping_list_ingredients").select("*").eq("list_id", list.id),
-		db.from("shopping_list_extras").select("*").eq("list_id", list.id),
-		db.from("shopping_purchases").select("*").eq("list_id", list.id),
-		db.from("product_equivalences").select("*").eq("household_id", householdId)
-	]);
+	const [{ data: decisions }, { data: extras }] = await Promise.all([db.from("shopping_list_ingredients").select("*").eq("list_id", list.id), db.from("shopping_list_extras").select("*").eq("list_id", list.id)]);
 	if (!slots || !dishes || !links || !ingredients) throw new HttpError(500, "LIST_DATA", "Faltan datos de la lista.");
 	const needs = weekNeeds(slots.map((s) => ({
 		date: s.date,
@@ -1512,11 +1006,7 @@ async function loadGordiContext(householdId, weekStart, db) {
 	}));
 	const extraRows = extras ?? [];
 	const productsById = /* @__PURE__ */ new Map();
-	const productIds = [
-		...[...decisionMap.values()].flatMap((d) => d.product_id ? [d.product_id] : []),
-		...extraRows.flatMap((e) => e.product_id ? [e.product_id] : []),
-		...(purchases ?? []).map((p) => p.product_id)
-	];
+	const productIds = [...[...decisionMap.values()].flatMap((d) => d.product_id ? [d.product_id] : []), ...extraRows.flatMap((e) => e.product_id ? [e.product_id] : [])];
 	if (productIds.length) {
 		const { data: catalog } = await db.from("catalog_products").select("*").in("id", [...new Set(productIds)]);
 		for (const row of catalog ?? []) productsById.set(String(row.id), row);
@@ -1527,31 +1017,17 @@ async function loadGordiContext(householdId, weekStart, db) {
 		needs,
 		decisions: decisionMap,
 		products: productsById,
-		manual: new Map((purchases ?? []).map((p) => [purchaseKey(list.id, p.context, p.product_id), {
-			qty: Number(p.buy_qty),
-			unit: p.buy_unit,
-			format: p.buy_format
-		}])),
-		equivalences: new Map((equivalences ?? []).map((e) => [equivalenceKey(e.context, e.product_id), {
-			productId: e.product_id,
-			context: e.context,
-			format: e.format,
-			pieceGrams: Number(e.piece_grams)
-		}])),
 		extras: extraRows.flatMap((e) => {
-			if (!e.product_id || !(Number(e.buy_qty) > 0) || !e.buy_unit || !e.buy_format) return [];
+			if (!e.product_id) return [];
 			const product = productsById.get(e.product_id);
 			return product ? [{
 				id: String(e.id),
 				name: String(e.name),
 				section: String(e.section),
-				product,
-				qty: Number(e.buy_qty),
-				unit: e.buy_unit,
-				format: String(e.buy_format)
+				product
 			}] : [];
 		}),
-		boughtExtraIds: new Set(extraRows.filter((e) => e.bought && e.buy_qty !== null && e.bought_qty !== null && Number(e.buy_qty) <= Number(e.bought_qty)).map((e) => String(e.id))),
+		boughtExtraIds: new Set(extraRows.filter((e) => Boolean(e.bought)).map((e) => String(e.id))),
 		pendingExtras: extraRows.filter((e) => !e.product_id || !(Number(e.buy_qty) > 0) || !e.buy_unit || !e.buy_format).map((e) => ({
 			name: String(e.name),
 			reason: "extra manual sin producto de Mercadona asociado"
@@ -1624,8 +1100,6 @@ async function buildCloudProposal(householdId, weekStart, db, readDb = db) {
 		decisions: context.decisions,
 		products: context.products,
 		currentProducts,
-		manual: context.manual,
-		equivalences: context.equivalences,
 		extras: context.extras,
 		boughtExtraIds: context.boughtExtraIds,
 		pendingExtras: context.pendingExtras

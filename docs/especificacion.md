@@ -303,28 +303,26 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   composición de los platos pendientes, no toca los revisados y deja los importados como pendientes.
 - «Pizza integral» (la genérica) queda desactivada en 0010.
 
-## 9. Lista de la compra sin catálogo (03/11/2026, paso B)
+## 9. Lista de la compra por producto (07/11/2026)
 
-- Migración `0012_shopping.sql`: `shopping_lists` (una por menú semanal, `diners` = 2 sin selector),
-  `shopping_list_ingredients` (decisiones por ingrediente: `have_qty`/`have_unit`/`have_all` = «ya tengo»,
-  `bought`/`bought_qty` = en el carro, `excluded` = quitado, `wanted` = básico pedido) y
-  `shopping_list_extras` (lo añadido a mano, con sección). RLS, grants y Realtime. La lista se crea al tocar algo.
-- Lo que pide el menú NO se guarda: `src/shopping/list.ts` (puro, con tests) lo recalcula siempre desde los huecos
-  planificados con plato (también pasados o bloqueados, y su acompañamiento; un plato repetido cuenta cada vez),
-  escalando cantidad × comensales / raciones del plato y sumando por ingrediente y unidad (g, ml y ud no se
-  mezclan). «Al gusto» queda sin cantidad. Recalcular no duplica ni descuenta dos veces.
-- Pendiente = máx(0, necesario − ya tengo). «Todo» guarda la necesidad de ese momento: si el menú pide más, la
-  diferencia vuelve a faltar. Con «al gusto» o varias unidades solo hay «Nada» o «Todo».
-- «En el carro» guarda lo que faltaba al marcarlo; si luego hace falta más, vuelve a «por coger» con aviso.
-- Pantalla `/compra?w=AAAA-MM-DD` (ListaCompra.dc.html; por defecto esta semana, y desde Semana la semana que se
-  ve): progreso, avisos de recetas por revisar y de platos sin ingredientes, secciones plegables (en el carro y
-  «ya lo tenéis» al final, atenuados), «¿Te falta algún básico?» (básicos que pide el menú), «Añadir algo» y
-  «Quitados (N)». Detalle del artículo en hoja inferior (DetalleArticulo.dc.html): de dónde sale (día, plato y
-  cantidad), «¿Tenéis ya en casa?» Nada / Una parte (− / +, de 1 en 1 en ud y de 50 en 50 en g y ml) / Todo,
-  «Hay que comprar», «Quitar de la lista» y «Hecho».
-- Barra inferior: Inicio · Semana · Compra · Platos. Historial se abre desde su recuadro de Inicio, con «volver».
-- Cada cambio guarda solo sus campos (upsert parcial): lo que toca el otro móvil en otro campo no se pisa; si los
-  dos tocan el mismo campo, gana el último.
+- Las cantidades de las recetas se quedan en la ficha del plato. `weekNeeds`/`lineOf` siguen decidiendo si un
+  ingrediente está pendiente, ya se tiene o está quitado, pero **Compra no muestra ni edita cantidades**.
+- Cada producto elegido cuenta como **una unidad de venta**. Si varios ingredientes comparten producto, se agrupa
+  en una sola línea.
+- El coste estimado suma el precio de una unidad de cada producto por coger. Un producto sin precio se marca como
+  pendiente y nunca se suma como cero.
+- Migración `0012_shopping.sql`: `shopping_lists`, `shopping_list_ingredients` (decisiones por ingrediente) y
+  `shopping_list_extras` (texto o producto añadido). RLS, grants y Realtime. La lista se crea al tocar algo.
+- Pantalla `/compra?w=AAAA-MM-DD`: progreso, avisos de recetas, **una tarjeta por categoría** con icono, nombre en
+  mayúsculas, contador «N por coger» y chevron; el estado plegado se guarda en el móvil. Los básicos tienen su
+  propia tarjeta con el mismo formato. Incluye «Añadir algo» y «Quitados (N)».
+- Detalle del artículo: «De dónde sale» (día y plato, sin cantidades), «¿Ya lo tienes en casa?» No / Sí,
+  producto (Elegir, Cambiar, Quitar), «En el carro» y «Quitar de la lista». No hay «Una parte», cantidades,
+  equivalencias ni avisos de formato.
+- Los artículos añadidos a mano son producto o texto, sin cantidad.
+- Las columnas antiguas de `shopping_purchases`, `product_equivalences` y `shopping_list_extras.buy_qty`/`buy_unit`
+  se conservan en la base de datos pero Compra ya no las usa.
+- Barra inferior: Inicio · Semana · Compra · Platos. Cada cambio guarda solo sus campos.
 
 ## 10. Catálogo de Mercadona, producto habitual y fotos (04/11/2026, pasos C1 y C2)
 
@@ -355,9 +353,10 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   y bebida (categorías 1 a 19 de primer nivel, unas 3000 fichas), valida todo antes de tocar Supabase, clave en
   `.env.importador` (no se sube a git). Adaptador puro y con tests en `src/mercadona/adapter.ts`.
 - Compra:
-  - Detalle del artículo: «Elegir producto» (o, con producto, foto, nombre, «1,80 € · Paquete de 500 g ·
-    3,60 €/kg», «Precio de referencia del 2 nov · almacén sin determinar», «Cambiar» y «Quitar producto»).
-    Avisos si ya no aparece en la copia o Mercadona lo marca como no disponible.
+  - Lista: fila con foto, ingrediente y producto elegido; sin cantidades, envases ni unidades.
+  - Detalle: «De dónde sale» sin cantidades, «¿Ya lo tienes en casa?» No / Sí, producto (Elegir, Cambiar,
+    Quitar, guardar como habitual al elegir), «En el carro» y «Quitar de la lista». Sin equivalencias ni avisos
+    de formato.
   - Hoja «Elegir producto»: búsqueda determinista y progresiva. Normaliza tildes, quita palabras vacías
     («de», «en»…), singulariza sin recortar palabras, usa `ingredients.aliases` y sinónimos controlados
     (ternera/vacuno, alitas/alas, espagueti/spaghetti…). Primero exige las palabras del alimento; si no hay
@@ -377,14 +376,9 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   y los borrados se escuchan sin filtro (Supabase no filtra los DELETE).
 - Búsqueda (mejora de C2): `src/mercadona/search.ts` (puro) + `searchProducts` en `src/lib/products.ts`.
   `ingredients.aliases` se lee en la lista y se pasa al selector; no se renombran ingredientes ni se fusionan.
-- D1-D4 (publicados en `9f2067d`): `src/shopping/purchase.ts` agrupa por producto antes de redondear, conserva
-  el origen por ingrediente y separa necesario/ya tenéis/comprar/coste. `0015_purchase.sql` crea
-  `shopping_purchases` (lista + contexto + producto) y `product_equivalences` (hogar + contexto + producto +
-  formato), y añade `have_amounts`/`bought_amounts`. La hoja muestra las tres cantidades, cantidad editable y
-  vuelta al automático, coste con fecha, agrupación, «Tengo todo» por cantidades e indicador de guardado.
-  Plan en `docs/plan-paso-d.md`.
-- D5 (rama local `fase-extra`, pendiente de 0016): los artículos añadidos a mano pueden ser texto libre o un
-  producto del catálogo con foto, formato, cantidad de compra, sección e importe. `shopping_list_extras` guarda
-  `product_id`, `context`, `buy_qty`, `buy_unit`, `buy_format` y `bought_qty`; un índice único por lista y producto
-  acumula repeticiones. La compra agrupa el extra con el producto del menú y muestra «Para el menú» y «Añadido a
-  mano» con un único importe; quitar el extra conserva la parte del menú. No se crean ingredientes ni platos.
+- Compra por producto (07/11/2026): `src/shopping/purchase.ts` agrupa por producto y usa una unidad de venta
+  (envase = 1; granel = mínimo de la tienda). No calcula envases de receta, equivalencias ni cantidades manuales.
+  `0015_purchase.sql` y sus columnas (`shopping_purchases`, `product_equivalences`, `buy_qty`, etc.) se conservan
+  por compatibilidad, pero ya no se usan desde la interfaz ni desde la propuesta.
+- Artículos añadidos a mano: texto libre o producto del catálogo, sin cantidad; se agrupan por producto en la
+  compra. No se crean ingredientes ni platos.

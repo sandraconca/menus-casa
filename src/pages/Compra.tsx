@@ -9,13 +9,12 @@ import ProductPicker from '../components/ProductPicker'
 import { AddChoiceSheet, AddExtraSheet, ExtraSheet, ItemSheet, ProductExtraSheet } from '../components/ShoppingSheets'
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, PlusIcon } from '../components/icons'
 import type { CatalogRow } from '../lib/products'
-import { formatQuantity, type Section } from '../lib/recipes'
-import { euro, offerText, shortDate } from '../mercadona/format'
+import type { Section } from '../lib/recipes'
+import { euro, shortDate } from '../mercadona/format'
 import { useShopping } from '../lib/useShopping'
 import { isMonday, isoDate, mondayOf, weekRange } from '../lib/week'
-import { extraQuantityText } from '../shopping/extras'
-import { boughtDecision, formatAmounts, itemState, type Extra, type Item, type Line } from '../shopping/list'
-import type { ExtraBreakdown, PurchaseLine } from '../shopping/purchase'
+import { boughtDecision, itemState, type Extra, type Item, type Line } from '../shopping/list'
+import type { PurchaseLine } from '../shopping/purchase'
 import { weekProductId } from '../shopping/products'
 
 const SECTION_STYLE: Record<Section, { icon: IconName; wash: string }> = {
@@ -53,19 +52,11 @@ function storedBasicsOpen(): boolean {
   }
 }
 
-/** Texto pequeño bajo el nombre: cómo va o el producto elegido. Nunca los platos de origen. */
+/** Texto pequeño bajo el nombre: solo el producto elegido. */
 function lineSub(line: Line, product: CatalogRow | undefined): { text: string; tone: string } {
-  const { decision, have } = line
-  if (line.boughtStale) return { text: 'Ahora hace falta más: vuelve a cogerlo', tone: 'text-[#6B5210]' }
-  if (have === 'todo') return { text: 'Ya lo tenéis', tone: 'text-ink-soft' }
-  if (have === 'parte' && line.single && decision.have_qty !== null) {
-    return {
-      text: `Necesitáis ${formatQuantity(line.single.quantity, line.single.unit)} · ya tenéis ${formatQuantity(decision.have_qty, line.single.unit)}`,
-      tone: 'text-[#2448B8]',
-    }
-  }
-  if (product) return { text: product.name, tone: 'text-[#4A3F37]' }
-  return { text: '', tone: 'text-ink-soft' }
+  if (line.have === 'todo') return { text: 'Ya lo tienes', tone: 'text-ink-soft' }
+  if (line.bought) return { text: product?.name ?? 'En el carro', tone: 'text-[#4A3F37]' }
+  return { text: product?.name ?? 'Elige producto', tone: product ? 'text-[#4A3F37]' : 'text-red' }
 }
 
 export default function Compra() {
@@ -107,16 +98,9 @@ export default function Compra() {
   const itemLine = openItem ? allLines.find((l) => l.need.ingredient.id === openItem) : undefined
   const pickLine = picking ? allLines.find((l) => l.need.ingredient.id === picking) : undefined
   const purchaseByIngredient = new Map<string, PurchaseLine>()
-  const purchaseByProduct = new Map<string, PurchaseLine>()
-  const purchasePrimary = new Set<string>()
   for (const p of shop.purchase?.lines ?? []) {
     for (const o of p.origins) purchaseByIngredient.set(o.ingredientId, p)
-    purchaseByProduct.set(p.product.id, p)
-    if (p.origins[0]) purchasePrimary.add(p.origins[0].ingredientId)
   }
-  const extraBreakdown = (id: string): ExtraBreakdown | undefined =>
-    shop.purchase?.lines.flatMap((l) => l.extras).find((e) => e.id === id)
-  const itemPurchase = itemLine ? (purchaseByIngredient.get(itemLine.need.ingredient.id) ?? null) : null
   const productOf = (line: Line) => {
     const id = weekProductId(line.decision)
     return id ? shop.products.get(id) : undefined
@@ -159,9 +143,6 @@ export default function Compra() {
       item={item}
       product={item.kind === 'line' ? productOf(item.line) : undefined}
       extraProduct={item.kind === 'extra' && item.extra.product_id ? shop.products.get(item.extra.product_id) : undefined}
-      purchase={item.kind === 'line' ? purchaseByIngredient.get(item.line.need.ingredient.id) : undefined}
-      purchasePrimary={item.kind === 'line' ? purchasePrimary.has(item.line.need.ingredient.id) : true}
-      extraBreakdown={item.kind === 'extra' ? extraBreakdown(item.extra.id) : undefined}
       onToggle={() => toggle(item)}
       onOpen={() => (item.kind === 'line' ? setOpenItem(item.line.need.ingredient.id) : setOpenExtra(item.extra))}
     />
@@ -242,16 +223,13 @@ export default function Compra() {
             <div className="mx-4 mt-2 rounded-[16px] bg-card px-4 py-3 shadow-[var(--shadow-card)]">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[14px] font-semibold">Coste estimado</span>
-                <strong className="text-[17px] font-semibold">{purchase.totalKnown === 0 && (purchase.pendingPriceCount > 0 || purchase.reviewCount > 0) ? '—' : euro(purchase.totalKnown)}</strong>
+                <strong className="text-[17px] font-semibold">{purchase.totalKnown === 0 && purchase.pendingPriceCount > 0 ? '—' : euro(purchase.totalKnown)}</strong>
               </div>
               <p className="mt-0.5 mb-0 text-[12px] leading-snug text-ink-soft">
                 {priceDateText || 'sin fecha de precios'}
                 {purchase.pendingPriceCount > 0
-                  ? ` · ${purchase.pendingPriceCount} ${purchase.pendingPriceCount === 1 ? 'línea' : 'líneas'} sin precio`
-                  : purchase.reviewCount === 0
-                    ? ' · todas con precio'
-                    : ''}
-                {purchase.reviewCount > 0 ? ` · ${purchase.reviewCount} por revisar` : ''}
+                  ? ` · ${purchase.pendingPriceCount} ${purchase.pendingPriceCount === 1 ? 'producto' : 'productos'} sin precio`
+                  : ' · todos con precio'}
               </p>
             </div>
           )}
@@ -331,7 +309,6 @@ export default function Compra() {
                       <li key={l.need.ingredient.id} className="flex items-center gap-2 border-t border-hairline py-1 first:border-t-0">
                         <button type="button" onClick={() => setOpenItem(l.need.ingredient.id)} className="flex min-h-[52px] min-w-0 flex-1 flex-col justify-center text-left">
                           <span className="text-[15px] font-semibold">{l.need.ingredient.name}</span>
-                          <span className="text-xs text-ink-soft">{formatAmounts(l.need.amounts, l.need.toTaste)}</span>
                         </button>
                         <button
                           type="button"
@@ -400,11 +377,7 @@ export default function Compra() {
             },
             onRemove: () => shop.dropProduct(itemLine.need.ingredient.id),
           }}
-          purchase={itemPurchase}
           onDecide={(patch) => shop.decide(itemLine.need.ingredient.id, patch)}
-          onManual={(qty, unit) => itemPurchase && shop.setManualPurchase(itemPurchase.product.id, qty, unit)}
-          onResetPurchase={() => itemPurchase && shop.resetManualPurchase(itemPurchase.product.id)}
-          onEquivalence={(grams) => itemPurchase && shop.addEquivalence(itemPurchase.product.id, grams)}
           onClose={() => setOpenItem(null)}
         />
       )}
@@ -455,17 +428,10 @@ export default function Compra() {
         <ProductExtraSheet
           key={productExtra.product.id}
           product={productExtra.product}
-          initial={
-            productExtra.extra?.product_id === productExtra.product.id &&
-            productExtra.extra.buy_qty !== null &&
-            productExtra.extra.buy_unit
-              ? { qty: productExtra.extra.buy_qty, unit: productExtra.extra.buy_unit, section: productExtra.extra.section }
-              : null
-          }
           title={productExtra.extra ? 'Cambiar producto' : 'Añadir producto'}
-          onSave={(qty, unit, section) => {
-            if (productExtra.extra) shop.setExtraProduct(productExtra.extra, productExtra.product, qty, unit, section)
-            else shop.addProductExtra(productExtra.product, qty, unit, section)
+          onSave={(section) => {
+            if (productExtra.extra) shop.setExtraProduct(productExtra.extra, productExtra.product, section)
+            else shop.addProductExtra(productExtra.product, section)
             setProductExtra(null)
           }}
           onClose={() => setProductExtra(null)}
@@ -477,7 +443,6 @@ export default function Compra() {
           extra={openExtra}
           product={openExtra.product_id ? (shop.products.get(openExtra.product_id) ?? null) : null}
           onRemove={() => shop.deleteExtra(openExtra)}
-          onQuantity={(qty) => shop.setExtraQuantity(openExtra, qty)}
           onSection={(section) => shop.setExtraSection(openExtra, section)}
           onPickProduct={() => {
             setOpenExtra(null)
@@ -514,68 +479,28 @@ export default function Compra() {
   )
 }
 
-function buyText(p: PurchaseLine): string {
-  if (p.packages !== null) return `${p.packages} ${p.packages === 1 ? 'paquete' : 'paquetes'}`
-  if (p.purchaseQty !== null) return `${p.approximate ? 'H ' : ''}${formatQuantity(p.purchaseQty, p.unit)}`
-  return 'Revisar'
-}
-
 function ItemRow({
   item,
   product,
   extraProduct,
-  purchase,
-  purchasePrimary,
-  extraBreakdown,
   onToggle,
   onOpen,
 }: {
   item: Item
   product?: CatalogRow
   extraProduct?: CatalogRow
-  purchase?: PurchaseLine
-  purchasePrimary: boolean
-  extraBreakdown?: ExtraBreakdown
   onToggle: () => void
   onOpen: () => void
 }) {
   const state = itemState(item)
   const name = item.kind === 'line' ? item.line.need.ingredient.name : item.extra.name
   const done = state === 'bought'
-  const baseSub =
+  const sub =
     item.kind === 'line'
       ? lineSub(item.line, product)
       : extraProduct
-        ? { text: offerText(extraProduct), tone: 'text-[#4A3F37]' }
+        ? { text: extraProduct.name, tone: 'text-[#4A3F37]' }
         : { text: 'Añadido a mano', tone: 'text-ink-soft' }
-  const sub =
-    item.kind === 'extra'
-      ? extraBreakdown
-        ? {
-            text: `${baseSub.text} · ${extraBreakdown.cost === null ? 'precio pendiente' : euro(extraBreakdown.cost)}${extraBreakdown.approximate ? ' · ≈' : ''}`,
-            tone: extraBreakdown.cost === null ? 'text-[#6B5210]' : baseSub.tone,
-          }
-        : baseSub
-      : purchase
-        ? {
-            text: purchasePrimary
-              ? `${baseSub.text} · ${purchase.cost === null ? 'precio pendiente' : euro(purchase.cost)}${purchase.origins.length > 1 ? ' · comparte producto' : ''}${purchase.status === 'review' ? ' · revisar compra' : ''}`
-              : `${baseSub.text} · incluido en otro ingrediente`,
-            tone: purchase.status === 'review' ? 'text-[#6B5210]' : baseSub.tone,
-          }
-        : baseSub
-  const qty =
-    item.kind === 'extra'
-      ? extraBreakdown
-        ? extraQuantityText(extraBreakdown.qty, extraBreakdown.unit)
-        : ''
-      : purchase
-        ? purchasePrimary
-          ? buyText(purchase)
-          : 'Incluido'
-        : state === 'had'
-          ? formatAmounts(item.line.need.amounts, item.line.need.toTaste)
-          : formatAmounts(item.line.pending, item.line.need.toTaste && item.line.have !== 'todo')
   return (
     <li className={`flex items-center gap-1 border-t border-[#EFE7DB] first:border-t-0 ${state === 'pending' ? '' : 'opacity-50'}`}>
       {state === 'had' ? (
@@ -601,7 +526,6 @@ function ItemRow({
           <span className={`text-[15px] font-semibold ${done ? 'line-through' : ''}`}>{name}</span>
           {sub.text && <span className={`truncate text-xs ${sub.tone}`}>{sub.text}</span>}
         </span>
-        {qty && <span className={`text-[15px] font-bold whitespace-nowrap ${done ? 'line-through' : ''}`}>{qty}</span>}
       </button>
     </li>
   )

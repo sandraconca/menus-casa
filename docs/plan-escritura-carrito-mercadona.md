@@ -189,7 +189,7 @@ La sesión sigue siendo local, ignorada por Git y tratada como una contraseña.
 
 ## 9. Pruebas con datos ficticios
 
-La implementación incluye **277 pruebas del proyecto** (incluidas las de escritura y la
+La implementación incluye **241 pruebas del proyecto** (incluidas las de escritura y la
 propuesta de carrito), con carritos ficticios, para:
 
 - fijar una cantidad final mayor, menor o igual (no-op);
