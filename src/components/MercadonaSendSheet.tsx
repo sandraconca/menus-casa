@@ -149,11 +149,18 @@ export default function MercadonaSendSheet({ weekStart, weekLabel, onResolveProd
     phase === 'ready' || phase === 'applying' ? (
       <div className="flex flex-col gap-2">
         <p className="m-0 text-[12px] leading-snug text-ink-soft">
-          {selected.size === 0
-            ? 'No hay productos seleccionados.'
-            : `Se añadirán ${selected.size} ${selected.size === 1 ? 'producto' : 'productos'} · ${
-                cost === null ? `${missingPrices} sin precio` : `≈ ${euro(cost)}`
-              }. Lo que ya tenéis en el carrito no se toca.`}
+          {selected.size === 0 ? (
+            'No hay productos seleccionados.'
+          ) : (
+            <>
+              <span className="block">
+                {`Se añadirán ${selected.size} ${selected.size === 1 ? 'producto' : 'productos'} · ${
+                  cost === null ? `${missingPrices} sin precio` : `≈ ${euro(cost)}`
+                }.`}
+              </span>
+              <span className="block">Lo que ya tenéis en el carrito no se toca.</span>
+            </>
+          )}
         </p>
         <PrimaryButton type="button" onClick={send} disabled={selected.size === 0 || phase === 'applying'} className="!h-[52px] w-full shrink-0">
           {phase === 'applying' ? 'Enviando…' : `Enviar ${selected.size} ${selected.size === 1 ? 'producto' : 'productos'} a Mercadona`}
