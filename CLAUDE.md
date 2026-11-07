@@ -46,10 +46,9 @@ public/                       iconos PWA
 ```
 
 ## Estado (06/11/2026)
-- Publicado en Vercel (`<URL de producción>`, commit `f23918a`): C2, búsqueda, D1-D4, D5,
-  rediseño premium, cabeceras fijas, Compra simplificada y flujo «Enviar a Mercadona» server-side.
-  0017 está aplicada y las funciones `/api/mercadona/*` están desplegadas. Falta conectar la cuenta
-  desde la hoja (token cifrado) y probar la escritura real desde dos móviles.
+- Publicado en Vercel (`<URL de producción>`, commit `8eedfca`): C2, búsqueda, D1-D4, D5,
+  rediseño premium, cabeceras fijas, «Próxima compra» permanente y flujo «Enviar a Mercadona» server-side.
+  0017 y 0018 están aplicadas. Falta la prueba autenticada de la nueva lista y la escritura real desde móvil.
 - La rama `mercadona-lectura` ya está integrada en `main`: adaptador Node aislado de React para leer el carrito
   (`npm run mercadona:cart`) y fijar una cantidad final para un producto (`npm run mercadona:set`).
   La lectura real funciona con 5 artículos y el total coincide. Se ha ejecutado **un único `PUT` controlado**
@@ -61,9 +60,9 @@ public/                       iconos PWA
 - La rama `mercadona-cloud` está integrada: flujo «Enviar a Mercadona» desde Compra y servidor
   `api/mercadona/*` (Vercel Functions + Supabase). La migración 0017 está aplicada y las variables de
   Production están configuradas; falta la prueba autenticada real.
-- Compra usa la lista permanente `purchase_lists` / `purchase_list_items` (migración 0018, pendiente de
-  aplicar). No depende del menú ni de la semana: los menús solo aportan sugerencias; «Finalizar compra»
-  archiva y conserva pendientes. Las listas semanales y sus cantidades quedan como histórico/sugerencias.
+- Compra usa la lista permanente `purchase_lists` / `purchase_list_items` (0018 aplicada). No depende del
+  menú ni de la semana: los menús solo aportan sugerencias; «Finalizar compra» archiva y conserva pendientes.
+  Las listas semanales y sus cantidades quedan como histórico/sugerencias.
 - La sesión real de Mercadona en la nube está cifrada en `mercadona_sessions`; la clave AES vive solo
   en el servidor. No usar variables `VITE_*` para credenciales. El envío exige confirmación; no hay
   pedidos, checkout, sincronización automática ni tablas nuevas fuera de 0017/0018.
