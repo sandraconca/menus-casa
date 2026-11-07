@@ -1,36 +1,29 @@
 # Propuesta de carrito de Mercadona desde Gordi's
 
-**Estado:** flujo publicado en Vercel Functions + Supabase.  
+**Estado:** implementado en la rama `proxima-compra`; pendiente aplicar la migración 0018 y publicar.  
 **Regla actual:** cada producto elegido se envía con **una unidad de venta**. Las cantidades se ajustan
 después en la app de Mercadona.
 
 ## 1. Qué se envía
 
-`src/shopping/mercadona-proposal.ts` recorre las necesidades de la semana y descarta:
-
-- ingredientes quitados;
-- básicos que nadie ha pedido;
-- ingredientes ya marcados como comprados;
-- ingredientes cubiertos con «ya lo tengo»;
-- productos que Mercadona ya no vende o no publica.
-
-Cada producto se agrupa una sola vez, aunque varios ingredientes lo compartan. Para cada producto:
+El servidor lee la **lista activa permanente de Próxima compra**, no un menú ni una semana. Para cada
+artículo con producto:
 
 - si **no está** en el carrito, se añade con **1 unidad** (o el mínimo de venta si es al peso);
 - si **ya está**, no se toca ni se reduce;
 - si cambió el formato respecto a la copia importada, se envía igual;
-- si no tiene producto elegido o Mercadona no lo publica, queda pendiente con su motivo.
+- si el producto no está publicado o no se puede consultar, queda pendiente con su motivo.
 
-No se eligen sustitutos automáticamente. No se envían cantidades de receta, envases calculados,
-equivalencias, unidades manuales ni avisos de formato.
+Los artículos de texto sin producto quedan pendientes y se resuelven con «Elegir». Los ya comprados
+en Gordi's no se envían. No se eligen sustitutos automáticamente.
 
 | Situación | Propuesta |
 |---|---|
-| Producto elegido y ausente del carrito | Añadir 1 unidad de venta |
+| Producto pendiente y ausente del carrito | Añadir 1 unidad de venta |
 | Producto ya presente | No tocar |
-| Varios ingredientes, mismo producto | Una sola línea |
+| Varios artículos, mismo producto | Una sola línea |
 | Producto al peso | Cantidad mínima que permite la tienda |
-| Sin producto elegido | Pendiente: «Elegir» |
+| Texto sin producto | Pendiente: «Elegir» |
 | Producto no publicado | Pendiente; no se envía |
 | Formato actual distinto | Se envía igual |
 
@@ -41,8 +34,8 @@ actual y motivo si queda pendiente. El coste añadido es la suma de una unidad d
 seleccionado; el total del carrito se muestra aparte. Un precio desconocido queda como pendiente y
 nunca se cuenta como cero.
 
-La propuesta devuelve una huella que incluye cuenta, carrito, versión, semana, lista, decisiones,
-extras y líneas del carrito. El servidor:
+La propuesta devuelve una huella que incluye cuenta, carrito, versión, lista activa, artículos y
+líneas del carrito. El servidor:
 
 1. verifica el JWT de Supabase y el hogar;
 2. lee la lista desde Supabase, no del navegador;

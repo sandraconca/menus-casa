@@ -80,14 +80,13 @@ export const getMercadonaStatus = () =>
 export const saveMercadonaSession = (refreshToken: string) =>
   cloudCall<{ connected: boolean }>('session', { method: 'POST', body: JSON.stringify({ refreshToken }) })
 
-export const getMercadonaProposal = (weekStart: string, selectedProductIds?: string[]) =>
+export const getMercadonaProposal = (selectedProductIds?: string[]) =>
   cloudCall<CloudProposal>('proposal', {
     method: 'POST',
-    body: JSON.stringify({ weekStart, selectedProductIds }),
+    body: JSON.stringify({ selectedProductIds }),
   })
 
 export const applyMercadonaProposal = (input: {
-  weekStart: string
   selectedProductIds: string[]
   fingerprint: string
   operationId: string

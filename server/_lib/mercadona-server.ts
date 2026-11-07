@@ -5,7 +5,7 @@ import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:
 import { createClient } from '@supabase/supabase-js'
 import { buildMercadonaProposal } from '../../src/shopping/mercadona-proposal'
 import { bodyForSelection, selectProposal } from '../../src/shopping/mercadona-selection'
-import { weekNeeds } from '../../src/shopping/list'
+import { NO_DECISION } from '../../src/shopping/list'
 import type { CatalogProduct } from '../../src/mercadona/adapter'
 import { adaptProduct } from '../../src/mercadona/adapter'
 import { getCart, getCurrentProduct, refreshSession } from '../../scripts/mercadona/client.mjs'
@@ -156,74 +156,68 @@ export async function saveMercadonaSession(householdId: string, refreshToken: st
   return { connected: true }
 }
 
-type WeekRow = { id: string; week_start: string }
-type SlotRow = { date: string; meal: string; status: string; dish_id: string | null; side_dish_id: string | null; locked: boolean }
-type DishRow = { id: string; name: string; servings_base: number; ingredients_status: string }
-type LinkRow = { dish_id: string; ingredient_id: string; quantity: number | null; unit: string | null; note: string | null; id: string }
-type IngredientRow = { id: string; name: string; name_norm: string; section: string; is_basic: boolean; aliases: string[] }
-type DecisionRow = Record<string, unknown> & { ingredient_id: string }
-type ExtraRow = Record<string, unknown> & { product_id: string | null }
+type PurchaseItemRow = {
+  id: string
+  name: string
+  section: string
+  product_id: string | null
+  context: string | null
+  status: 'pending' | 'cart' | 'bought'
+}
 
-export async function loadGordiContext(householdId: string, weekStart: string, db: ReturnType<typeof adminClient>) {
-  const { data: menu, error: menuError } = await db
-    .from('weekly_menus')
-    .select('id,week_start')
+const nameKey = (name: string) =>
+  name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ')
+
+/** Lee la lista activa permanente, sin exigir menú ni semana. */
+export async function loadActiveContext(householdId: string, db: ReturnType<typeof adminClient>) {
+  const { data: list, error } = await db
+    .from('purchase_lists')
+    .select('id,created_at,status')
     .eq('household_id', householdId)
-    .eq('week_start', weekStart)
+    .eq('status', 'active')
     .maybeSingle()
-  if (menuError) throw new HttpError(500, 'LIST_DB', 'No se pudo leer la semana.')
-  if (!menu) throw new HttpError(404, 'NO_WEEK', 'Esa semana no existe en Gordi\'s.')
-  const [{ data: slots }, { data: dishes }, { data: links }, { data: ingredients }, { data: list }] = await Promise.all([
-    db.from('menu_slots').select('date,meal,status,dish_id,side_dish_id,locked').eq('menu_id', menu.id),
-    db.from('dishes').select('id,name,servings_base,ingredients_status').eq('household_id', householdId),
-    db.from('dish_ingredients').select('id,dish_id,ingredient_id,quantity,unit,note').eq('household_id', householdId),
-    db.from('ingredients').select('id,name,name_norm,section,is_basic,aliases').eq('household_id', householdId),
-    db.from('shopping_lists').select('id,menu_id,diners').eq('menu_id', menu.id).maybeSingle(),
-  ])
-  if (!list) throw new HttpError(404, 'NO_LIST', 'La lista de esa semana aún no existe.')
-  const [{ data: decisions }, { data: extras }] = await Promise.all([
-    db.from('shopping_list_ingredients').select('*').eq('list_id', list.id),
-    db.from('shopping_list_extras').select('*').eq('list_id', list.id),
-  ])
-  if (!slots || !dishes || !links || !ingredients) throw new HttpError(500, 'LIST_DATA', 'Faltan datos de la lista.')
-
-  const slotsForWeek = (slots as SlotRow[]).map((s) => ({
-    date: s.date,
-    meal: s.meal as 'comida' | 'cena',
-    status: s.status as 'planificado' | 'fuera' | 'libre',
-    dishId: s.dish_id,
-    sideDishId: s.side_dish_id,
-    locked: s.locked,
-  }))
-  const dishMap = new Map((dishes as DishRow[]).map((d) => [d.id, d]))
-  const ingredientMap = new Map((ingredients as IngredientRow[]).map((i) => [i.id, i]))
-  const needs = weekNeeds(slotsForWeek, dishMap as never, links as never, ingredientMap as never, list.diners ?? 2)
-  const decisionMap = new Map<string, any>(
-    (decisions as DecisionRow[]).map((row) => {
-      const { ingredient_id, ...decision } = row
-      return [ingredient_id, decision]
-    }),
-  )
-  const extraRows = (extras as ExtraRow[]) ?? []
-  const productsById = new Map<string, CatalogProduct>()
-  const productIds = [
-    ...[...decisionMap.values()].flatMap((d: { product_id?: string | null }) => (d.product_id ? [d.product_id] : [])),
-    ...extraRows.flatMap((e) => (e.product_id ? [e.product_id] : [])),
-  ]
+  if (error) throw new HttpError(500, 'LIST_DB', 'No se pudo leer Próxima compra.')
+  if (!list) throw new HttpError(404, 'NO_ACTIVE_LIST', 'Todavía no hay una Próxima compra activa.')
+  const { data: rows, error: itemError } = await db
+    .from('purchase_list_items')
+    .select('id,name,section,product_id,context,status')
+    .eq('list_id', list.id)
+    .order('created_at')
+  if (itemError) throw new HttpError(500, 'LIST_ITEMS', 'No se pudieron leer los artículos.')
+  const items = (rows ?? []) as PurchaseItemRow[]
+  const productIds = items.flatMap((i) => (i.product_id ? [i.product_id] : []))
+  const products = new Map<string, CatalogProduct>()
   if (productIds.length) {
     const { data: catalog } = await db.from('catalog_products').select('*').in('id', [...new Set(productIds)])
-    for (const row of catalog ?? []) productsById.set(String((row as { id: string }).id), row as CatalogProduct)
+    for (const row of catalog ?? []) products.set(String((row as { id: string }).id), row as CatalogProduct)
   }
-  const extraPurchases = extraRows.flatMap((e) => {
-    if (!e.product_id) return []
-    const product = productsById.get(e.product_id)
-    return product ? [{ id: String(e.id), name: String(e.name), section: String(e.section), product }] : []
-  })
-  const boughtExtraIds = new Set(extraRows.filter((e) => Boolean(e.bought)).map((e) => String(e.id)))
-  const pendingExtras = extraRows
-    .filter((e) => !e.product_id || !(Number(e.buy_qty) > 0) || !e.buy_unit || !e.buy_format)
-    .map((e) => ({ name: String(e.name), reason: 'extra manual sin producto de Mercadona asociado' }))
-  return { menu, list, needs, decisions: decisionMap, products: productsById, extras: extraPurchases, boughtExtraIds, pendingExtras }
+  const needs = items.map((item) => ({
+    ingredient: {
+      id: item.id,
+      name: item.name,
+      name_norm: nameKey(item.name),
+      section: item.section,
+      is_basic: false,
+      aliases: [],
+    },
+    amounts: [{ unit: 'ud', quantity: 1 }],
+    toTaste: false,
+    sources: [],
+  })) as never[]
+  const decisions = new Map(
+    items.map((item) => [
+      item.id,
+      { ...NO_DECISION, product_id: item.product_id, bought: item.status === 'bought' },
+    ]),
+  ) as Map<string, never>
+  return {
+    list,
+    items,
+    needs,
+    decisions,
+    products,
+    weekStart: String(list.created_at).slice(0, 10),
+  }
 }
 
 async function currentProductsFor(auth: { accessToken: string; customerId: string }, productIds: string[], imported: Map<string, CatalogProduct>) {
@@ -245,12 +239,11 @@ async function currentProductsFor(auth: { accessToken: string; customerId: strin
 
 export async function buildCloudProposal(
   householdId: string,
-  weekStart: string,
   db: ReturnType<typeof adminClient>,
   readDb: ReturnType<typeof adminClient> | any = db,
 ) {
   const auth = await getMercadonaAuth(householdId, db)
-  const context = await loadGordiContext(householdId, weekStart, readDb)
+  const context = await loadActiveContext(householdId, readDb)
   const deviceId = randomUUID()
   let rawCart
   try {
@@ -282,7 +275,7 @@ export async function buildCloudProposal(
     }),
   }
   const proposal = buildMercadonaProposal({
-    weekStart,
+    weekStart: context.weekStart,
     listId: context.list.id,
     customerId: auth.customerId,
     context: 'datania',
@@ -291,9 +284,6 @@ export async function buildCloudProposal(
     decisions: context.decisions,
     products: context.products,
     currentProducts,
-    extras: context.extras,
-    boughtExtraIds: context.boughtExtraIds,
-    pendingExtras: context.pendingExtras,
   })
   return { auth, context, rawCart, proposal, currentProducts, deviceId }
 }

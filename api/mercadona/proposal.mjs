@@ -4,63 +4,6 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 // src/shopping/list.ts
 var r3$2 = (n) => Math.round(n * 1e3) / 1e3;
-var MEAL_ORDER = {
-	comida: 0,
-	cena: 1
-};
-/** Huecos que cuentan: planificados con plato (también los pasados o bloqueados), en orden. */
-function plannedSlots(slots) {
-	return slots.filter((s) => s.status === "planificado" && s.dishId).sort((a, b) => a.date.localeCompare(b.date) || MEAL_ORDER[a.meal] - MEAL_ORDER[b.meal]);
-}
-/** Platos (y acompañamientos) de cada hueco planificado; un plato repetido cuenta cada vez. */
-function slotDishes(slots, dishes) {
-	return plannedSlots(slots).flatMap((slot) => [slot.dishId, slot.sideDishId].flatMap((id) => {
-		const dish = id ? dishes.get(id) : void 0;
-		return dish ? [{
-			slot,
-			dish
-		}] : [];
-	}));
-}
-/** Lo que pide el menú, por ingrediente: cantidad_receta × comensales / raciones_base, sumado por unidad. */
-function weekNeeds(slots, dishes, links, ingredients, diners) {
-	const byDish = /* @__PURE__ */ new Map();
-	for (const l of links) byDish.set(l.dish_id, [...byDish.get(l.dish_id) ?? [], l]);
-	const needs = /* @__PURE__ */ new Map();
-	for (const { slot, dish } of slotDishes(slots, dishes)) {
-		const scale = diners / dish.servings_base;
-		for (const l of byDish.get(dish.id) ?? []) {
-			const ingredient = ingredients.get(l.ingredient_id);
-			if (!ingredient) continue;
-			const need = needs.get(ingredient.id) ?? {
-				ingredient,
-				amounts: [],
-				toTaste: false,
-				sources: []
-			};
-			needs.set(ingredient.id, need);
-			const quantity = l.quantity === null || l.unit === null ? null : r3$2(l.quantity * scale);
-			need.sources.push({
-				date: slot.date,
-				meal: slot.meal,
-				dishName: dish.name,
-				quantity,
-				unit: quantity === null ? null : l.unit
-			});
-			if (quantity === null) {
-				need.toTaste = true;
-				continue;
-			}
-			const same = need.amounts.find((a) => a.unit === l.unit);
-			if (same) same.quantity = r3$2(same.quantity + quantity);
-			else need.amounts.push({
-				unit: l.unit,
-				quantity
-			});
-		}
-	}
-	return [...needs.values()].sort((a, b) => a.ingredient.name.localeCompare(b.ingredient.name, "es"));
-}
 var NO_DECISION = {
 	have_qty: null,
 	have_unit: null,
@@ -810,60 +753,47 @@ async function getMercadonaAuth(householdId, db) {
 	}
 	return auth;
 }
-async function loadGordiContext(householdId, weekStart, db) {
-	const { data: menu, error: menuError } = await db.from("weekly_menus").select("id,week_start").eq("household_id", householdId).eq("week_start", weekStart).maybeSingle();
-	if (menuError) throw new HttpError(500, "LIST_DB", "No se pudo leer la semana.");
-	if (!menu) throw new HttpError(404, "NO_WEEK", "Esa semana no existe en Gordi's.");
-	const [{ data: slots }, { data: dishes }, { data: links }, { data: ingredients }, { data: list }] = await Promise.all([
-		db.from("menu_slots").select("date,meal,status,dish_id,side_dish_id,locked").eq("menu_id", menu.id),
-		db.from("dishes").select("id,name,servings_base,ingredients_status").eq("household_id", householdId),
-		db.from("dish_ingredients").select("id,dish_id,ingredient_id,quantity,unit,note").eq("household_id", householdId),
-		db.from("ingredients").select("id,name,name_norm,section,is_basic,aliases").eq("household_id", householdId),
-		db.from("shopping_lists").select("id,menu_id,diners").eq("menu_id", menu.id).maybeSingle()
-	]);
-	if (!list) throw new HttpError(404, "NO_LIST", "La lista de esa semana aún no existe.");
-	const [{ data: decisions }, { data: extras }] = await Promise.all([db.from("shopping_list_ingredients").select("*").eq("list_id", list.id), db.from("shopping_list_extras").select("*").eq("list_id", list.id)]);
-	if (!slots || !dishes || !links || !ingredients) throw new HttpError(500, "LIST_DATA", "Faltan datos de la lista.");
-	const needs = weekNeeds(slots.map((s) => ({
-		date: s.date,
-		meal: s.meal,
-		status: s.status,
-		dishId: s.dish_id,
-		sideDishId: s.side_dish_id,
-		locked: s.locked
-	})), new Map(dishes.map((d) => [d.id, d])), links, new Map(ingredients.map((i) => [i.id, i])), list.diners ?? 2);
-	const decisionMap = new Map(decisions.map((row) => {
-		const { ingredient_id, ...decision } = row;
-		return [ingredient_id, decision];
-	}));
-	const extraRows = extras ?? [];
-	const productsById = /* @__PURE__ */ new Map();
-	const productIds = [...[...decisionMap.values()].flatMap((d) => d.product_id ? [d.product_id] : []), ...extraRows.flatMap((e) => e.product_id ? [e.product_id] : [])];
+var nameKey = (name) => name.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+/** Lee la lista activa permanente, sin exigir menú ni semana. */
+async function loadActiveContext(householdId, db) {
+	const { data: list, error } = await db.from("purchase_lists").select("id,created_at,status").eq("household_id", householdId).eq("status", "active").maybeSingle();
+	if (error) throw new HttpError(500, "LIST_DB", "No se pudo leer Próxima compra.");
+	if (!list) throw new HttpError(404, "NO_ACTIVE_LIST", "Todavía no hay una Próxima compra activa.");
+	const { data: rows, error: itemError } = await db.from("purchase_list_items").select("id,name,section,product_id,context,status").eq("list_id", list.id).order("created_at");
+	if (itemError) throw new HttpError(500, "LIST_ITEMS", "No se pudieron leer los artículos.");
+	const items = rows ?? [];
+	const productIds = items.flatMap((i) => i.product_id ? [i.product_id] : []);
+	const products = /* @__PURE__ */ new Map();
 	if (productIds.length) {
 		const { data: catalog } = await db.from("catalog_products").select("*").in("id", [...new Set(productIds)]);
-		for (const row of catalog ?? []) productsById.set(String(row.id), row);
+		for (const row of catalog ?? []) products.set(String(row.id), row);
 	}
 	return {
-		menu,
 		list,
-		needs,
-		decisions: decisionMap,
-		products: productsById,
-		extras: extraRows.flatMap((e) => {
-			if (!e.product_id) return [];
-			const product = productsById.get(e.product_id);
-			return product ? [{
-				id: String(e.id),
-				name: String(e.name),
-				section: String(e.section),
-				product
-			}] : [];
-		}),
-		boughtExtraIds: new Set(extraRows.filter((e) => Boolean(e.bought)).map((e) => String(e.id))),
-		pendingExtras: extraRows.filter((e) => !e.product_id || !(Number(e.buy_qty) > 0) || !e.buy_unit || !e.buy_format).map((e) => ({
-			name: String(e.name),
-			reason: "extra manual sin producto de Mercadona asociado"
-		}))
+		items,
+		needs: items.map((item) => ({
+			ingredient: {
+				id: item.id,
+				name: item.name,
+				name_norm: nameKey(item.name),
+				section: item.section,
+				is_basic: false,
+				aliases: []
+			},
+			amounts: [{
+				unit: "ud",
+				quantity: 1
+			}],
+			toTaste: false,
+			sources: []
+		})),
+		decisions: new Map(items.map((item) => [item.id, {
+			...NO_DECISION,
+			product_id: item.product_id,
+			bought: item.status === "bought"
+		}])),
+		products,
+		weekStart: String(list.created_at).slice(0, 10)
 	};
 }
 async function currentProductsFor(auth, productIds, imported) {
@@ -886,9 +816,9 @@ async function currentProductsFor(auth, productIds, imported) {
 	}
 	return result;
 }
-async function buildCloudProposal(householdId, weekStart, db, readDb = db) {
+async function buildCloudProposal(householdId, db, readDb = db) {
 	const auth = await getMercadonaAuth(householdId, db);
-	const context = await loadGordiContext(householdId, weekStart, readDb);
+	const context = await loadActiveContext(householdId, readDb);
 	const deviceId = randomUUID();
 	let rawCart;
 	try {
@@ -923,7 +853,7 @@ async function buildCloudProposal(householdId, weekStart, db, readDb = db) {
 		})
 	};
 	const proposal = buildMercadonaProposal({
-		weekStart,
+		weekStart: context.weekStart,
 		listId: context.list.id,
 		customerId: auth.customerId,
 		context: "datania",
@@ -931,10 +861,7 @@ async function buildCloudProposal(householdId, weekStart, db, readDb = db) {
 		needs: context.needs,
 		decisions: context.decisions,
 		products: context.products,
-		currentProducts,
-		extras: context.extras,
-		boughtExtraIds: context.boughtExtraIds,
-		pendingExtras: context.pendingExtras
+		currentProducts
 	});
 	return {
 		auth,
@@ -1002,7 +929,6 @@ function nodeHandler(handler) {
 	};
 }
 // server/mercadona/proposal.ts
-var isDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 async function handle(request) {
 	return withErrors(async () => {
 		if (request.method !== "POST") return json({ error: "METHOD" }, 405);
@@ -1011,11 +937,10 @@ async function handle(request) {
 		try {
 			body = await request.json();
 		} catch {
-			throw new HttpError(400, "BAD_BODY", "Falta la semana.");
+			throw new HttpError(400, "BAD_BODY", "Falta la selección.");
 		}
-		if (!isDate(body.weekStart)) throw new HttpError(400, "BAD_WEEK", "La semana no es válida.");
 		const selected = Array.isArray(body.selectedProductIds) ? body.selectedProductIds.filter((id) => typeof id === "string") : void 0;
-		return json(proposalResponse(await buildCloudProposal(householdId, body.weekStart, db, userDb), selected));
+		return json(proposalResponse(await buildCloudProposal(householdId, db, userDb), selected));
 	});
 }
 var proposal_default = nodeHandler(handle);

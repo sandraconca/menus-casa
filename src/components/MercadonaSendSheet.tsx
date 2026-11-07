@@ -15,9 +15,8 @@ import Sheet from './Sheet'
 import { PrimaryButton, RoundCheck, SecondaryButton } from './Premium'
 
 type Props = {
-  weekStart: string
-  weekLabel: string
   onResolveProduct: (ingredientId: string) => void
+  onSent?: (productIds: string[]) => void
   onClose: () => void
 }
 
@@ -25,7 +24,7 @@ type Phase = 'checking' | 'disconnected' | 'loading' | 'ready' | 'applying' | 'd
 
 type CloudError = Error & { status?: number; code?: string; proposal?: CloudProposal }
 
-export default function MercadonaSendSheet({ weekStart, weekLabel, onResolveProduct, onClose }: Props) {
+export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }: Props) {
   const [phase, setPhase] = useState<Phase>('checking')
   const [proposal, setProposal] = useState<CloudProposal | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -38,7 +37,7 @@ export default function MercadonaSendSheet({ weekStart, weekLabel, onResolveProd
     setPhase('loading')
     setError(null)
     try {
-      const next = await getMercadonaProposal(weekStart)
+      const next = await getMercadonaProposal()
       setProposal(next)
       setSelected(new Set(next.selectedIds))
       setPhase('ready')
@@ -64,9 +63,8 @@ export default function MercadonaSendSheet({ weekStart, weekLabel, onResolveProd
     return () => {
       alive = false
     }
-    // La semana forma parte de la identidad de la propuesta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [weekStart])
+  }, [])
 
   async function connect() {
     if (!token.trim()) return
@@ -109,11 +107,10 @@ export default function MercadonaSendSheet({ weekStart, weekLabel, onResolveProd
     setError(null)
     let retried = false
     try {
-      let fresh = await getMercadonaProposal(weekStart, [...selected])
+      let fresh = await getMercadonaProposal([...selected])
       for (;;) {
         try {
           const result = await applyMercadonaProposal({
-            weekStart,
             selectedProductIds: [...selected],
             fingerprint: fresh.fingerprint,
             operationId: crypto.randomUUID(),
@@ -121,13 +118,14 @@ export default function MercadonaSendSheet({ weekStart, weekLabel, onResolveProd
           if (result.status !== 'succeeded') throw new Error(result.message || 'No se pudo confirmar el resultado.')
           setProposal(fresh)
           setSent(result)
+          onSent?.(result.selectedIds)
           setPhase('done')
           return
         } catch (e) {
           const err = e as CloudError
           if (!retried && err.status === 409) {
             retried = true
-            fresh = err.proposal ?? (await getMercadonaProposal(weekStart, [...selected]))
+            fresh = err.proposal ?? (await getMercadonaProposal([...selected]))
             setProposal(fresh)
             if (fresh.selectedIds.length === 0) {
               setSelected(new Set())
@@ -171,7 +169,7 @@ export default function MercadonaSendSheet({ weekStart, weekLabel, onResolveProd
     ) : undefined
 
   return (
-    <Sheet label="Enviar a Mercadona" title="Enviar a Mercadona" subtitle={weekLabel} onClose={onClose} footer={footer}>
+    <Sheet label="Enviar a Mercadona" title="Enviar a Mercadona" subtitle="Una unidad de venta por producto" onClose={onClose} footer={footer}>
       {phase === 'checking' && <p className="m-0 py-6 text-center text-sm text-ink-soft">Comprobando la conexión…</p>}
 
       {phase === 'disconnected' && (

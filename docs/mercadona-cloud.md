@@ -20,7 +20,9 @@ y las selecciones de producto. Ninguna petición autenticada a Mercadona sale de
 Ejecutar en Supabase SQL Editor:
 
 1. `supabase/migrations/0017_mercadona_integration.sql`
-2. `supabase/checks/0017_mercadona_integration_checks.sql`
+2. `supabase/migrations/0018_purchase_lists.sql`
+3. `supabase/checks/0017_mercadona_integration_checks.sql`
+4. `supabase/checks/0018_purchase_lists_checks.sql`
 
 La migración crea:
 
@@ -69,11 +71,12 @@ nunca desde el chat.
 |---|---|
 | `GET /api/mercadona/status` | indica si el hogar tiene sesión conectada |
 | `POST /api/mercadona/session` | valida y guarda el refresh token cifrado |
-| `POST /api/mercadona/proposal` | lee la lista desde Supabase, valida fichas actuales y devuelve la propuesta |
+| `POST /api/mercadona/proposal` | lee la lista activa permanente, valida fichas actuales y devuelve la propuesta |
 | `POST /api/mercadona/apply` | relee, comprueba huella/versión, aplica un PUT y verifica |
 
 El servidor obtiene el hogar de `household_members` a partir del JWT; nunca acepta un
-`household_id` del navegador. Las cantidades se recalculan en servidor con `purchaseFor`.
+`household_id` del navegador. No acepta semana ni menú: resuelve `purchase_lists` activa y
+`purchase_list_items`. Las listas semanales solo se usan para sugerencias.
 
 ## Concurrencia e idempotencia
 

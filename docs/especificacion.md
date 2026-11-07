@@ -303,7 +303,31 @@ C validación del catálogo (y catálogo y preferencias solo si los datos reales
   composición de los platos pendientes, no toca los revisados y deja los importados como pendientes.
 - «Pizza integral» (la genérica) queda desactivada en 0010.
 
-## 9. Lista de la compra por producto (07/11/2026)
+## 9. Próxima compra permanente (07/11/2026)
+
+- `purchase_lists`, `purchase_list_items` y `purchase_favorites` (migración `0018_purchase_lists.sql`)
+  forman una lista permanente por hogar, independiente del menú y de la semana.
+- Una sola lista activa por hogar (índice único parcial). Al crearla desde los dos móviles se relee la
+  que gane; no se duplica.
+- Los artículos guardan producto o texto, sección y estado `pending` / `cart` / `bought`. No hay
+  cantidades de receta, envases, equivalencias ni controles de unidades.
+- Un producto aparece una sola vez por lista. Los textos se deduplican por `name_key` normalizado
+  (minúsculas, sin tildes y con espacios colapsados); no se fusionan alimentos parecidos.
+- «Añadir desde el menú» propone ingredientes de una semana concreta; no añade nada hasta que se
+  seleccionan. «Traer pendientes de una semana» es la incorporación inicial explícita y solo copia
+  pendientes de esa lista semanal. «Añadir habituales» usa `purchase_favorites`, que es independiente
+  de la asociación ingrediente → producto.
+- «Finalizar compra» archiva la lista y crea otra activa copiando los pendientes. Los artículos
+  confirmados quedan como comprados. El carrito de Mercadona no se toca.
+- Enviar a Mercadona lee esta lista activa, comprueba el carrito actual y añade una unidad de venta
+  si el producto no está; si ya está, conserva su cantidad.
+- Las listas semanales (`shopping_lists`) y sus columnas de cantidades se conservan como fuente de
+  sugerencias y compatibilidad, pero **no son la lista activa de Compra**.
+
+## 9bis. Lista semanal histórica (solo sugerencias)
+
+> **No es la lista activa de Compra.** Se conserva para compatibilidad y para proponer ingredientes
+> desde un menú; sus cantidades, decisiones y equivalencias no se usan al enviar a Mercadona.
 
 - Las cantidades de las recetas se quedan en la ficha del plato. `weekNeeds`/`lineOf` siguen decidiendo si un
   ingrediente está pendiente, ya se tiene o está quitado, pero **Compra no muestra ni edita cantidades**.

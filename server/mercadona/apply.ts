@@ -15,9 +15,6 @@ import { randomUUID } from 'node:crypto'
 import { nodeHandler } from '../_lib/http'
 import { AmbiguousWriteError, CartConflictError, CartWriteError } from '../../scripts/mercadona/write-cart.mjs'
 
-const isDate = (value: unknown): value is string =>
-  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-
 const signature = (cart: { version: number; lines: Array<Record<string, unknown>> }) =>
   JSON.stringify({
     version: cart.version,
@@ -40,7 +37,6 @@ async function handle(request: Request) {
     if (request.method !== 'POST') return json({ error: 'METHOD' }, 405)
     const { householdId, userId, db, userDb } = await requireUser(request)
     let body: {
-      weekStart?: unknown
       selectedProductIds?: unknown
       fingerprint?: unknown
       operationId?: unknown
@@ -50,7 +46,6 @@ async function handle(request: Request) {
     } catch {
       throw new HttpError(400, 'BAD_BODY', 'Faltan datos para aplicar la propuesta.')
     }
-    if (!isDate(body.weekStart)) throw new HttpError(400, 'BAD_WEEK', 'La semana no es válida.')
     if (typeof body.fingerprint !== 'string' || !body.fingerprint) throw new HttpError(400, 'NO_FINGERPRINT', 'Falta la huella de la propuesta.')
     if (typeof body.operationId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.operationId)) {
       throw new HttpError(400, 'BAD_OPERATION', 'La operación no es válida.')
@@ -70,7 +65,7 @@ async function handle(request: Request) {
       return json({ error: 'OPERATION_EXISTS', message: 'Esa operación ya existe y no está terminada.', status: previous.status }, 409)
     }
 
-    const built = await buildCloudProposal(householdId, body.weekStart, db, userDb)
+    const built = await buildCloudProposal(householdId, db, userDb)
     const selection = selectionOf(built.proposal, selected)
     if (selection.fingerprint !== body.fingerprint) {
       return json({
@@ -92,7 +87,7 @@ async function handle(request: Request) {
       return json({
         error: 'CART_CHANGED',
         message: 'El carrito cambió después de la propuesta. Vuelve a revisarla.',
-        proposal: proposalResponse(await buildCloudProposal(householdId, body.weekStart, db), selected),
+        proposal: proposalResponse(await buildCloudProposal(householdId, db, userDb), selected),
       }, 409)
     }
 
@@ -103,7 +98,7 @@ async function handle(request: Request) {
         household_id: householdId,
         user_id: userId,
         cart_id: String(built.rawCart.id),
-        week_start: body.weekStart,
+        week_start: built.proposal.weekStart,
         fingerprint: selection.fingerprint,
         status: 'pending',
       })

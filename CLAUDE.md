@@ -57,13 +57,16 @@ public/                       iconos PWA
   La tienda no vende productos al peso. La comparación con la lista real del 2–8 de noviembre está en
   `src/shopping/mercadona-proposal.ts` y `docs/mercadona-propuesta.md`: se aplicaron 5 altas en un único
   `PUT` (versión 8→9, 10 líneas, total X,XX €) y una nueva vista previa quedó en 0 añadir / 5 cubiertos.
-  Quedan 27 pendientes sin enviar. 241 pruebas.
+  Quedan 27 pendientes sin enviar. 243 pruebas.
 - La rama `mercadona-cloud` está integrada: flujo «Enviar a Mercadona» desde Compra y servidor
   `api/mercadona/*` (Vercel Functions + Supabase). La migración 0017 está aplicada y las variables de
   Production están configuradas; falta la prueba autenticada real.
+- Compra usa la lista permanente `purchase_lists` / `purchase_list_items` (migración 0018, pendiente de
+  aplicar). No depende del menú ni de la semana: los menús solo aportan sugerencias; «Finalizar compra»
+  archiva y conserva pendientes. Las listas semanales y sus cantidades quedan como histórico/sugerencias.
 - La sesión real de Mercadona en la nube está cifrada en `mercadona_sessions`; la clave AES vive solo
-  en el servidor. No usar variables `VITE_*` para credenciales. El modo de escritura exige vista previa +
-  confirmación; no hay pedidos, checkout, sincronización automática ni tablas nuevas fuera de 0017.
+  en el servidor. No usar variables `VITE_*` para credenciales. El envío exige confirmación; no hay
+  pedidos, checkout, sincronización automática ni tablas nuevas fuera de 0017/0018.
 - La búsqueda usa `ingredients.aliases` (0010) y `src/mercadona/search.ts`; no renombra ingredientes ni fusiona
   alimentos. Los extras no crean platos ni ingredientes ficticios.
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.
