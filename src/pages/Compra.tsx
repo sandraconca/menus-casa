@@ -1,6 +1,6 @@
 // Lista de la compra (docs/mockup/ListaCompra.dc.html): /compra?w=AAAA-MM-DD (por defecto, esta semana).
 // Lo que pide el menú se calcula en src/shopping; aquí se marcan «en el carro», «ya tengo» y lo añadido a mano.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Icon, { type IconName } from '../components/Icon'
 import MercadonaSendSheet from '../components/MercadonaSendSheet'
@@ -27,6 +27,32 @@ const SECTION_STYLE: Record<Section, { icon: IconName; wash: string }> = {
   Otros: { icon: 'otro', wash: '#EEE8DF' },
 }
 
+const CLOSED_KEY = 'gordi:compra:closed:v1'
+const BASICS_KEY = 'gordi:compra:basics:v1'
+
+function storedClosed(): Set<Section> {
+  try {
+    const raw = localStorage.getItem(CLOSED_KEY)
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw)
+      if (Array.isArray(parsed)) {
+        return new Set(parsed.filter((s): s is Section => typeof s === 'string' && s in SECTION_STYLE))
+      }
+    }
+  } catch {
+    // Sin almacenamiento (modo privado): se usa el estado por defecto.
+  }
+  return new Set<Section>(['Despensa', 'Congelados'])
+}
+
+function storedBasicsOpen(): boolean {
+  try {
+    return localStorage.getItem(BASICS_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 /** Texto pequeño bajo el nombre: cómo va o el producto elegido. Nunca los platos de origen. */
 function lineSub(line: Line, product: CatalogRow | undefined): { text: string; tone: string } {
   const { decision, have } = line
@@ -48,7 +74,7 @@ export default function Compra() {
   const w = params.get('w')
   const weekStart = isMonday(w) ? w : mondayOf(today)
   const shop = useShopping(weekStart)
-  const [closed, setClosed] = useState<Set<Section>>(new Set(['Despensa', 'Congelados']))
+  const [closed, setClosed] = useState<Set<Section>>(storedClosed)
   const [openItem, setOpenItem] = useState<string | null>(null)
   const [picking, setPicking] = useState<string | null>(null)
   const [openExtra, setOpenExtra] = useState<Extra | null>(null)
@@ -57,8 +83,24 @@ export default function Compra() {
   const [productExtra, setProductExtra] = useState<{ product: CatalogRow; extra?: Extra } | null>(null)
   const [mercadonaOpen, setMercadonaOpen] = useState(false)
   const [resumeMercadona, setResumeMercadona] = useState(false)
-  const [showBasics, setShowBasics] = useState(false)
+  const [showBasics, setShowBasics] = useState(storedBasicsOpen)
   const [showExcluded, setShowExcluded] = useState(false)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CLOSED_KEY, JSON.stringify([...closed]))
+    } catch {
+      // Sin almacenamiento: el estado sigue funcionando durante la sesión.
+    }
+  }, [closed])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BASICS_KEY, showBasics ? '1' : '0')
+    } catch {
+      // Sin almacenamiento: el estado sigue funcionando durante la sesión.
+    }
+  }, [showBasics])
 
   const list = shop.list
   const allLines = list ? [...list.sections.flatMap((s) => s.items.flatMap((i) => (i.kind === 'line' ? [i.line] : []))), ...list.basics, ...list.excluded] : []
@@ -127,8 +169,7 @@ export default function Compra() {
   const renderItems = (items: Item[], card = true) => (
     <ul className={`m-0 list-none ${card ? 'overflow-hidden rounded-[16px] bg-card px-3 shadow-[var(--shadow-card)]' : ''}`}>{items.map(renderItem)}</ul>
   )
-  const openSections = list?.sections.filter(({ section }) => section !== 'Despensa' && section !== 'Congelados') ?? []
-  const groupedSections = list?.sections.filter(({ section }) => section === 'Despensa' || section === 'Congelados') ?? []
+  const allSections = list?.sections ?? []
 
   return (
     <main className="flex flex-1 flex-col pb-6">
@@ -240,28 +281,24 @@ export default function Compra() {
           )}
 
           <div className="flex flex-col gap-3 px-4 pt-1.5">
-            {openSections.map(({ section, items }) => {
+            {allSections.map(({ section, items }) => {
               const open = !closed.has(section)
               const left = items.filter((i) => itemState(i) === 'pending').length
               const style = SECTION_STYLE[section]
               return (
-                <section key={section} className="flex flex-col">
+                <section key={section} className="overflow-hidden rounded-[16px] bg-card shadow-[var(--shadow-card)]">
                   <button
                     type="button"
                     aria-expanded={open}
                     onClick={() => toggleSection(section)}
-                    className={`flex items-center gap-2 text-left ${
-                      open
-                        ? 'min-h-10 px-1 pb-1.5'
-                        : 'min-h-[52px] rounded-[16px] bg-card px-3 shadow-[var(--shadow-card)]'
-                    }`}
+                    className="flex min-h-[52px] w-full items-center gap-2.5 px-3 text-left"
                   >
                     <Icon name={style.icon} size={24} washColor={style.wash} />
                     <h2 className="m-0 flex-1 text-[12px] font-bold tracking-[0.8px] text-ink-soft uppercase">{section}</h2>
                     <span className="text-[12px] text-ink-muted">{left} por coger</span>
                     <ChevronDownIcon size={16} className={`text-ink-muted ${open ? 'rotate-180' : ''}`} />
                   </button>
-                  {open && renderItems(items)}
+                  {open && <div className="border-t border-hairline px-3">{renderItems(items, false)}</div>}
                 </section>
               )
             })}
@@ -275,63 +312,38 @@ export default function Compra() {
               </p>
             )}
 
-            {(groupedSections.length > 0 || list.basics.length > 0) && (
+            {list.basics.length > 0 && (
               <section className="overflow-hidden rounded-[16px] bg-card shadow-[var(--shadow-card)]">
-                {groupedSections.map(({ section, items }, index) => {
-                  const open = !closed.has(section)
-                  const left = items.filter((i) => itemState(i) === 'pending').length
-                  const style = SECTION_STYLE[section]
-                  return (
-                    <div key={section}>
-                      <button
-                        type="button"
-                        aria-expanded={open}
-                        onClick={() => toggleSection(section)}
-                        className={`flex min-h-[52px] w-full items-center gap-2.5 px-3 text-left ${index ? 'border-t border-hairline' : ''}`}
-                      >
-                        <Icon name={style.icon} size={24} washColor={style.wash} />
-                        <span className="flex-1 text-[15px] font-medium">{section}</span>
-                        <span className="text-[12px] text-ink-muted">{left} por coger</span>
-                        {open ? <ChevronDownIcon size={16} className="text-ink-muted" /> : <ChevronRightIcon size={16} className="text-ink-muted" />}
-                      </button>
-                      {open && <div className="pb-1 pl-3">{renderItems(items, false)}</div>}
-                    </div>
-                  )
-                })}
-                {list.basics.length > 0 && (
-                  <div className={groupedSections.length ? 'border-t border-hairline' : ''}>
-                    <button
-                      type="button"
-                      aria-expanded={showBasics}
-                      onClick={() => setShowBasics(!showBasics)}
-                      className="flex min-h-[52px] w-full items-center gap-2.5 px-3 text-left"
-                    >
-                      <Icon name="ajustes" size={24} washColor="#EAE4D9" />
-                      <span className="flex-1 text-[15px] font-medium">¿Te falta algún básico?</span>
-                      <span className="text-[12px] text-ink-muted">{list.basics.length}</span>
-                      {showBasics ? <ChevronDownIcon size={16} className="text-ink-muted" /> : <ChevronRightIcon size={16} className="text-ink-muted" />}
-                    </button>
-                    {showBasics && (
-                      <ul className="m-0 list-none border-t border-hairline px-3">
-                        {list.basics.map((l) => (
-                          <li key={l.need.ingredient.id} className="flex items-center gap-2 border-t border-hairline py-1 first:border-t-0">
-                            <button type="button" onClick={() => setOpenItem(l.need.ingredient.id)} className="flex min-h-[52px] min-w-0 flex-1 flex-col justify-center text-left">
-                              <span className="text-[15px] font-semibold">{l.need.ingredient.name}</span>
-                              <span className="text-xs text-ink-soft">{formatAmounts(l.need.amounts, l.need.toTaste)}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => shop.decide(l.need.ingredient.id, { wanted: true })}
-                              className="flex h-11 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-bold text-red"
-                            >
-                              <PlusIcon size={16} />
-                              A la lista
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+                <button
+                  type="button"
+                  aria-expanded={showBasics}
+                  onClick={() => setShowBasics(!showBasics)}
+                  className="flex min-h-[52px] w-full items-center gap-2.5 px-3 text-left"
+                >
+                  <Icon name="ajustes" size={24} washColor="#EAE4D9" />
+                  <h2 className="m-0 flex-1 text-[12px] font-bold tracking-[0.8px] text-ink-soft uppercase">¿Te falta algún básico?</h2>
+                  <span className="text-[12px] text-ink-muted">{list.basics.length} por coger</span>
+                  <ChevronDownIcon size={16} className={`text-ink-muted ${showBasics ? 'rotate-180' : ''}`} />
+                </button>
+                {showBasics && (
+                  <ul className="m-0 list-none border-t border-hairline px-3">
+                    {list.basics.map((l) => (
+                      <li key={l.need.ingredient.id} className="flex items-center gap-2 border-t border-hairline py-1 first:border-t-0">
+                        <button type="button" onClick={() => setOpenItem(l.need.ingredient.id)} className="flex min-h-[52px] min-w-0 flex-1 flex-col justify-center text-left">
+                          <span className="text-[15px] font-semibold">{l.need.ingredient.name}</span>
+                          <span className="text-xs text-ink-soft">{formatAmounts(l.need.amounts, l.need.toTaste)}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => shop.decide(l.need.ingredient.id, { wanted: true })}
+                          className="flex h-11 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-bold text-red"
+                        >
+                          <PlusIcon size={16} />
+                          A la lista
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </section>
             )}
