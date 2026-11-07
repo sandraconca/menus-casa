@@ -8,9 +8,9 @@ export type CloudProposalItem = {
   productId: string
   name: string
   format: string
-  requiredQty: number | null
+  requiredQty: number
   cartQty: number
-  finalQty: number | null
+  finalQty: number
   state: CloudItemState
   reason: string | null
   priceFrom: number | null

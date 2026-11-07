@@ -161,7 +161,11 @@ function fingerprint(value) {
 	return (a >>> 0).toString(16).padStart(8, "0") + (b >>> 0).toString(16).padStart(8, "0");
 }
 var formatOf = (p) => {
-	return [p.packaging, p.size !== null && p.size_format !== null ? `${p.size} ${p.size_format}` : null].filter(Boolean).join(" · ") || "formato sin especificar";
+	const size = p.size !== null && p.size_format !== null ? `${p.size.toLocaleString("es-ES", {
+		maximumFractionDigits: 3,
+		useGrouping: false
+	})} ${p.size_format}` : null;
+	return [p.packaging, size].filter(Boolean).join(" · ") || "formato sin especificar";
 };
 var cartTotal = (cart) => {
 	const summary = cart.summary?.total;

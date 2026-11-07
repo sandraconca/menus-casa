@@ -105,8 +105,10 @@ function fingerprint(value: unknown): string {
 }
 
 const formatOf = (p: CatalogProduct) => {
-  const parts = [p.packaging, p.size !== null && p.size_format !== null ? `${p.size} ${p.size_format}` : null].filter(Boolean)
-  return parts.join(' · ') || 'formato sin especificar'
+  const size = p.size !== null && p.size_format !== null
+    ? `${p.size.toLocaleString('es-ES', { maximumFractionDigits: 3, useGrouping: false })} ${p.size_format}`
+    : null
+  return [p.packaging, size].filter(Boolean).join(' · ') || 'formato sin especificar'
 }
 
 const cartTotal = (cart: MercadonaCart): number | null => {

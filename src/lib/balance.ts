@@ -150,7 +150,14 @@ export function balanceRows(input: WeekInput, score: WeekScore): BalanceRow[] {
         return
       }
       default:
-        rows.push({ ...base, name: r.label, value: String(r.value), pct: ok ? 1 : 0, detail: '', issue: ok ? null : r.label.toLowerCase() })
+        rows.push({
+          ...base,
+          name: r.label,
+          value: typeof r.value === 'number' ? r.value.toLocaleString('es-ES', { maximumFractionDigits: 2 }) : String(r.value),
+          pct: ok ? 1 : 0,
+          detail: '',
+          issue: ok ? null : r.label.toLowerCase(),
+        })
     }
   })
   return rows

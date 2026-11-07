@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { CloseIcon } from './icons'
 
-type Props = { label: string; title: string; subtitle?: string; onClose: () => void; children: ReactNode }
+type Props = { label: string; title: string; subtitle?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }
 
 // Hoja inferior genérica (mismo marco que «Elegir plato»): Proponer y Repetir del Historial.
-export default function Sheet({ label, title, subtitle, onClose, children }: Props) {
+export default function Sheet({ label, title, subtitle, onClose, children, footer }: Props) {
   const [viewport, setViewport] = useState<{ height: number; top: number } | null>(null)
 
   useEffect(() => {
@@ -64,7 +64,14 @@ export default function Sheet({ label, title, subtitle, onClose, children }: Pro
             <CloseIcon size={22} />
           </button>
         </div>
-        <div className="-mx-4 mt-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4">{children}</div>
+        <div className={`-mx-4 mt-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 ${footer ? 'flex-1' : ''}`}>
+          {children}
+        </div>
+        {footer && (
+          <div className="-mx-4 mt-3 shrink-0 border-t border-hairline bg-card px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            {footer}
+          </div>
+        )}
       </section>
     </div>
   )

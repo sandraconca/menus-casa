@@ -95,10 +95,12 @@ export function RoundCheck({
   checked,
   onChange,
   label,
+  disabled = false,
 }: {
   checked: boolean
   onChange: () => void
   label: string
+  disabled?: boolean
 }) {
   return (
     <button
@@ -106,8 +108,9 @@ export function RoundCheck({
       role="checkbox"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       onClick={onChange}
-      className="flex h-11 w-9 shrink-0 items-center justify-center"
+      className="flex h-11 w-9 shrink-0 items-center justify-center disabled:opacity-40"
     >
       <span
         className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${
