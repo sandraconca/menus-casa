@@ -7,8 +7,8 @@ import ProductPhoto from '../components/ProductPhoto'
 import ProductPicker from '../components/ProductPicker'
 import { AddChoiceSheet, AddExtraSheet } from '../components/ShoppingSheets'
 import Sheet from '../components/Sheet'
-import { PrimaryButton, RoundCheck } from '../components/Cuaderno'
-import { ChevronDownIcon, PlusIcon } from '../components/icons'
+import { InfoButton, PrimaryButton, RoundCheck, checkedTextClass, secondaryButtonClass } from '../components/Cuaderno'
+import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from '../components/icons'
 import { SECTIONS, type Section } from '../lib/recipes'
 import { euro } from '../mercadona/format'
 import { sectionForCategory } from '../shopping/extras'
@@ -60,8 +60,8 @@ export default function Compra() {
     }
   }, [closed])
 
-  if (list.loading) return <main className="p-4 text-sm text-ink-soft">Cargando Próxima compra…</main>
-  if (list.error && !list.list) return <main className="p-4 text-sm text-tomato">{list.error}</main>
+  if (list.loading) return <main className="p-6 text-center font-hand text-[22px] font-semibold text-pencil">Cargando la compra…</main>
+  if (list.error && !list.list) return <main className="p-4 text-[14px] font-bold text-tomato-ink">{list.error}</main>
 
   const sections = SECTIONS.map((section) => ({ section, items: list.items.filter((i) => i.section === section) })).filter(
     (s) => s.items.length > 0,
@@ -72,76 +72,85 @@ export default function Compra() {
 
   return (
     <main className="flex flex-1 flex-col pb-6">
-      <header className="sticky top-0 z-20 border-b border-rule bg-paper px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
-        <span className="text-[13px] font-semibold text-ink-soft">{list.saving ? 'Guardando…' : 'Compartida con tu hogar'}</span>
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="m-0 font-display text-[30px] leading-[1.05] font-semibold text-tomato">Próxima compra</h1>
-          <button
-            type="button"
-            aria-label="Añadir algo"
-            onClick={() => setAdding('choice')}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tomato shadow-tomato text-white"
-          >
-            <PlusIcon size={22} />
-          </button>
+      <header className="paper sticky top-0 z-20 flex items-end justify-between gap-2 pt-[max(18px,env(safe-area-inset-top))] pr-3.5 pb-2 pl-5">
+        <div className="flex min-w-0 flex-col">
+          <span className="font-hand text-[22px] leading-none font-semibold text-pencil">
+            {list.saving ? 'guardando…' : 'compartida con tu hogar'}
+          </span>
+          <h1 className="m-0 font-display text-[34px] leading-[1.15] font-semibold text-tomato">Compra</h1>
         </div>
+        <PrimaryButton type="button" onClick={() => setAdding('choice')} className="mb-1 pr-4 pl-3">
+          <PlusIcon size={16} />
+          Añadir algo
+        </PrimaryButton>
       </header>
 
-      <div className="mx-4 mt-2 flex flex-col gap-2 rounded-[16px] bg-note px-4 py-3 shadow-note">
-        <div className="flex items-baseline justify-between">
-          <span className="text-[14px] font-semibold">{pending.length} por comprar</span>
-          <span className="text-[12.5px] text-ink-soft">{inCart.length} en el carro · {bought.length} comprados</span>
-        </div>
-        <div aria-hidden="true" className="h-[5px] overflow-hidden rounded-[3px] bg-rail">
+      <div className="mx-4 mt-3 flex items-center gap-3 rounded-note bg-note px-4 pt-3.5 pb-4 shadow-note">
+        <Icon name="compra" size={48} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+            <span className="font-display text-[18px] font-semibold whitespace-nowrap">{pending.length} por comprar</span>
+            <span className="font-hand text-[19px] leading-none font-bold whitespace-nowrap text-pencil">
+              {inCart.length} en el carro · {bought.length} hechos
+            </span>
+          </div>
           <div
-            className="h-[5px] rounded-[3px] bg-ok"
-            style={{ width: `${list.items.length ? Math.round((bought.length / list.items.length) * 100) : 0}%` }}
-          />
+            role="progressbar"
+            aria-label="Progreso de la compra"
+            aria-valuemin={0}
+            aria-valuemax={list.items.length}
+            aria-valuenow={inCart.length + bought.length}
+            className="h-2.5 overflow-hidden rounded-[5px] bg-progress-track"
+          >
+            <div
+              className="h-2.5 rounded-[5px] bg-progress"
+              style={{ width: `${list.items.length ? Math.round(((inCart.length + bought.length) / list.items.length) * 100) : 0}%` }}
+            />
+          </div>
         </div>
       </div>
 
       {pending.length > 0 && (
-        <div className="mx-4 mt-2 rounded-[16px] bg-note px-4 py-3 shadow-note">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[14px] font-semibold">Selección inicial</span>
-            <strong className="text-[17px] font-semibold">{list.cost.total === 0 && list.cost.missing > 0 ? '—' : euro(list.cost.total)}</strong>
-          </div>
-          <p className="mt-0.5 mb-0 text-[12.5px] leading-snug text-ink-soft">
+        <div className="mx-4 mt-3 flex min-h-[52px] items-center gap-1 rounded-note bg-note pr-1 pl-4 shadow-note">
+          <span className="flex-1 text-[15px] font-extrabold">Selección inicial</span>
+          <span className="font-hand text-[24px] font-bold">
+            {list.cost.total === 0 && list.cost.missing > 0 ? '—' : euro(list.cost.total)}
+          </span>
+          <InfoButton label="Qué es la selección inicial" title="Selección inicial">
             Una unidad de cada producto pendiente; no es el presupuesto del mes.
-            {list.cost.missing > 0 ? ` · ${list.cost.missing} sin precio` : ''}
-          </p>
+            {list.cost.missing > 0 ? ` Hay ${list.cost.missing} sin precio.` : ''}
+          </InfoButton>
         </div>
       )}
 
-      <div className="mx-4 mt-2 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setSuggestOpen(true)} className="min-h-11 rounded-full bg-note text-[12.5px] font-semibold text-tomato shadow-note">
-          Añadir desde el menú
+      <div className="mx-4 mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setSuggestOpen(true)} className={`${secondaryButtonClass} px-2 text-[13.5px]`}>
+          Desde el menú
         </button>
-        <button type="button" onClick={() => setFavoritesOpen(true)} className="min-h-11 rounded-full bg-note text-[12.5px] font-semibold text-tomato shadow-note">
-          Añadir habituales
+        <button type="button" onClick={() => setFavoritesOpen(true)} className={`${secondaryButtonClass} px-2 text-[13.5px]`}>
+          Habituales
         </button>
-        <button type="button" onClick={() => setLegacyOpen(true)} className="col-span-2 min-h-11 rounded-full bg-note text-[12.5px] font-semibold text-ink-soft shadow-note">
+        <button type="button" onClick={() => setLegacyOpen(true)} className={`${secondaryButtonClass} col-span-2 text-[13.5px]`}>
           Traer pendientes de una semana
+        </button>
+        <button
+          type="button"
+          onClick={() => setMercadonaOpen(true)}
+          disabled={pending.length === 0}
+          className={`${secondaryButtonClass} col-span-2 pl-2.5 text-tomato disabled:opacity-50`}
+        >
+          <Icon name="compra" size={30} />
+          Enviar a Mercadona
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setMercadonaOpen(true)}
-        disabled={pending.length === 0}
-        className="mx-4 mt-2 flex min-h-11 items-center justify-center gap-2 rounded-full bg-note text-[13.5px] font-semibold text-tomato shadow-note disabled:opacity-50"
-      >
-        <Icon name="compra" size={20} />
-        Enviar a Mercadona
-      </button>
-
-      <div className="flex flex-col gap-3 px-4 pt-3">
+      <div className="flex flex-col gap-4 px-4 pt-5">
         {sections.map(({ section, items }) => {
           const open = !closed.has(section)
           const left = items.filter((i) => i.status === 'pending').length
           const style = STYLE[section]
           return (
-            <section key={section} className="overflow-hidden rounded-[16px] bg-note shadow-note">
+            <section key={section} className="overflow-hidden rounded-note bg-note shadow-note">
               <button
                 type="button"
                 aria-expanded={open}
@@ -151,15 +160,15 @@ export default function Compra() {
                   else next.add(section)
                   return next
                 })}
-                className="flex min-h-[52px] w-full items-center gap-2.5 px-3 text-left"
+                className="flex min-h-[58px] w-full items-center gap-2.5 pr-4 pl-2.5 text-left"
               >
-                <Icon name={style.icon} size={24} washColor={style.wash} />
-                <h2 className="m-0 flex-1 text-[12.5px] font-bold tracking-[0.8px] text-ink-soft uppercase">{section}</h2>
-                <span className="text-[12.5px] text-ink-soft">{left} por comprar</span>
-                <ChevronDownIcon size={16} className={`text-ink-soft ${open ? 'rotate-180' : ''}`} />
+                <Icon name={style.icon} size={36} washColor={style.wash} />
+                <h2 className="m-0 flex-1 font-display text-[18px] font-semibold">{section}</h2>
+                <span className="font-hand text-[19px] font-bold text-pencil">faltan {left}</span>
+                <ChevronDownIcon size={16} className={`text-pencil ${open ? 'rotate-180' : ''}`} />
               </button>
               {open && (
-                <ul className="m-0 list-none border-t border-rule px-3">
+                <ul className="m-0 list-none border-t-[1.5px] border-dashed border-rule p-0">
                   {items.map((item) => (
                     <PurchaseRow
                       key={item.id}
@@ -176,29 +185,22 @@ export default function Compra() {
         })}
 
         {list.items.length === 0 && (
-          <p className="m-0 rounded-note bg-note p-4 text-sm text-ink-soft shadow-note">
-            Tu Próxima compra está vacía. Añade un producto, texto o sugerencias del menú.
+          <p className="m-0 rounded-note bg-note p-5 text-center text-[15px] font-bold text-ink-soft shadow-note">
+            La lista está vacía.
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={() => setAdding('choice')}
-          className="flex min-h-[52px] items-center justify-center gap-2 rounded-[16px] bg-note text-[14.5px] font-semibold text-tomato shadow-note"
-        >
-          <PlusIcon size={18} />
-          Añadir algo (papel de cocina, fruta…)
-        </button>
-
-        <button type="button" onClick={() => setFinishOpen(true)} className="min-h-11 text-[13px] font-bold text-tomato">
-          Finalizar compra
-        </button>
-        <button type="button" onClick={() => setHistoryOpen(true)} className="min-h-11 text-[12.5px] font-semibold text-ink-soft">
-          Compras anteriores
-        </button>
+        <div className="mt-1 flex flex-col items-center gap-0.5">
+          <button type="button" onClick={() => setFinishOpen(true)} className="min-h-11 px-4 text-[15px] font-extrabold text-tomato">
+            Finalizar compra
+          </button>
+          <button type="button" onClick={() => setHistoryOpen(true)} className="min-h-11 px-4 text-[14px] font-bold text-ink-soft">
+            Compras anteriores
+          </button>
+        </div>
       </div>
 
-      {list.error && <p role="alert" className="mx-4 mt-2 rounded-[10px] bg-tomato-tint px-3 py-2 text-[12.5px] text-tomato">{list.error}</p>}
+      {list.error && <p role="alert" className="mx-4 mt-2 rounded-[14px] bg-tomato-tint px-3.5 py-2.5 text-[13.5px] font-bold text-tomato-ink">{list.error}</p>}
 
       {openItem && (
         <ItemSheet
@@ -268,7 +270,7 @@ export default function Compra() {
           load={list.weeklyPendingFor}
           onAdd={list.addSuggestions}
           title="Traer pendientes"
-          subtitle="Elige una semana; no se importan todas"
+          subtitle="elige una semana"
           onClose={() => setLegacyOpen(false)}
         />
       )}
@@ -319,28 +321,21 @@ function PurchaseRow({ item, product, onToggle, onOpen }: {
 }) {
   const pending = item.status === 'pending'
   return (
-    <li className="flex items-center gap-1 border-t border-rule first:border-t-0">
-      {item.status === 'bought' ? (
-        <span className="flex h-[52px] w-9 shrink-0 items-center" aria-hidden="true">
-          <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-rail text-ink-soft">
-            <span className="h-2 w-2 rounded-full bg-ink-soft" />
-          </span>
-        </span>
-      ) : (
-        <button type="button" role="checkbox" aria-checked={!pending} aria-label={`${item.name} en el carro`} onClick={onToggle} className="flex h-[52px] w-9 shrink-0 items-center">
-          <span className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${pending ? 'border-[1.5px] border-ink-line' : 'bg-ok text-white'}`}>
-            {!pending && <span className="h-2 w-2 rounded-full bg-white" />}
-          </span>
-        </button>
-      )}
-      <button type="button" onClick={onOpen} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 py-1.5 text-left">
-        {product && <ProductPhoto url={product.thumbnail_url} alt={product.name} size={44} />}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[15px] font-semibold">{item.name}</span>
-          <span className="truncate text-[12.5px] text-ink-soft">
+    <li className="flex min-h-[60px] items-center gap-1 border-t-[1.5px] border-dashed border-rule pr-3 pl-1.5 first:border-t-0">
+      <RoundCheck
+        checked={!pending}
+        disabled={item.status === 'bought'}
+        onChange={onToggle}
+        label={item.status === 'bought' ? `${item.name}, comprado` : `${item.name} en el carro`}
+      />
+      <button type="button" onClick={onOpen} className="flex min-h-[56px] min-w-0 flex-1 items-center gap-2.5 py-1.5 text-left">
+        <span className={`flex min-w-0 flex-1 flex-col ${pending ? '' : checkedTextClass}`}>
+          <span className="text-[15.5px] leading-tight font-extrabold">{item.name}</span>
+          <span className="truncate text-[12.5px] font-semibold text-ink-soft">
             {item.status === 'bought' ? 'Comprado' : item.status === 'cart' ? 'En el carro' : product?.name ?? 'Texto libre'}
           </span>
         </span>
+        {product && <ProductPhoto url={product.thumbnail_url} alt={product.name} size={44} />}
       </button>
     </li>
   )
@@ -355,43 +350,63 @@ function ItemSheet({ item, product, onClose, onStatus, onRemove, onChangeProduct
   onChangeProduct: () => void
   onSaveFavorite: () => void
 }) {
+  const style = STYLE[item.section]
+  const row = 'flex min-h-[52px] w-full items-center gap-2 border-t-[1.5px] border-dashed border-rule pr-3.5 pl-4 text-left first:border-t-0'
   return (
-    <Sheet label={item.name} subtitle={item.section} title={item.name} onClose={onClose}>
-      {product ? (
-        <div className="flex items-center gap-3 rounded-[14px] border border-rule p-3">
-          <ProductPhoto url={product.thumbnail_url} alt={product.name} size={80} />
-          <div className="min-w-0 flex-1">
-            <div className="text-[15px] font-bold">{product.name}</div>
-            <div className="text-[12.5px] text-ink-soft">{product.category ?? item.section}</div>
-          </div>
-        </div>
-      ) : (
-        <p className="m-0 text-sm text-ink-soft">Texto libre. Puedes elegir un producto para tener foto y enviarlo a Mercadona.</p>
-      )}
-      <div className="mt-3 flex flex-col gap-2">
-        <button type="button" onClick={onChangeProduct} className="h-11 rounded-full border border-chip-line text-[14px] font-semibold text-ink">
-          {product ? 'Cambiar producto' : 'Elegir producto'}
-        </button>
-        {product && (
-          <button type="button" onClick={onSaveFavorite} className="h-11 rounded-full border border-chip-line text-[14px] font-semibold text-ink">
-            Guardar como habitual de compra
+    <Sheet
+      label={item.name}
+      subtitle={item.section.toLowerCase()}
+      title={item.name}
+      icon={<Icon name={style.icon} size={58} washColor={style.wash} />}
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-3.5 pb-1">
+        <div className="overflow-hidden rounded-note bg-note shadow-note">
+          {product ? (
+            <div className="flex items-center gap-3 p-3">
+              <ProductPhoto url={product.thumbnail_url} alt={product.name} size={72} />
+              <div className="min-w-0 flex-1">
+                <div className="text-[15px] font-extrabold">{product.name}</div>
+                <div className="text-[12.5px] font-semibold text-ink-soft">{product.category ?? item.section}</div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex min-h-[52px] items-center pr-1 pl-4">
+              <span className="flex-1 text-[15px] font-extrabold">Texto libre</span>
+              <InfoButton label="Qué es texto libre" title="Texto libre">
+                Puedes elegir un producto para tener foto y enviarlo a Mercadona.
+              </InfoButton>
+            </div>
+          )}
+          <button type="button" onClick={onChangeProduct} className={row}>
+            <span className="flex-1 text-[15px] font-extrabold">Producto de Mercadona</span>
+            <span className="text-[13.5px] font-extrabold text-pencil">{product ? 'Cambiar' : 'Elegir'}</span>
+            <ChevronRightIcon size={16} className="text-pencil" />
           </button>
-        )}
-        <button type="button" onClick={() => onStatus('cart')} className="h-11 rounded-full border border-chip-line text-[14px] font-semibold text-ink">
-          En el carro
+          {product && (
+            <button type="button" onClick={onSaveFavorite} className={row}>
+              <span className="flex-1 text-[15px] font-extrabold">Guardar como habitual</span>
+              <ChevronRightIcon size={16} className="text-pencil" />
+            </button>
+          )}
+        </div>
+        <button type="button" onClick={onRemove} className="min-h-11 self-center px-4 text-[14px] font-extrabold text-tomato">
+          Ya lo tengo · quitar de la lista
         </button>
-        <button type="button" onClick={() => onStatus('bought')} className="h-11 rounded-full border border-chip-line text-[14px] font-semibold text-ink">
-          Comprado
-        </button>
-        <button type="button" onClick={onRemove} className="h-11 rounded-full border border-chip-line text-[14px] font-semibold text-tomato">
-          Ya lo tengo / Quitar de la lista
-        </button>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button type="button" onClick={() => onStatus('cart')} className={secondaryButtonClass}>
+            En el carro
+          </button>
+          <PrimaryButton type="button" onClick={() => onStatus('bought')}>
+            Comprado
+          </PrimaryButton>
+        </div>
       </div>
     </Sheet>
   )
 }
 
-function SuggestSheet({ currentWeek, load, onAdd, title = 'Añadir desde el menú', subtitle = 'Sugerencias; no se añaden solas', onClose }: {
+function SuggestSheet({ currentWeek, load, onAdd, title = 'Añadir desde el menú', subtitle = 'elige qué añadir', onClose }: {
   currentWeek: string
   load: (week: string) => Promise<MenuSuggestion[]>
   onAdd: (suggestions: MenuSuggestion[]) => void
@@ -424,17 +439,17 @@ function SuggestSheet({ currentWeek, load, onAdd, title = 'Añadir desde el men�
   }, [load, week])
   return (
     <Sheet label={title} title={title} subtitle={subtitle} onClose={onClose}>
-      <label className="flex flex-col gap-1 text-[12.5px] font-semibold text-ink-soft">
+      <label className="flex flex-col gap-1.5 px-1 font-display text-[15px] font-semibold text-ink">
         Semana
-        <select value={week} onChange={(e) => setWeek(e.target.value)} className="h-11 rounded-xl border border-chip-line bg-note px-3 text-base font-semibold text-ink">
+        <select value={week} onChange={(e) => setWeek(e.target.value)} className="min-h-[50px] rounded-[14px] border-[1.5px] border-chip-line bg-white px-3 font-sans text-base font-bold text-ink">
           {weeks.map((w) => <option key={w} value={w}>{weekRange(w).replace(' – ', ' al ')}</option>)}
         </select>
       </label>
-      {loading && <p className="m-0 py-4 text-sm text-ink-soft">Cargando ingredientes…</p>}
-      {!loading && items.length === 0 && <p className="m-0 py-4 text-sm text-ink-soft">Esa semana no tiene comidas ni cenas planificadas.</p>}
-      <div className="mt-3 flex flex-col">
+      {loading && <p className="m-0 py-4 text-center text-[14px] font-bold text-ink-soft">Cargando ingredientes…</p>}
+      {!loading && items.length === 0 && <p className="m-0 py-4 text-center text-[14px] font-bold text-ink-soft">Esa semana no tiene comidas ni cenas planificadas.</p>}
+      <div className="mt-3 flex flex-col overflow-hidden rounded-note bg-note shadow-note empty:hidden">
         {items.map((item) => (
-          <div key={item.key} className="flex min-h-[52px] items-center gap-2 border-t border-rule first:border-t-0">
+          <div key={item.key} className="flex min-h-[56px] items-center gap-1 border-t-[1.5px] border-dashed border-rule pr-3 pl-1 first:border-t-0">
             <RoundCheck
               checked={selected.has(item.key)}
               onChange={() => setSelected((current) => {
@@ -446,8 +461,8 @@ function SuggestSheet({ currentWeek, load, onAdd, title = 'Añadir desde el men�
               label={`Seleccionar ${item.name}`}
             />
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[14px] font-semibold">{item.name}</span>
-              <span className="truncate text-[12.5px] text-ink-soft">{item.product ? item.product.name : 'Sin producto: se añadirá como texto'}</span>
+              <span className="truncate text-[15px] font-extrabold">{item.name}</span>
+              <span className="truncate text-[12.5px] font-semibold text-ink-soft">{item.product ? item.product.name : 'Sin producto: se añadirá como texto'}</span>
             </div>
           </div>
         ))}
@@ -467,10 +482,11 @@ function FavoritesSheet({ favorites, onAdd, onRemove, onClose }: {
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   return (
-    <Sheet label="Añadir habituales" title="Añadir habituales" subtitle="Elige los que faltan esta vez" onClose={onClose}>
-      {favorites.length === 0 && <p className="m-0 py-3 text-sm text-ink-soft">Todavía no has guardado habituales. Guarda un producto desde su ficha.</p>}
+    <Sheet label="Añadir habituales" title="Añadir habituales" subtitle="los que faltan esta vez" onClose={onClose}>
+      {favorites.length === 0 && <p className="m-0 py-3 text-center text-[14px] font-bold text-ink-soft">Todavía no has guardado habituales. Guarda un producto desde su ficha.</p>}
+      <div className="flex flex-col overflow-hidden rounded-note bg-note shadow-note empty:hidden">
       {favorites.map((f) => (
-        <div key={f.product_id} className="flex min-h-[52px] items-center gap-2 border-t border-rule first:border-t-0">
+        <div key={f.product_id} className="flex min-h-[56px] items-center gap-1 border-t-[1.5px] border-dashed border-rule pr-1 pl-1 first:border-t-0">
           <RoundCheck
             checked={selected.has(f.product_id)}
             onChange={() => setSelected((current) => {
@@ -481,10 +497,11 @@ function FavoritesSheet({ favorites, onAdd, onRemove, onClose }: {
             })}
             label={`Seleccionar ${f.name}`}
           />
-          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{f.name}</span>
-          <button type="button" onClick={() => onRemove(f.product_id)} className="h-11 px-2 text-[12.5px] font-semibold text-ink-soft">Quitar</button>
+          <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">{f.name}</span>
+          <button type="button" onClick={() => onRemove(f.product_id)} className="h-11 px-3 text-[13.5px] font-extrabold text-ink-soft">Quitar</button>
         </div>
       ))}
+      </div>
       <PrimaryButton type="button" disabled={selected.size === 0} onClick={() => { onAdd([...selected]); onClose() }} className="mt-3 w-full">
         Añadir {selected.size} habituales
       </PrimaryButton>
@@ -499,11 +516,15 @@ function FinishSheet({ items, onFinish, onClose }: {
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set(items.filter((i) => i.status === 'cart').map((i) => i.id)))
   return (
-    <Sheet label="Finalizar compra" title="Finalizar compra" subtitle="Confirma qué has comprado" onClose={onClose}>
-      <p className="m-0 text-[12.5px] text-ink-soft">Los no marcados pasarán a la siguiente Próxima compra. No se toca el carrito de Mercadona.</p>
-      <div className="mt-3 flex flex-col">
+    <Sheet label="Finalizar compra" title="Finalizar compra" subtitle="confirma qué has comprado" onClose={onClose}>
+      <div className="-mt-1 flex justify-end">
+        <InfoButton label="Qué pasa al finalizar" title="Finalizar compra">
+          Los no marcados pasarán a la siguiente lista. No se toca el carrito de Mercadona.
+        </InfoButton>
+      </div>
+      <div className="flex flex-col overflow-hidden rounded-note bg-note shadow-note">
         {items.map((item) => (
-          <div key={item.id} className="flex min-h-[52px] items-center gap-2 border-t border-rule first:border-t-0">
+          <div key={item.id} className="flex min-h-[56px] items-center gap-1 border-t-[1.5px] border-dashed border-rule pr-3 pl-1 first:border-t-0">
             <RoundCheck
               checked={selected.has(item.id)}
               onChange={() => setSelected((current) => {
@@ -515,8 +536,8 @@ function FinishSheet({ items, onFinish, onClose }: {
               label={`Marcar ${item.name} como comprado`}
             />
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[14px] font-semibold">{item.name}</span>
-              <span className="text-[12.5px] text-ink-soft">{item.status === 'cart' ? 'En el carro' : item.status === 'bought' ? 'Ya comprado' : 'Pendiente'}</span>
+              <span className="truncate text-[15px] font-extrabold">{item.name}</span>
+              <span className="text-[12.5px] font-semibold text-ink-soft">{item.status === 'cart' ? 'En el carro' : item.status === 'bought' ? 'Ya comprado' : 'Pendiente'}</span>
             </div>
           </div>
         ))}
@@ -535,15 +556,15 @@ function HistorySheet({ history, onReadd, onClose }: {
 }) {
   return (
     <Sheet label="Compras anteriores" title="Compras anteriores" onClose={onClose}>
-      {history.length === 0 && <p className="m-0 py-3 text-sm text-ink-soft">Todavía no hay compras finalizadas.</p>}
+      {history.length === 0 && <p className="m-0 py-3 text-center text-[14px] font-bold text-ink-soft">Todavía no hay compras finalizadas.</p>}
       {history.map((h) => (
-        <div key={h.list.id} className="mt-3 rounded-[14px] border border-rule p-3">
+        <div key={h.list.id} className="mt-3 rounded-note bg-note px-4 pt-1 pb-3 shadow-note">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[13px] font-bold">{h.list.completed_at ? new Date(h.list.completed_at).toLocaleDateString('es-ES') : 'Compra'}</span>
-            <button type="button" onClick={() => { onReadd(h.items); onClose() }} className="h-11 text-[12.5px] font-bold text-tomato">Volver a añadir</button>
+            <span className="font-hand text-[21px] font-bold text-pencil">{h.list.completed_at ? new Date(h.list.completed_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : 'compra'}</span>
+            <button type="button" onClick={() => { onReadd(h.items); onClose() }} className="h-11 text-[13.5px] font-extrabold text-tomato">Volver a añadir</button>
           </div>
-          <ul className="m-0 mt-1 list-none p-0">
-            {h.items.map((i) => <li key={i.id} className="truncate text-[13px] text-ink-soft">{i.name}</li>)}
+          <ul className="m-0 list-none p-0">
+            {h.items.map((i) => <li key={i.id} className="truncate text-[14px] font-semibold text-chip-ink">{i.name}</li>)}
           </ul>
         </div>
       ))}

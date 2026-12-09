@@ -48,6 +48,10 @@
   --color-chip-ink: #5c4a3e;
   --color-rail: #f3eadb;
 
+  /* Barra de progreso de la compra */
+  --color-progress-track: #f1e7d6;
+  --color-progress: #f2a48f;
+
   /* Fondo de las hojas inferiores */
   --color-scrim: rgba(58, 42, 33, 0.3);
 
