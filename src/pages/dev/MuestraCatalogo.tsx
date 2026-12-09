@@ -44,9 +44,9 @@ type Item = {
 type Sample = { generatedAt: string; source: { date: string; revision: string }; items: Item[] }
 
 const MODE_STYLE: Record<Mode, string> = {
-  automática: 'bg-[#E8F5EA] text-[#22562B]',
-  aproximada: 'bg-[#FFF3D6] text-[#7A5200]',
-  revisar: 'bg-[#FCE4EA] text-[#962744]',
+  automática: 'bg-ok-tint text-ok',
+  aproximada: 'bg-notice text-notice-ink',
+  revisar: 'bg-tomato-tint text-tomato-ink',
 }
 
 const euro = (n: number | null) =>
@@ -71,7 +71,7 @@ function PhotoFrame({ url, alt, size }: { url: string | null; alt: string; size:
   const [state, setState] = useState<'cargando' | 'ok' | 'error'>(url ? 'cargando' : 'error')
   return (
     <span
-      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#EFE7DB] bg-white"
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rule bg-white"
       style={{ width: size, height: size }}
     >
       {url && state !== 'error' && (
@@ -87,8 +87,8 @@ function PhotoFrame({ url, alt, size }: { url: string | null; alt: string; size:
           className={`h-full w-full object-contain transition-opacity ${state === 'ok' ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
-      {state === 'cargando' && <span className="absolute inset-0 animate-pulse bg-[#F1F3F6]" />}
-      {state === 'error' && <span className="px-1 text-center text-[11px] leading-tight font-semibold text-ink-soft">Sin foto</span>}
+      {state === 'cargando' && <span className="absolute inset-0 animate-pulse bg-rail" />}
+      {state === 'error' && <span className="px-1 text-center text-[12.5px] leading-tight font-semibold text-ink-soft">Sin foto</span>}
     </span>
   )
 }
@@ -110,13 +110,13 @@ export default function MuestraCatalogo() {
   const counts = items.reduce<Record<string, number>>((acc, i) => ({ ...acc, [i.conversion.mode]: (acc[i.conversion.mode] ?? 0) + 1 }), {})
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg pb-8">
+    <div className="flex min-h-dvh flex-col pb-8">
       <PageHeader title="Muestra del catálogo" backTo="/" />
       <main className="flex flex-col gap-3 px-4">
-        {error && <p className="m-0 rounded-xl bg-[#FCE4EA] p-3 text-sm text-[#962744]">{error}</p>}
+        {error && <p className="m-0 rounded-xl bg-tomato-tint p-3 text-sm text-tomato-ink">{error}</p>}
         {sample && (
           <>
-            <p className="m-0 rounded-[14px] bg-[#FFF3D6] px-3.5 py-3 text-[13px] leading-[1.45] text-[#5C3D00]">
+            <p className="m-0 rounded-[14px] bg-notice px-3.5 py-3 text-[13px] leading-[1.45] text-notice-ink">
               Copia de datania del {new Date(sample.source.date).toLocaleDateString('es-ES')}. Los precios son de esa copia,{' '}
               <strong>no son precios actuales</strong>. Almacén: desconocido.
             </p>
@@ -127,8 +127,8 @@ export default function MuestraCatalogo() {
                 </span>
               ))}
             </div>
-            <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-[#4A3F37]">
-              <input type="checkbox" checked={broken} onChange={(e) => setBroken(e.target.checked)} className="h-5 w-5 accent-accent" />
+            <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-chip-ink">
+              <input type="checkbox" checked={broken} onChange={(e) => setBroken(e.target.checked)} className="h-5 w-5 accent-tomato" />
               Simular fotos rotas
             </label>
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -137,11 +137,11 @@ export default function MuestraCatalogo() {
                   <button
                     type="button"
                     onClick={() => setOpen(i)}
-                    className="flex w-full items-center gap-3 rounded-2xl bg-surface p-2.5 text-left shadow-[0_1px_2px_rgba(17,24,39,0.06)]"
+                    className="flex w-full items-center gap-3 rounded-2xl bg-note p-2.5 text-left shadow-note"
                   >
                     <Photo src={i.product.photos.thumbnail} alt={i.product.name} size={64} broken={broken} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-[11.5px] font-bold tracking-[0.2px] text-ink-soft uppercase">
+                      <span className="text-[12.5px] font-bold tracking-[0.2px] text-ink-soft uppercase">
                         {i.ingredient} · {i.recipeUnit}
                       </span>
                       <span className="truncate text-[15px] font-bold">{i.product.name}</span>
@@ -154,7 +154,7 @@ export default function MuestraCatalogo() {
                             · {euro(i.product.price.referencePrice)}/{REF[i.product.price.referenceFormat ?? ''] ?? i.product.price.referenceFormat}
                           </span>
                         </span>
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-bold ${MODE_STYLE[i.conversion.mode]}`}>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12.5px] font-bold ${MODE_STYLE[i.conversion.mode]}`}>
                           {i.conversion.mode}
                         </span>
                       </span>

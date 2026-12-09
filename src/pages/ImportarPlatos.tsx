@@ -2,6 +2,7 @@
 import { useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
 import PageHeader from '../components/PageHeader'
+import { InfoButton, primaryButtonClass, secondaryButtonClass } from '../components/Cuaderno'
 import { UploadIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
 import { validateDishCsv, type CsvResult } from '../lib/csv'
@@ -56,21 +57,23 @@ export default function ImportarPlatos() {
       <PageHeader title="Importar platos" backTo="/platos" backLabel="Volver a platos" />
 
       <div className="flex flex-col gap-4 px-4">
-        <p className="m-0 text-sm leading-relaxed text-ink-muted">
-          Elige un archivo CSV con la cabecera de la plantilla (separado por punto y coma o por comas). Los platos
-          que ya existan con el mismo nombre se actualizan; los demás se añaden.
-        </p>
+        <div className="flex items-center justify-between">
+          <h2 className="m-0 pl-1 font-display text-[20px] font-semibold">Archivo CSV</h2>
+          <InfoButton label="Qué archivo vale" title="Archivo CSV">
+            Elige un archivo CSV con la cabecera de la plantilla (separado por punto y coma o por comas). Los platos que ya existan con el mismo nombre se actualizan; los demás se añaden.
+          </InfoButton>
+        </div>
 
-        <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#E2D8CA] bg-surface text-[15px] font-semibold">
+        <label className={`${secondaryButtonClass} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tomato`}>
           <UploadIcon size={18} />
           {preview ? 'Elegir otro archivo' : 'Elegir archivo CSV'}
           <input type="file" accept=".csv,text/csv" onChange={(e) => void pick(e)} className="sr-only" />
         </label>
 
         {preview && (
-          <section className="flex flex-col gap-3 rounded-[18px] bg-surface p-4">
-            <h2 className="m-0 text-[15px] font-bold">{preview.fileName}</h2>
-            <p className="m-0 text-sm text-ink-muted">
+          <section className="flex flex-col gap-3 rounded-note bg-note p-4 shadow-note">
+            <h2 className="m-0 font-display text-[18px] font-semibold break-all">{preview.fileName}</h2>
+            <p className="m-0 text-[14px] font-semibold text-ink-soft">
               {valid} {valid === 1 ? 'fila válida' : 'filas válidas'} ({preview.inserts}{' '}
               {preview.inserts === 1 ? 'nuevo' : 'nuevos'}, {preview.updates}{' '}
               {preview.updates === 1 ? 'se actualiza' : 'se actualizan'})
@@ -78,7 +81,7 @@ export default function ImportarPlatos() {
             </p>
 
             {invalid > 0 && (
-              <ul className="m-0 flex max-h-72 list-none flex-col gap-1.5 overflow-y-auto rounded-[12px] bg-[#F8E1E1] p-3 text-[13px] text-[#A3132A]">
+              <ul className="m-0 flex max-h-72 list-none flex-col gap-1.5 overflow-y-auto rounded-[14px] bg-tomato-tint p-3 text-[13.5px] font-semibold text-tomato-ink">
                 {preview.errors.map((e) => (
                   <li key={e.line}>
                     <strong>Fila {e.line}:</strong> {e.messages.join('; ')}.
@@ -92,7 +95,7 @@ export default function ImportarPlatos() {
                 type="button"
                 disabled={busy}
                 onClick={() => void run()}
-                className="h-[54px] rounded-2xl bg-accent text-base font-bold text-white disabled:opacity-60"
+                className={`${primaryButtonClass} disabled:opacity-60`}
               >
                 {busy
                   ? 'Importando…'
@@ -102,7 +105,7 @@ export default function ImportarPlatos() {
               </button>
             )}
             {invalid > 0 && (
-              <p className="m-0 text-[12.5px] text-ink-soft">
+              <p className="m-0 text-[12.5px] font-semibold text-ink-soft">
                 O corrige el archivo y vuelve a elegirlo para importarlo entero.
               </p>
             )}
@@ -110,18 +113,18 @@ export default function ImportarPlatos() {
         )}
 
         {error && (
-          <p role="alert" className="m-0 text-sm font-medium text-[#A3132A]">
+          <p role="alert" className="m-0 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-[14px] font-bold text-tomato-ink">
             {error}
           </p>
         )}
 
         {done && (
-          <section className="flex flex-col items-start gap-3 rounded-[18px] bg-tag-legumbre p-4 text-tag-legumbre-ink">
+          <section className="flex flex-col items-start gap-3 rounded-note bg-wash-legumbre p-4 text-tag-legumbre-ink">
             <p className="m-0 text-[15px] font-semibold">
               Hecho: {done.inserted} {done.inserted === 1 ? 'plato nuevo' : 'platos nuevos'} y {done.updated}{' '}
               {done.updated === 1 ? 'actualizado' : 'actualizados'}.
             </p>
-            <Link to="/platos" className="flex h-11 items-center rounded-xl bg-surface px-4 text-sm font-semibold text-ink">
+            <Link to="/platos" className={secondaryButtonClass}>
               Ver platos
             </Link>
           </section>

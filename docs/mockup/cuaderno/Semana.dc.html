@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Semana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 1420px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+
+  <header style="padding: 50px 10px 0 20px; display: flex; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column">
+      <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1">del 7 al 13 de diciembre</span>
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A">Semana</h1>
+    </div>
+    <div style="display: flex; gap: 4px">
+      <button type="button" aria-label="Semana anterior" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08); color: #3A2A21; display: flex; align-items: center; justify-content: center; padding: 0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </button>
+      <button type="button" aria-label="Semana siguiente" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08); color: #3A2A21; display: flex; align-items: center; justify-content: center; padding: 0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <a href="Equilibrio.dc.html" style="margin: 16px 16px 0; min-height: 48px; padding: 4px 14px 4px 8px; border-radius: 16px; background: #FFF3C4; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #6A5212">
+    <dc-import name="Icono" icon="verdura" size="34" hint-size="34px,34px"></dc-import>
+    <span style="flex: 1">El jueves se queda sin verdura</span>
+    <span style="font-weight: 800">Mirar</span>
+  </a>
+
+  <main style="padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+      <section aria-label="{{d.aria}}" style="position: relative; padding: 6px 6px 6px 8px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); display: flex; gap: 6px; opacity: {{d.opacity}}">
+        <sc-if value="{{d.today}}" hint-placeholder-val="{{false}}">
+          <span aria-hidden="true" style="position: absolute; top: -10px; right: 34px; width: 70px; height: 22px; background: rgba(255, 196, 176, 0.8); transform: rotate(4deg); border-left: 2px dotted rgba(255, 255, 255, 0.7); border-right: 2px dotted rgba(255, 255, 255, 0.7)"></span>
+        </sc-if>
+        <div style="width: 52px; flex-shrink: 0; padding-top: 8px; display: flex; flex-direction: column; align-items: center">
+          <span style="font-family: 'Caveat', cursive; font-size: 19px; font-weight: 700; line-height: 1; color: {{d.labelColor}}">{{d.d}}</span>
+          <span style="position: relative; width: 44px; height: 40px; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka', sans-serif; font-size: 25px; font-weight: 600; color: {{d.numColor}}">
+            <sc-if value="{{d.today}}" hint-placeholder-val="{{false}}">
+              <svg width="48" height="42" viewBox="0 0 48 42" fill="none" aria-hidden="true" style="position: absolute; left: -2px; top: -1px"><path d="M30 5C18 2 5 9 5 21c0 11 11 17 22 16 12-1 18-9 17-18C43 10 35 4 24 4.5" stroke="#C23B2A" style="stroke-width: 2.2; stroke-linecap: round"></path></svg>
+            </sc-if>
+            {{d.n}}
+          </span>
+        </div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <sc-for list="{{d.meals}}" as="m" hint-placeholder-count="2">
+            <div style="min-height: 62px; display: flex; align-items: center; gap: 4px; border-top: {{m.border}}">
+              <sc-if value="{{m.planned}}" hint-placeholder-val="{{true}}">
+                <a href="Cambiar.dc.html" style="flex: 1; min-width: 0; padding: 6px 0; display: flex; align-items: center; gap: 10px">
+                  <dc-import name="Icono" icon="{{m.icon}}" size="38" hint-size="38px,38px"></dc-import>
+                  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                    <span style="font-family: 'Caveat', cursive; font-size: 17px; font-weight: 700; line-height: 1; color: #8A6A55">{{m.meal}}</span>
+                    <span style="font-size: 15px; font-weight: 800; line-height: 1.25">{{m.name}}</span>
+                    <sc-if value="{{m.hasSide}}" hint-placeholder-val="{{false}}">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #7A6656">{{m.side}}</span>
+                    </sc-if>
+                  </div>
+                </a>
+                <sc-if value="{{m.locked}}" hint-placeholder-val="{{false}}">
+                  <span role="img" aria-label="Elegido a mano" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #8A6A55">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                  </span>
+                </sc-if>
+                <sc-if value="{{m.canRegen}}" hint-placeholder-val="{{true}}">
+                  <button type="button" aria-label="Otra sugerencia" style="width: 44px; height: 44px; flex-shrink: 0; border: none; border-radius: 22px; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center">
+                    <dc-import name="Icono" icon="sugerencia" size="26" wash="off" ink="#8A6A55" hint-size="26px,26px"></dc-import>
+                  </button>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{m.out}}" hint-placeholder-val="{{false}}">
+                <div style="flex: 1; margin: 6px 6px 6px 0; min-height: 46px; padding: 0 12px; border-radius: 14px; border: 1.5px dashed #E2D4BE; display: flex; align-items: center; gap: 8px">
+                  <span style="font-family: 'Caveat', cursive; font-size: 17px; font-weight: 700; color: #8A6A55">{{m.meal}}</span>
+                  <span style="font-size: 14px; font-weight: 700; color: #7A6656">comemos fuera</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+
+    <button type="button" style="align-self: center; margin-top: 2px; min-height: 46px; padding: 0 18px 0 10px; border: none; border-radius: 23px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; gap: 6px">
+      <dc-import name="Icono" icon="sugerencia" size="30" hint-size="30px,30px"></dc-import>
+      Regenerar lo no bloqueado
+    </button>
+  </main>
+
+  <nav aria-label="Principal" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 86px; box-sizing: border-box; padding: 6px 10px 24px; background: #FFFDF8; border-top: 2px dashed #EADFCC; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+      <a href="{{tb.href}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11.5px; font-weight: {{tb.weight}}; color: {{tb.color}}">
+        <dc-import name="Icono" icon="{{tb.icon}}" size="32" wash="{{tb.wash}}" ink="{{tb.ink}}" hint-size="32px,32px"></dc-import>
+        {{tb.label}}
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const meal = (label, x, first) => {
+      const border = first ? 'none' : '1.5px dashed #EFE4D2';
+      if (!x) return { meal: label, out: true, planned: false, border };
+      const [name, icon, side, locked] = x;
+      return { meal: label, out: false, planned: true, name, icon, side: side || '', hasSide: !!side,
+        locked: !!locked, canRegen: !locked, border };
+    };
+    const full = { lunes: 'Lunes', martes: 'Martes', 'miércoles': 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', 'sábado': 'Sábado', domingo: 'Domingo' };
+    const day = (d, n, a, b, state) => ({
+      d: state === 'hoy' ? 'hoy' : d.slice(0, 3), n, aria: full[d] + ' ' + n, today: state === 'hoy',
+      opacity: state === 'pasado' ? 0.55 : 1,
+      labelColor: state === 'hoy' ? '#C23B2A' : '#8A6A55',
+      numColor: state === 'hoy' ? '#C23B2A' : '#3A2A21',
+      meals: [meal('comida', a, true), meal('cena', b, false)]
+    });
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    return {
+      days: [
+        day('lunes', '7', ['Lentejas con verduras y chorizo', 'legumbre'], ['Puré de calabaza', 'verdura'], 'pasado'),
+        day('martes', '8', null, ['Revuelto de gulas', 'huevo'], 'pasado'),
+        day('miércoles', '9', ['Poke de salmón', 'pescado'], ['Pizza integral de pavo y piña', 'ave'], 'hoy'),
+        day('jueves', '10', null, ['Pescaditos rebozados', 'pescado']),
+        day('viernes', '11', ['Fideos de arroz con verduritas y pollo', 'ave'], ['Sándwich', 'otro', '+ verduritas en tempura']),
+        day('sábado', '12', ['Espaguetis con gambón, gulas y ajo', 'pescado'], ['BigMac Bowl', 'carne']),
+        day('domingo', '13', ['Cocido', 'legumbre', '', true], ['Tortilla francesa', 'huevo'])
+      ],
+      tabs: [
+        tab('inicio', 'Inicio', 'Main.dc.html', false),
+        tab('semana', 'Semana', 'Semana.dc.html', true),
+        tab('compra', 'Compra', 'Compra.dc.html', false),
+        tab('platos', 'Platos', 'Platos.dc.html', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

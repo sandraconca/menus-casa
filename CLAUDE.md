@@ -11,7 +11,7 @@ Supabase; requiere conectar la cuenta una vez y todavía no se ha probado una es
 Plan de producto completo (documento): (documento privado)
 Nombre de la app: **Menú para dos**.
 Especificación técnica: `docs/especificacion.md` (léela antes de cualquier tarea).
-Diseño: `docs/diseno-premium.md` y `docs/mockup/premium/` = referencia visual actual (sustituye a la anterior).
+Diseño: `docs/diseno-cuaderno.md` y `docs/mockup/cuaderno/` = referencia visual actual (estilo «cuaderno ilustrado», sustituye a `docs/diseno-premium.md` y `docs/mockup/premium/`).
 Prompts por fase: `docs/prompts-fases.md`.
 Platos iniciales ya clasificados: `datos/platos.csv` (36 platos; recetas en `datos/recetas.csv`).
 

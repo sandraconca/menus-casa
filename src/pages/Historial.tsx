@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import PageHeader from '../components/PageHeader'
+import { Washi, primaryButtonClass } from '../components/Cuaderno'
+import Icon from '../components/Icon'
 import ProposeSheet from '../components/ProposeSheet'
 import RepeatWeekSheet from '../components/RepeatWeekSheet'
-import WeekGrid, { Swatch } from '../components/WeekGrid'
-import { CopyIcon } from '../components/icons'
+import WeekGrid, { Dot } from '../components/WeekGrid'
+import { ChevronLeftIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
-import { CATEGORIES, CATEGORY_FILL, CATEGORY_LABEL, type Category, type Dish } from '../lib/catalog'
+import { CATEGORIES, CATEGORY_FILL, CATEGORY_LABEL, dishCategory, type Category, type Dish } from '../lib/catalog'
 import { listDishes } from '../lib/dishes'
 import {
   SUMMARY_WEEKS,
@@ -23,10 +24,9 @@ import { isoDate, mondayOf, weekRange } from '../lib/week'
 
 const FORGOTTEN_SHOWN = 5
 
-const pillClass =
-  'flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#E2D8CA] bg-surface px-3 text-[12.5px] font-semibold'
+const card = 'mx-4 rounded-note bg-note shadow-note'
 
-// Historial (docs/mockup/Historial.dc.html): resumen de las últimas semanas y semana a semana.
+// Historial (docs/mockup/cuaderno/Historial.dc.html): resumen de las últimas semanas y semana a semana.
 export default function Historial() {
   const householdId = useHouseholdId()
   const [data, setData] = useState<{ weeks: WeekRecord[]; dishes: Dish[] } | null>(null)
@@ -70,75 +70,89 @@ export default function Historial() {
 
   return (
     <main className="flex flex-1 flex-col pb-6">
-      <PageHeader title="Historial" backTo="/" backLabel="Volver a Inicio" />
-      {saved > 0 && (
-        <span className="-mt-1 pb-3 pl-[64px] text-[13px] text-ink-soft">
-          {saved === 1 ? '1 semana guardada' : `${saved} semanas guardadas`}
-        </span>
-      )}
+      <header className="flex flex-col px-4 pt-[max(16px,env(safe-area-inset-top))]">
+        <Link to="/" className="-ml-1.5 flex min-h-11 items-center gap-0.5 self-start px-2 text-[14px] font-extrabold text-pencil">
+          <ChevronLeftIcon size={20} />
+          Inicio
+        </Link>
+        {saved > 0 && (
+          <span className="pl-1 font-hand text-[22px] leading-[1.05] font-semibold text-pencil">
+            {saved === 1 ? '1 semana guardada' : `${saved} semanas guardadas`}
+          </span>
+        )}
+        <h1 className="m-0 pl-1 font-display text-[34px] leading-[1.15] font-semibold text-tomato">Historial</h1>
+      </header>
 
       {error && (
-        <p role="alert" className="mx-4 rounded-[14px] bg-[#F8E1E1] px-3.5 py-3 text-sm text-[#A3132A]">
+        <p role="alert" className="mx-4 mt-3 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-[14px] font-bold text-tomato-ink">
           {error}
         </p>
       )}
 
       {!view ? (
-        !error && <p className="px-4 py-10 text-center text-sm text-ink-soft">Cargando…</p>
+        !error && <p className="px-4 py-10 text-center font-hand text-[22px] font-semibold text-pencil">Cargando…</p>
       ) : !listed.length ? (
-        <div className="mx-4 flex flex-col items-center gap-3 rounded-2xl border border-[#EFE7DB] bg-surface p-6 text-center">
-          <p className="m-0 text-[15px] font-semibold">Aún no hay semanas guardadas</p>
-          <p className="m-0 text-sm text-ink-soft">Cuando generéis la primera semana, aparecerá aquí.</p>
-          <Link to="/semana" className="flex h-12 items-center rounded-full bg-accent px-6 text-[15px] font-semibold text-white">
+        <div className={`${card} relative mt-5 flex flex-col items-center gap-3 px-5 pt-7 pb-6 text-center`}>
+          <Washi />
+          <Icon name="historial" size={64} />
+          <p className="m-0 font-display text-[19px] font-semibold">Aún no hay semanas guardadas</p>
+          <Link to="/semana" className={primaryButtonClass}>
             Ir a la semana
           </Link>
         </div>
       ) : (
         <>
           {view.recent.length ? (
-            <section className="mx-4 flex flex-col gap-3 rounded-2xl border border-[#EFE7DB] bg-surface p-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 className="m-0 text-base font-bold">
-                  {view.recent.length === 1 ? 'Última semana' : `Últimas ${view.recent.length} semanas`}
-                </h2>
-                <span className="text-[12.5px] text-ink-soft">{view.summary.homeMeals} comidas en casa</span>
-              </div>
-              <div className="flex flex-col gap-2">
-                {view.summary.bars.map((b) => (
-                  <div key={b.category} className="flex items-center gap-2.5">
-                    <span className="w-[76px] shrink-0 text-[13px] font-semibold text-[#4A3F37]">
-                      {CATEGORY_LABEL[b.category]}
-                    </span>
-                    <div className="h-3 flex-1 overflow-hidden rounded-md bg-[#F3EDE4]">
-                      <div
-                        className={`h-3 rounded-md ${CATEGORY_FILL[b.category]}`}
-                        style={{ width: `${(b.n / view.summary.bars[0].n) * 100}%` }}
-                      />
-                    </div>
-                    <span className="w-[22px] text-right text-[13px] font-bold">{b.n}</span>
-                  </div>
-                ))}
-              </div>
-              {view.summary.top.length > 0 && (
-                <div className="flex flex-col gap-1.5 border-t border-[#EFE7DB] pt-3">
-                  <h3 className="m-0 mb-0.5 text-[13px] font-semibold text-ink-soft">Lo que más repetís</h3>
-                  {view.summary.top.map((t) => (
-                    <div key={t.dish.id} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="font-semibold">{t.dish.name}</span>
-                      <span className="font-semibold text-ink-soft">{t.times}</span>
+            <>
+              <section className={`${card} relative mt-5 px-4 pt-[18px] pb-3.5`}>
+                <Washi width={66} rotate={-4} className="-top-[10px] h-[22px]" />
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="m-0 font-display text-[20px] font-semibold">
+                    {view.recent.length === 1 ? 'Última semana' : `Últimas ${view.recent.length} semanas`}
+                  </h2>
+                  <span className="font-hand text-[19px] font-bold text-pencil">{view.summary.homeMeals} en casa</span>
+                </div>
+                <div className="mt-2.5 flex flex-col gap-1">
+                  {view.summary.bars.map((b) => (
+                    <div key={b.category} className="flex min-h-[34px] items-center gap-2">
+                      <Icon name={b.category} size={30} />
+                      <span className="w-[74px] shrink-0 text-[13.5px] font-extrabold">{CATEGORY_LABEL[b.category]}</span>
+                      <div className="h-3.5 flex-1 rounded-[7px] bg-bar-track">
+                        <div
+                          className={`h-3.5 rounded-[7px_9px_6px_8px] ${CATEGORY_FILL[b.category]}`}
+                          style={{ width: `${(b.n / view.summary.bars[0].n) * 100}%` }}
+                        />
+                      </div>
+                      <span className="w-6 text-right font-hand text-[20px] font-bold">{b.n}</span>
                     </div>
                   ))}
                 </div>
+              </section>
+
+              {view.summary.top.length > 0 && (
+                <section className={`${card} mt-4 px-4 pt-4 pb-2`}>
+                  <h2 className="m-0 font-display text-[18px] font-semibold">Lo que más repetís</h2>
+                  {view.summary.top.map((t) => (
+                    <div key={t.dish.id} className="flex min-h-12 items-center gap-2.5 border-t-[1.5px] border-dashed border-rule first-of-type:border-t-0">
+                      <Icon name={dishCategory(t.dish.protein, t.dish.veg_level)} size={34} />
+                      <span className="flex-1 text-[15px] leading-tight font-extrabold">{t.dish.name}</span>
+                      <span className="font-hand text-[20px] font-bold whitespace-nowrap text-pencil">{t.times}</span>
+                    </div>
+                  ))}
+                </section>
               )}
+
               {view.forgotten.length > 0 && (
-                <div className="flex flex-col gap-1.5 border-t border-[#EFE7DB] pt-3">
-                  <h3 className="m-0 mb-0.5 text-[13px] font-semibold text-ink-soft">
-                    {forgottenTitle(view.recent.length)}
-                  </h3>
+                <section className={`${card} mt-4 px-4 pt-4 pb-2`}>
+                  <h2 className="m-0 font-display text-[18px] font-semibold">{forgottenTitle(view.recent.length)}</h2>
                   {(allForgotten ? view.forgotten : view.forgotten.slice(0, FORGOTTEN_SHOWN)).map((d) => (
-                    <div key={d.id} className="flex min-h-11 items-center justify-between gap-2 text-sm">
-                      <span className="font-semibold">{d.name}</span>
-                      <button onClick={() => setProposing(d)} className={`${pillClass} text-accent`}>
+                    <div key={d.id} className="flex min-h-[54px] items-center gap-2.5 border-t-[1.5px] border-dashed border-rule first-of-type:border-t-0">
+                      <Icon name={dishCategory(d.protein, d.veg_level)} size={34} />
+                      <span className="flex-1 text-[15px] leading-tight font-extrabold">{d.name}</span>
+                      <button
+                        onClick={() => setProposing(d)}
+                        className="min-h-11 shrink-0 rounded-full border-[1.5px] border-tomato px-3.5 text-[13.5px] font-extrabold text-tomato"
+                      >
                         Proponer
                       </button>
                     </div>
@@ -146,60 +160,61 @@ export default function Historial() {
                   {view.forgotten.length > FORGOTTEN_SHOWN && (
                     <button
                       onClick={() => setAllForgotten((v) => !v)}
-                      className="min-h-11 self-start text-[13px] font-semibold text-ink-soft"
+                      className="min-h-11 self-start text-[14px] font-extrabold text-pencil"
                     >
                       {allForgotten ? 'Ver menos' : `Ver todos (${view.forgotten.length})`}
                     </button>
                   )}
-                </div>
+                </section>
               )}
-            </section>
+            </>
           ) : (
-            <p className="mx-4 m-0 rounded-2xl border border-[#EFE7DB] bg-surface p-4 text-sm text-ink-soft">
+            <p className={`${card} m-0 mt-5 p-4 text-center text-[14px] font-bold text-ink-soft`}>
               El resumen aparecerá cuando termine la primera semana.
             </p>
           )}
 
-          <div className="mx-4 mt-5 mb-2 flex flex-col gap-2.5">
-            <h2 className="m-0 text-base font-bold">Semana a semana</h2>
-            <div className="flex flex-wrap gap-x-3 gap-y-1.5">
+          <div className="mx-5 mt-[26px] mb-2.5 flex flex-col gap-2">
+            <h2 className="m-0 font-display text-[20px] font-semibold">Semana a semana</h2>
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
               {legend.map((c) => (
-                <span key={c} className="flex items-center gap-[5px] text-xs text-[#4A3F37]">
-                  <Swatch cell={{ kind: 'plato', category: c, name: '' }} />
+                <span key={c} className="flex items-center gap-1 text-[12.5px] font-bold text-chip-ink">
+                  <Dot cell={{ kind: 'plato', category: c, name: '' }} size={14} />
                   {CATEGORY_LABEL[c]}
                 </span>
               ))}
-              <span className="flex items-center gap-[5px] text-xs text-[#4A3F37]">
-                <Swatch cell={{ kind: 'fuera' }} />
+              <span className="flex items-center gap-1 text-[12.5px] font-bold text-chip-ink">
+                <Dot cell={{ kind: 'fuera' }} size={14} />
                 Fuera
               </span>
             </div>
           </div>
 
-          <div className="mx-4 flex flex-col gap-2.5">
+          <div className="mx-4 flex flex-col gap-3.5">
             {listed.map((w) => {
               const isCurrent = w.weekStart === currentMonday
               return (
-                <article key={w.menuId} className="flex flex-col gap-2.5 rounded-2xl border border-[#EFE7DB] bg-surface p-3.5">
+                <article key={w.menuId} className="rounded-note bg-note px-3.5 pt-3 pb-3.5 shadow-note">
                   <div className="flex items-center justify-between gap-2">
                     <Link
                       to={isCurrent ? `/semana?w=${w.weekStart}` : `/historial/${w.weekStart}`}
-                      className="flex min-h-11 items-center gap-2 text-[15px] font-bold"
+                      className="flex min-h-11 items-center gap-2 font-display text-[17px] font-semibold"
                     >
                       {weekRange(w.weekStart)}
-                      {isCurrent && (
-                        <span className="rounded-full bg-[#F8E1E1] px-2 py-0.5 text-[11px] font-semibold text-accent">
-                          en curso
-                        </span>
-                      )}
+                      {isCurrent && <span className="font-hand text-[19px] font-bold text-tomato">en curso</span>}
                     </Link>
-                    <button onClick={() => setRepeating(w)} className={`${pillClass} text-[#4A3F37]`}>
-                      <CopyIcon size={14} />
+                    <button
+                      onClick={() => setRepeating(w)}
+                      className="flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-rail pr-3 pl-1.5 text-[13px] font-extrabold text-ink"
+                    >
+                      <Icon name="sugerencia" size={26} wash={false} />
                       Repetir
                     </button>
                   </div>
-                  <WeekGrid rows={weekGrid(w, data!.dishes)} />
-                  <span className="text-[12.5px] text-ink-soft">{weekCounts(w, data!.dishes)}</span>
+                  <div className="mt-1.5">
+                    <WeekGrid rows={weekGrid(w, data!.dishes)} />
+                  </div>
+                  <span className="mt-2 block text-[12.5px] font-bold text-ink-soft">{weekCounts(w, data!.dishes)}</span>
                 </article>
               )
             })}

@@ -23,8 +23,8 @@ import Icon, { type IconName } from './Icon'
 import { CloseIcon } from './icons'
 
 const WASH: Record<string, string> = {
-  pescado: '#E5EDF1', carne: '#F4E3E1', ave: '#F6E6CF', embutido: '#F1E1E6', huevo: '#FBF0CF',
-  legumbre: '#E3ECDF', verdura: '#E1EEE7', queso: '#F7EDD2', otro: '#EEE8DF',
+  pescado: 'var(--color-wash-pescado)', carne: 'var(--color-wash-carne)', ave: 'var(--color-wash-ave)', embutido: 'var(--color-wash-embutido)', huevo: 'var(--color-wash-huevo)',
+  legumbre: 'var(--color-wash-legumbre)', verdura: 'var(--color-wash-verdura)', queso: 'var(--color-wash-queso)', otro: 'var(--color-wash-otro)',
 }
 
 const PROTEIN_TEXT: Record<Protein, string> = {
@@ -43,8 +43,8 @@ const PROTEIN_TEXT: Record<Protein, string> = {
 
 type Row = { name: string; qty: string; unit: Unit | null; known: boolean }
 
-const label = 'mx-5 mt-[18px] mb-1.5 text-[11px] font-bold tracking-[0.9px] text-ink-soft uppercase'
-const box = 'mx-4 list-none rounded-2xl bg-card p-0 pl-3.5 shadow-[var(--shadow-card)]'
+const label = 'mx-5 mt-[18px] mb-2 font-display text-[18px] font-semibold text-ink'
+const box = 'mx-4 list-none rounded-note bg-note p-0 pl-3.5 shadow-note'
 
 type Props = {
   householdId: string
@@ -154,14 +154,14 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
 
   return (
     <div className="fixed inset-0 z-50">
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-[rgba(43,33,27,0.32)]" />
+      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="ideaNombre"
-        className="absolute inset-x-0 top-12 bottom-0 mx-auto flex max-w-[600px] flex-col overflow-hidden rounded-t-[22px] bg-bg"
+        className="absolute inset-x-0 top-12 bottom-0 mx-auto flex max-w-[600px] flex-col overflow-hidden rounded-t-[22px] bg-paper"
       >
-        <span aria-hidden="true" className="mt-2 h-[5px] w-10 shrink-0 self-center rounded-[3px] bg-[#D8CEC1]" />
+        <span aria-hidden="true" className="mt-2 h-[5px] w-10 shrink-0 self-center rounded-[3px] bg-ink-line" />
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">
           <div className="flex items-start gap-2.5 pt-2.5 pr-2 pl-4">
             <Icon name={cat as IconName} size={48} washColor={WASH[cat]} />
@@ -174,7 +174,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
                 value={draft.name}
                 maxLength={80}
                 onChange={(e) => set({ name: e.target.value.replace(/\s+/g, ' ') })}
-                className="w-full resize-none border-0 border-b border-dashed border-[#CFC5B8] bg-transparent py-1 font-display text-[21px] leading-[1.2] font-semibold text-ink outline-none"
+                className="w-full resize-none border-0 border-b border-dashed border-ink-line bg-transparent py-1 font-display text-[21px] leading-[1.2] font-semibold text-ink outline-none"
               />
             </div>
             <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft">
@@ -183,7 +183,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
           </div>
 
           {hits.length > 0 && (
-            <p role="alert" className="mx-4 mt-3 mb-0 rounded-[14px] bg-red-tint px-3.5 py-2.5 text-[13px] leading-snug font-semibold text-red">
+            <p role="alert" className="mx-4 mt-3 mb-0 rounded-[14px] bg-tomato-tint px-3.5 py-2.5 text-[13px] leading-snug font-semibold text-tomato">
               Ojo: lleva {hits.join(', ').toLowerCase()}, que está en vuestras alergias. Cambiadlo antes de guardar.
             </p>
           )}
@@ -191,8 +191,8 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
           <h2 className={label}>Clasificación</h2>
           <ul className={box}>
             {classification.map((r, i) => (
-              <li key={r.label} className={`flex min-h-[52px] items-center gap-2 py-[7px] pr-2.5 ${i ? 'border-t border-hairline' : ''}`}>
-                <span className="w-[92px] shrink-0 text-sm text-secondary-ink">{r.label}</span>
+              <li key={r.label} className={`flex min-h-[52px] items-center gap-2 py-[7px] pr-2.5 ${i ? 'border-t border-rule' : ''}`}>
+                <span className="w-[92px] shrink-0 text-[14px] text-chip-ink">{r.label}</span>
                 <span className="flex flex-1 flex-wrap justify-end gap-[5px]">
                   {r.more ??
                     r.options.map((o) => (
@@ -208,10 +208,10 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
           <h2 className={label}>Ingredientes</h2>
           <ul className={box}>
             {rows.map((r, i) => (
-              <li key={r.name} className={`flex min-h-12 items-center gap-2 py-1.5 pr-1.5 ${i ? 'border-t border-hairline' : ''}`}>
+              <li key={r.name} className={`flex min-h-12 items-center gap-2 py-1.5 pr-1.5 ${i ? 'border-t border-rule' : ''}`}>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-[14.5px] font-medium">{r.name}</span>
-                  {!r.known && <span className="text-[11.5px] text-yellow-ink">Ingrediente nuevo · se creará al guardar</span>}
+                  <span className="text-[14.5px] font-semibold">{r.name}</span>
+                  {!r.known && <span className="text-[12.5px] text-notice-ink">Ingrediente nuevo · se creará al guardar</span>}
                 </span>
                 <input
                   aria-label={`Cantidad de ${r.name}`}
@@ -220,7 +220,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
                   disabled={r.unit === null}
                   placeholder={r.unit === null ? '—' : ''}
                   onChange={(e) => setRows((list) => list.map((x, k) => (k === i ? { ...x, qty: e.target.value } : x)))}
-                  className="h-[34px] w-[56px] rounded-[10px] border border-[#E2D8CA] bg-white px-2 text-right text-sm text-ink tabular-nums disabled:bg-transparent"
+                  className="h-[34px] w-[56px] rounded-[10px] border-[1.5px] border-chip-line bg-white px-2 text-right text-[14px] text-ink tabular-nums disabled:bg-transparent"
                 />
                 <select
                   aria-label={`Unidad de ${r.name}`}
@@ -228,7 +228,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
                   onChange={(e) =>
                     setRows((list) => list.map((x, k) => (k === i ? { ...x, unit: (e.target.value || null) as Unit | null } : x)))
                   }
-                  className="h-[34px] w-[72px] rounded-[10px] border border-[#E2D8CA] bg-white px-1.5 text-[13px] text-secondary-ink"
+                  className="h-[34px] w-[72px] rounded-[10px] border-[1.5px] border-chip-line bg-white px-1.5 text-[13px] text-chip-ink"
                 >
                   {UNITS.map((u) => (
                     <option key={u} value={u}>
@@ -240,24 +240,24 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
               </li>
             ))}
           </ul>
-          <p className="mx-5 mt-1.5 mb-0 text-[12px] text-ink-soft">Cantidades para 2 raciones.</p>
+          <p className="mx-5 mt-1.5 mb-0 text-[12.5px] text-ink-soft">Cantidades para 2 raciones.</p>
 
           <h2 className={label}>Cómo se hace</h2>
-          <ol className="mx-4 my-0 list-none rounded-2xl bg-card px-3.5 py-1 shadow-[var(--shadow-card)]">
+          <ol className="mx-4 my-0 list-none rounded-note bg-note px-3.5 py-1 shadow-note">
             {draft.steps.map((s, i) => (
-              <li key={i} className={`flex gap-2.5 py-2.5 ${i ? 'border-t border-hairline' : ''}`}>
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-tint text-[12.5px] font-bold text-red">{i + 1}</span>
-                <span className="text-sm leading-[1.45]">{s}</span>
+              <li key={i} className={`flex gap-2.5 py-2.5 ${i ? 'border-t border-rule' : ''}`}>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tomato-tint text-[12.5px] font-bold text-tomato">{i + 1}</span>
+                <span className="text-[14px] leading-[1.45]">{s}</span>
               </li>
             ))}
           </ol>
         </div>
 
-        <footer className="flex shrink-0 flex-col gap-2 border-t border-hairline bg-[rgba(251,244,228,0.96)] px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-[16px]">
+        <footer className="flex shrink-0 flex-col gap-2 border-t border-rule paper px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
           {duplicate && (
-            <div className="flex flex-col gap-2.5 rounded-2xl bg-card p-3.5 shadow-[var(--shadow-card)]">
-              <div className="flex min-h-10 items-center gap-2 rounded-full bg-yellow-tint px-3.5 text-yellow-ink">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-yellow" />
+            <div className="flex flex-col gap-2.5 rounded-note bg-note p-3.5 shadow-note">
+              <div className="flex min-h-10 items-center gap-2 rounded-full bg-notice px-3.5 text-notice-ink">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-notice-dot" />
                 <span className="text-[13px] font-semibold">Ya existe «{duplicate.name}»</span>
               </div>
               <div className="flex gap-2">
@@ -268,12 +268,12 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
                     nameRef.current?.focus()
                     nameRef.current?.select()
                   }}
-                  className="h-11 flex-1 rounded-full border border-[#E2D8CA] bg-card text-[13.5px] font-semibold"
+                  className="h-11 flex-1 rounded-full border-[1.5px] border-chip-line bg-note text-[13.5px] font-semibold"
                 >
                   Cambiar nombre
                 </button>
                 {duplicate.id && (
-                  <Link to={`/platos/${duplicate.id}`} className="flex h-11 flex-1 items-center justify-center rounded-full bg-blue-tint text-[13.5px] font-bold text-blue">
+                  <Link to={`/platos/${duplicate.id}`} className="flex h-11 flex-1 items-center justify-center rounded-full bg-ok-tint text-[13.5px] font-bold text-ok">
                     Ver el que tenéis
                   </Link>
                 )}
@@ -281,7 +281,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
             </div>
           )}
           {error && (
-            <p role="alert" className="m-0 text-[13px] font-semibold text-red">
+            <p role="alert" className="m-0 text-[13px] font-semibold text-tomato">
               {error}
             </p>
           )}
@@ -289,7 +289,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
             type="button"
             onClick={save}
             disabled={busy}
-            className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-red text-[15.5px] font-bold text-white disabled:opacity-60"
+            className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-tomato shadow-tomato text-[15px] font-extrabold text-white disabled:opacity-60"
           >
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -297,11 +297,11 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
             {busy ? 'Guardando…' : 'Guardar como plato'}
           </button>
           <div className="flex gap-2">
-            <button type="button" onClick={onDiscard} disabled={busy} className="h-[46px] flex-1 rounded-full border border-[#E2D8CA] bg-card text-sm font-semibold text-secondary-ink">
+            <button type="button" onClick={onDiscard} disabled={busy} className="h-[46px] flex-1 rounded-full border-[1.5px] border-chip-line bg-note text-[14px] font-semibold text-chip-ink">
               Descartar
             </button>
             {onSimilar && (
-              <button type="button" onClick={onSimilar} disabled={busy} className="h-[46px] flex-[1.3] rounded-full bg-blue-tint text-sm font-bold text-blue">
+              <button type="button" onClick={onSimilar} disabled={busy} className="h-[46px] flex-[1.3] rounded-full bg-ok-tint text-[14px] font-bold text-ok">
                 Más ideas parecidas
               </button>
             )}
@@ -318,7 +318,7 @@ function OptionChip({ on, onClick, children }: { on: boolean; onClick: () => voi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`h-8 rounded-2xl border px-2.5 text-[12.5px] font-semibold ${on ? 'border-blue bg-blue text-white' : 'border-[#E2D8CA] bg-white text-secondary-ink'}`}
+      className={`h-8 rounded-note border px-2.5 text-[12.5px] font-semibold ${on ? 'border-ok bg-ok text-white' : 'border-chip-line bg-white text-chip-ink'}`}
     >
       {children}
     </button>

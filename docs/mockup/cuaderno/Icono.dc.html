@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Icono</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; display: inline-flex; width: {{size}}px; height: {{size}}px; flex-shrink: 0">
+  <sc-if value="{{hasWash}}" hint-placeholder-val="{{true}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible">
+      <defs>
+        <filter id="gordi-acuarela-{{icon}}" x="-25%" y="-25%" width="150%" height="150%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="{{seed}}" result="ruido"></feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="ruido" scale="2.6" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+      </defs>
+      <g filter="url(#gordi-acuarela-{{icon}})" transform="rotate({{rot}} 12 12)">
+        <path d="{{blob}}" fill="{{wash}}" opacity="0.95" transform="translate(1.6 1.3)"></path>
+        <path d="{{blob}}" fill="{{wash}}" opacity="0.6" transform="translate(3.2 2.2) scale(0.78)" style="mix-blend-mode: multiply"></path>
+      </g>
+    </svg>
+  </sc-if>
+  <div style="position: relative; display: inline-flex">
+  <sc-if value="{{is.inicio}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M4 11.5L12 5l8 6.5"></path><path d="M6.2 10v9.5h11.6V10"></path><path d="M10.5 19.5v-3.9a1.5 1.5 0 0 1 3 0v3.9"></path><path d="M15.8 7.6V5.4h1.8v3.6"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.semana}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><rect x="3.5" y="5.2" width="17" height="15.3" rx="3"></rect><path d="M3.5 10h17"></path><path d="M8 3.5v3.4"></path><path d="M16 3.5v3.4"></path></g>
+      <path d="M12 18c-1.7-1.2-2.8-2.1-2.8-3.3a1.4 1.4 0 0 1 2.8-.5 1.4 1.4 0 0 1 2.8.5c0 1.2-1.1 2.1-2.8 3.3z" fill="{{accent}}"></path>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.equilibrio}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M12 5.3v14.2"></path><path d="M8.5 19.8h7"></path><path d="M5 7.5h14"></path><circle cx="12" cy="4.3" r="1"></circle><path d="M5 7.5l-2.3 5.3"></path><path d="M5 7.5l2.3 5.3"></path><path d="M2.4 12.8a2.6 2.6 0 0 0 5.2 0z"></path><path d="M19 7.5l-2.3 5.3"></path><path d="M19 7.5l2.3 5.3"></path><path d="M16.4 12.8a2.6 2.6 0 0 0 5.2 0z"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.platos}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><circle cx="12" cy="12.5" r="5.6"></circle><circle cx="12" cy="12.5" r="3.2"></circle><path d="M2.8 4v3.6a1.4 1.4 0 0 0 2.8 0V4"></path><path d="M4.2 4v4.6"></path><path d="M4.2 9v11"></path><path d="M20.6 20V4c-1.6 1-2.3 3.4-2.3 6.6h2.3"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.historial}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M4.2 12.5a8 8 0 1 0 2.4-5.7"></path><path d="M4.2 4.2v3.6h3.6"></path><path d="M12.2 8.5v4.2l2.9 1.8"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.ajustes}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path><circle cx="9" cy="7" r="2" fill="#FFFDF8"></circle><circle cx="15" cy="12" r="2" fill="#FFFDF8"></circle><circle cx="7.5" cy="17" r="2" fill="#FFFDF8"></circle></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.sugerencia}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M19.5 10a7.8 7.8 0 0 0-14.3-2.6"></path><path d="M4.6 4.2v3.9h3.9"></path><path d="M4.5 14a7.8 7.8 0 0 0 14.3 2.6"></path><path d="M19.4 19.8v-3.9h-3.9"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.compra}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M3.5 9.5h17l-1.7 8.9a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"></path><path d="M8.5 9.5L11 4.5"></path><path d="M15.5 9.5L13 4.5"></path><path d="M9.4 13v3.6"></path><path d="M12 13v3.6"></path><path d="M14.6 13v3.6"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.pescado}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M3 12c3-4.5 9-5 13 0-4 5-10 4.5-13 0z"></path><path d="M16 12l4.5-3.5v7z"></path></g>
+      <circle cx="7.6" cy="11.2" r="0.95" fill="{{ink}}"></circle>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.carne}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M5.2 9.2c0-3.6 4.4-5.2 7.9-4.2 4.5 1.2 7 4.6 6 8.5-1 4-5.5 6-9.5 5-3-.8-4.5-3.5-3.5-6-.5-1.2-.9-2-.9-3.3z"></path><circle cx="14" cy="11.2" r="1.9"></circle></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.ave}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><ellipse cx="15" cy="9" rx="5.4" ry="4.4" transform="rotate(-45 15 9)"></ellipse><path d="M11.4 12.6l-4.4 4.4"></path><circle cx="5.6" cy="16.6" r="1.4"></circle><circle cx="7.4" cy="18.4" r="1.4"></circle></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.huevo}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M12 3.6c-3.5 0-6 5.4-6 9.9a6 6 0 0 0 12 0c0-4.5-2.5-9.9-6-9.9z"></path><path d="M9.3 12.6c0-1.6.6-3.2 1.4-4.3"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.legumbre}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M4 16.5c3-7 9-11 16-11-1 7-7 12.5-16 11z"></path><circle cx="9" cy="13.4" r="1.5"></circle><circle cx="12.3" cy="11" r="1.5"></circle><circle cx="15.6" cy="8.7" r="1.5"></circle></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.verdura}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z"></path><path d="M5 19l8.5-8.5"></path><path d="M10 14h3"></path><path d="M12.5 11.5V9"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.embutido}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M4.6 6.8c-.9 7.2 4.8 13.3 12 12.6 1.6-.2 2.2-2 1-3-.5-.5-1.2-.6-1.9-.5-4.6.4-8.3-3.4-7.8-8 .1-.8-.2-1.6-.8-2-1.2-.8-2.3 0-2.5.9z"></path><path d="M5.6 5.4l-.5-1.8"></path><path d="M18.3 17.9l1.8.5"></path><path d="M8.6 12.6l1.1-.4"></path><path d="M11.4 15.6l.6-1"></path></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.queso}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M3.5 15L12 7.5l8.5 3.5"></path><path d="M3.5 15l17-4v7.5h-17z"></path><circle cx="14.6" cy="15.2" r="1.2"></circle><circle cx="8.6" cy="16.7" r="0.9"></circle></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{is.otro}}" hint-placeholder-val="{{false}}">
+    <svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g stroke="{{ink}}" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"></path><path d="M9 20.2h6"></path><path d="M9.5 8.6c-.9-1.1.9-2.1 0-3.4"></path><path d="M14.5 8.6c-.9-1.1.9-2.1 0-3.4"></path></g>
+    </svg>
+  </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"icon":{"editor":"enum","default":"platos","options":["inicio","semana","equilibrio","platos","historial","ajustes","sugerencia","compra","pescado","carne","ave","huevo","legumbre","verdura","embutido","queso","otro"]},"size":{"editor":"int","default":96,"min":16,"max":256},"wash":{"editor":"enum","default":"on","options":["on","off"]},"washColor":{"editor":"color","default":""},"ink":{"editor":"color","default":"#3A2A21"},"accent":{"editor":"color","default":"#C23B2A"},"$preview":{"width":96,"height":96}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const icon = this.props.icon ?? 'platos';
+    const W = {
+      inicio: '#FFC9B8', semana: '#FFCFC4', equilibrio: '#FFE39A', platos: '#BFDBF5',
+      historial: '#DCD3F7', ajustes: '#CBE6C6', sugerencia: '#E2E6EE', compra: '#FDD3B0',
+      pescado: '#C4E0F6', carne: '#F8C9D3', ave: '#FFD9A6', huevo: '#FFEB8A',
+      legumbre: '#C8E8C2', verdura: '#B9E8D4', embutido: '#F1CFE6', queso: '#DCD9F5', otro: '#E6E2DB'
+    };
+    const keys = Object.keys(W);
+    const idx = Math.max(0, keys.indexOf(icon));
+    const is = {};
+    keys.forEach(k => { is[k] = k === icon; });
+    const off = (this.props.wash ?? 'on') === 'off';
+    return {
+      is, icon,
+      size: Number(this.props.size ?? 96),
+      hasWash: !off,
+      wash: this.props.washColor || W[icon] || '#E6E2DB',
+      seed: 3 + idx * 7,
+      rot: (idx * 47) % 360,
+      ink: this.props.ink ?? '#3A2A21',
+      accent: this.props.accent ?? '#C23B2A',
+      blob: 'M12.5 4.2C17.6 3.8 21 7.6 20.4 12.6 19.8 17.4 16.2 20.6 11.6 20.2 6.8 19.8 3.6 16.4 4 11.8 4.4 7.4 7.8 4.6 12.5 4.2Z'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ import {
 } from '../lib/mercadona-cloud'
 import ProductPhoto from './ProductPhoto'
 import Sheet from './Sheet'
-import { PrimaryButton, RoundCheck, SecondaryButton } from './Premium'
+import { InfoButton, PrimaryButton, RoundCheck, SecondaryButton } from './Cuaderno'
 
 type Props = {
   onResolveProduct: (ingredientId: string) => void
@@ -146,62 +146,63 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
   const footer =
     phase === 'ready' || phase === 'applying' ? (
       <div className="flex flex-col gap-2">
-        <p className="m-0 text-[12px] leading-snug text-ink-soft">
-          {selected.size === 0 ? (
-            'No hay productos seleccionados.'
-          ) : (
-            <>
-              <span className="block">
-                {`Se añadirán ${selected.size} ${selected.size === 1 ? 'producto' : 'productos'} · ${
+        <div className="flex items-center justify-between gap-2 pl-1">
+          <span className="font-hand text-[20px] leading-tight font-bold text-pencil">
+            {selected.size === 0
+              ? 'nada seleccionado'
+              : `${selected.size} ${selected.size === 1 ? 'producto' : 'productos'} · ${
                   cost === null ? `${missingPrices} sin precio` : `≈ ${euro(cost)}`
-                }.`}
-              </span>
-              <span className="block">Lo que ya tenéis en el carrito no se toca.</span>
-            </>
-          )}
-        </p>
-        <PrimaryButton type="button" onClick={send} disabled={selected.size === 0 || phase === 'applying'} className="!h-[52px] w-full shrink-0">
+                }`}
+          </span>
+          <InfoButton label="Qué se envía" title="Enviar a Mercadona">
+            Se añade una unidad de venta por producto. Lo que ya tenéis en el carrito no se toca.
+          </InfoButton>
+        </div>
+        <PrimaryButton type="button" onClick={send} disabled={selected.size === 0 || phase === 'applying'} className="w-full shrink-0">
           {phase === 'applying' ? 'Enviando…' : `Enviar ${selected.size} ${selected.size === 1 ? 'producto' : 'productos'} a Mercadona`}
         </PrimaryButton>
       </div>
     ) : phase === 'done' ? (
-      <PrimaryButton type="button" onClick={onClose} className="!h-[52px] w-full shrink-0">Hecho</PrimaryButton>
+      <PrimaryButton type="button" onClick={onClose} className="w-full shrink-0">Hecho</PrimaryButton>
     ) : undefined
 
   return (
-    <Sheet label="Enviar a Mercadona" title="Enviar a Mercadona" subtitle="Una unidad de venta por producto" onClose={onClose} footer={footer}>
-      {phase === 'checking' && <p className="m-0 py-6 text-center text-sm text-ink-soft">Comprobando la conexión…</p>}
+    <Sheet label="Enviar a Mercadona" title="Enviar a Mercadona" subtitle="una unidad de cada producto" onClose={onClose} footer={footer}>
+      {phase === 'checking' && <p className="m-0 py-6 text-center font-hand text-[22px] font-semibold text-pencil">comprobando la conexión…</p>}
 
       {phase === 'disconnected' && (
         <div className="flex flex-col gap-3 py-2">
-          <p className="m-0 text-[13px] leading-relaxed text-ink-soft">
-            Conecta tu cuenta una vez. El token se envía al servidor de Gordi’s y se guarda cifrado;
-            no se queda en este navegador.
-          </p>
-          <label className="flex flex-col gap-1 text-[12px] font-semibold text-ink-soft">
+          <div className="flex items-center justify-between pl-1">
+            <span className="font-display text-[18px] font-semibold">Conecta tu cuenta</span>
+            <InfoButton label="Cómo se guarda la conexión" title="Conectar Mercadona">
+              Solo hace falta una vez. El token se envía al servidor de Gordi’s y se guarda cifrado; no se queda en este
+              navegador. Se obtiene una vez desde la web oficial de Mercadona.
+            </InfoButton>
+          </div>
+          <label className="flex flex-col gap-1.5 pl-1 font-display text-[15px] font-semibold text-ink">
             Refresh token de Mercadona
             <input
               type="password"
               autoComplete="off"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              className="h-11 rounded-xl border border-[#E2D8CA] bg-card px-3 text-base outline-none focus:border-accent"
+              className="min-h-11 rounded-[14px] border-[1.5px] border-chip-line bg-white px-3 text-base font-bold outline-none focus:border-tomato"
             />
           </label>
           <PrimaryButton type="button" onClick={connect} disabled={saving || !token.trim()}>
             {saving ? 'Conectando…' : 'Conectar Mercadona'}
           </PrimaryButton>
-          <p className="m-0 text-[11.5px] leading-snug text-ink-soft">
-            No pegues este token en el chat. Se obtiene una vez desde la web oficial de Mercadona.
+          <p className="m-0 rounded-[14px] bg-notice px-3.5 py-2.5 text-[13.5px] font-bold text-notice-ink">
+            No pegues este token en ningún chat.
           </p>
         </div>
       )}
 
-      {phase === 'loading' && <p className="m-0 py-8 text-center text-sm text-ink-soft">Calculando la propuesta…</p>}
+      {phase === 'loading' && <p className="m-0 py-8 text-center font-hand text-[22px] font-semibold text-pencil">calculando la propuesta…</p>}
 
       {phase === 'ready' && !proposal && (
         <div className="flex flex-col gap-3 py-2">
-          <p role="alert" className="m-0 rounded-[10px] bg-red-tint px-3 py-2 text-[12.5px] text-red">
+          <p role="alert" className="m-0 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-[14px] font-bold text-tomato-ink">
             {error ?? 'No se pudo cargar la propuesta de Mercadona.'}
           </p>
           <SecondaryButton type="button" onClick={onClose}>Cerrar</SecondaryButton>
@@ -210,27 +211,25 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
 
       {phase === 'done' && sent && (
         <div className="flex flex-col gap-3 py-2">
-          <p className="m-0 rounded-[12px] bg-blue-tint px-3.5 py-3 text-[13px] font-semibold text-blue">
+          <p className="m-0 rounded-[14px] bg-ok-tint px-3.5 py-3 text-[14px] font-bold text-ok">
             {`Añadidos ${sent.selectedIds.length} ${sent.selectedIds.length === 1 ? 'producto' : 'productos'} a tu carrito de Mercadona.`}
           </p>
           <a
             href="https://tienda.mercadona.es/"
             target="_blank"
             rel="noreferrer"
-            className="min-h-11 text-center text-[13px] font-bold text-red underline"
+            className="flex min-h-11 items-center justify-center text-[14px] font-extrabold text-tomato underline"
           >
             Abrir la tienda de Mercadona
           </a>
-          <p className="m-0 text-[11.5px] leading-snug text-ink-soft">
-            Enviado no es comprado: los productos siguen sin marcarse como comprados en Gordi’s.
-          </p>
+          <p className="m-0 text-center font-hand text-[20px] font-bold text-pencil">enviado no es comprado: aquí siguen sin marcar</p>
         </div>
       )}
 
       {(phase === 'ready' || phase === 'applying') && proposal && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold text-ink-soft">
+            <span className="font-hand text-[19px] font-bold text-pencil">
               {addable.length} disponible{addable.length === 1 ? '' : 's'} · {pending.length} pendiente{pending.length === 1 ? '' : 's'}
             </span>
             <button
@@ -240,17 +239,17 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
                 setError(null)
               }}
               disabled={phase === 'applying'}
-              className="min-h-11 text-[12px] font-bold text-red disabled:opacity-50"
+              className="min-h-11 text-[13.5px] font-extrabold text-tomato disabled:opacity-50"
             >
               {allSelected ? 'Quitar selección' : 'Seleccionar todos los disponibles'}
             </button>
           </div>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col overflow-hidden rounded-note bg-note px-2 shadow-note">
             {rows.map((item) => {
               const isCovered = item.state === 'covered'
               return (
-                <div key={item.productId} className="flex min-h-[64px] items-center gap-2 border-t border-hairline first:border-t-0">
+                <div key={item.productId} className="flex min-h-[64px] items-center gap-2 border-t-[1.5px] border-dashed border-rule first:border-t-0">
                   <RoundCheck
                     checked={!isCovered && selected.has(item.productId)}
                     onChange={() => toggle(item.productId)}
@@ -259,11 +258,11 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
                   />
                   <ProductPhoto url={item.thumbnailUrl} alt={item.name} size={42} />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate text-[14px] font-semibold">{item.name}</span>
-                    <span className="truncate text-[11.5px] text-ink-soft">
+                    <span className="truncate text-[14.5px] font-extrabold">{item.name}</span>
+                    <span className="truncate text-[12.5px] font-bold text-ink-soft">
                       {item.format} · {item.priceTo === null ? 'precio pendiente' : euro(item.priceTo)}
                     </span>
-                    {isCovered && <span className="text-[11px] font-semibold text-ink-soft">Ya en el carrito</span>}
+                    {isCovered && <span className="font-hand text-[18px] leading-none font-bold text-ok">ya en el carrito</span>}
                   </div>
                 </div>
               )
@@ -272,15 +271,15 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
 
           {pending.length > 0 && (
             <div className="mt-3 flex flex-col gap-1.5">
-              <h2 className="m-0 text-[12px] font-bold tracking-[0.5px] text-ink-soft uppercase">Pendientes</h2>
+              <h2 className="m-0 pl-1 font-display text-[17px] font-semibold">Pendientes</h2>
               {pending.map((item) => (
                 <div key={`${item.ingredientId}-${item.name}`} className="flex min-h-[44px] items-center gap-2">
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13px] font-semibold">{item.name}</span>
-                    <span className="truncate text-[11.5px] text-yellow-ink">{item.reason}</span>
+                    <span className="truncate text-[14px] font-extrabold">{item.name}</span>
+                    <span className="truncate text-[12.5px] font-bold text-pending">{item.reason}</span>
                   </div>
                   {!item.ingredientId.startsWith('extra:') && (
-                    <button type="button" onClick={() => onResolveProduct(item.ingredientId)} className="h-11 shrink-0 px-2 text-[12px] font-bold text-red">
+                    <button type="button" onClick={() => onResolveProduct(item.ingredientId)} className="min-h-11 shrink-0 rounded-full border-[1.5px] border-tomato px-3.5 text-[13px] font-extrabold text-tomato">
                       Elegir
                     </button>
                   )}
@@ -290,12 +289,10 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
           )}
 
           {covered.length > 0 && (
-            <p className="m-0 mt-2 text-[11.5px] text-ink-soft">
-              Los productos con «Ya en el carrito» no se modifican.
-            </p>
+            <p className="m-0 mt-2 pl-1 font-hand text-[18px] font-bold text-pencil">lo que ya está en el carrito no se toca</p>
           )}
 
-          {error && <p role="alert" className="m-0 rounded-[10px] bg-red-tint px-3 py-2 text-[12.5px] text-red">{error}</p>}
+          {error && <p role="alert" className="m-0 mt-2 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-[14px] font-bold text-tomato-ink">{error}</p>}
         </>
       )}
     </Sheet>

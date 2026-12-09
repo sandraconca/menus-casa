@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 3440px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+  <header style="padding: 44px 16px 0; display: flex; align-items: center; gap: 10px">
+    <a href="Main.dc.html" aria-label="Volver al inicio" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 3px 8px rgba(90, 60, 30, 0.07); color: #3A2A21; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A; font-size: 32px">Ajustes</h1>
+  </header>
+  <div style="margin: 22px 20px 0; display: flex; align-items: center; justify-content: space-between">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 24px">Reglas del menú</h2>
+    <button type="button" aria-label="Cómo funcionan las reglas" style="width: 44px; height: 44px; border: none; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A55" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8h.01"></path></svg></button>
+  </div>
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+    <section style="margin: 8px 16px 18px">
+      <h3 style="margin: 0 0 8px 4px; display: flex; align-items: center; gap: 6px; font-family: 'Fredoka', sans-serif; font-size: 18px; font-weight: 600">
+        <dc-import name="Icono" icon="{{g.icon}}" size="34" hint-size="34px,34px"></dc-import>{{g.title}}
+      </h3>
+      <div style="border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+        <sc-for list="{{g.rules}}" as="r" hint-placeholder-count="4">
+          <div style="padding: 10px 12px 12px 14px; display: flex; flex-direction: column; gap: 8px; border-top: {{r.border}}; opacity: {{r.opacity}}">
+            <div style="min-height: 44px; display: flex; align-items: center; gap: 10px">
+              <button type="button" role="switch" aria-checked="{{r.ariaOn}}" aria-label="{{r.name}}" onClick="{{r.toggle}}" style="width: 50px; height: 44px; flex-shrink: 0; border: none; background: transparent; padding: 0; display: flex; align-items: center">
+                <span style="width: 48px; height: 28px; box-sizing: border-box; border-radius: 15px 13px 14px 15px; border: 1.5px solid {{r.swBorder}}; background: {{r.swBg}}; padding: 0 3px; display: flex; align-items: center; justify-content: {{r.knob}}">
+                  <span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFDF8; box-shadow: 0 1px 2px rgba(58, 42, 33, 0.25)"></span>
+                </span>
+              </button>
+              <span style="flex: 1; font-size: 15px; font-weight: 800; line-height: 1.25">{{r.name}}</span>
+              <sc-if value="{{r.hasValue}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; align-items: center">
+                  <button type="button" aria-label="Bajar" style="width: 36px; height: 44px; border: none; background: transparent; font-family: inherit; font-size: 20px; font-weight: 800; color: #8A6A55; padding: 0">−</button>
+                  <span style="min-width: 44px; display: flex; flex-direction: column; align-items: center; line-height: 1"><span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 24px; color: #3A2A21">{{r.value}}</span><span style="font-size: 11px; font-weight: 800; color: #7A6656">{{r.unit}}</span></span>
+                  <button type="button" aria-label="Subir" style="width: 36px; height: 44px; border: none; background: transparent; font-family: inherit; font-size: 20px; font-weight: 800; color: #8A6A55; padding: 0">+</button>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{r.soft}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; align-items: center; gap: 10px; padding-left: 60px">
+                <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 18px">importa</span>
+                <div role="group" aria-label="Importancia" style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 14px; background: #F3EADB">
+                  <sc-for list="{{r.pills}}" as="p" hint-placeholder-count="3">
+                    <button type="button" aria-pressed="{{p.pressed}}" style="min-height: 36px; border: none; border-radius: 11px; background: {{p.bg}}; box-shadow: {{p.shadow}}; font-family: inherit; font-size: 13px; font-weight: 800; color: {{p.fg}}; padding: 0">{{p.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{r.hard}}" hint-placeholder-val="{{false}}">
+              <span style="padding-left: 60px; font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 18px; color: #C23B2A">siempre se cumple</span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+  <div style="margin: 0 16px; display: flex; justify-content: center">
+    <button type="button" style="min-height: 46px; padding: 0 18px; border: none; border-radius: 23px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; justify-content: center; gap: 6px"><dc-import name="Icono" icon="sugerencia" size="28" wash="off" hint-size="28px,28px"></dc-import>Volver a lo de siempre</button>
+  </div>
+  <section style="margin: 28px 16px 0">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding-left: 4px">
+      <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 22px">Límite por ingrediente</h2>
+      <button type="button" aria-label="Qué es el límite por ingrediente" style="width: 44px; height: 44px; border: none; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A55" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8h.01"></path></svg></button>
+    </div>
+    <div style="margin-top: 6px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+      <sc-for list="{{limits}}" as="l" hint-placeholder-count="5">
+        <div style="min-height: 54px; padding: 0 6px 0 16px; display: flex; align-items: center; gap: 8px; border-top: {{l.border}}">
+          <span style="flex: 1; font-size: 15px; font-weight: 800">{{l.name}}</span>
+          <button type="button" style="min-height: 40px; padding: 0 12px; border: none; border-radius: 12px; background: #F3EADB; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; gap: 4px">{{l.value}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <sc-if value="{{l.removable}}" hint-placeholder-val="{{true}}">
+            <button type="button" aria-label="Quitar {{l.name}}" style="width: 40px; height: 44px; border: none; background: transparent; color: #A8957F; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </sc-if>
+          <sc-if value="{{l.fixed}}" hint-placeholder-val="{{false}}"><span style="width: 40px"></span></sc-if>
+        </div>
+      </sc-for>
+      <button type="button" style="width: 100%; min-height: 52px; border: none; border-top: 1.5px dashed #EFE4D2; background: transparent; font-family: inherit; font-size: 14px; font-weight: 800; color: #8A6A55; display: flex; align-items: center; justify-content: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Añadir ingrediente</button>
+    </div>
+  </section>
+  <section style="margin: 28px 16px 0">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding-left: 4px">
+      <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 22px">Comidas fuera fijas</h2>
+      <button type="button" aria-label="Cómo se usan las comidas fuera" style="width: 44px; height: 44px; border: none; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A55" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8h.01"></path></svg></button>
+    </div>
+    <div style="margin-top: 6px; padding: 14px 12px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); display: grid; grid-template-columns: 54px repeat(7, minmax(0, 1fr)); gap: 5px; align-items: center">
+      <span></span>
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7"><span style="text-align: center; font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 18px">{{d}}</span></sc-for>
+      <sc-for list="{{slots}}" as="c" hint-placeholder-count="16">
+        <sc-if value="{{c.isLabel}}" hint-placeholder-val="{{false}}"><span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 18px">{{c.label}}</span></sc-if>
+        <sc-if value="{{c.isCell}}" hint-placeholder-val="{{true}}">
+          <button type="button" aria-label="{{c.aria}}" onClick="{{c.cycle}}" style="height: 44px; border-radius: 12px; border: {{c.border}}; background: {{c.bg}}; font-family: 'Caveat', cursive; font-size: 15px; font-weight: 700; color: #8A6A55; padding: 0">{{c.text}}</button>
+        </sc-if>
+      </sc-for>
+    </div>
+  </section>
+  <section style="margin: 28px 16px 0">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 22px; padding-left: 4px">Datos</h2>
+    <div style="margin-top: 10px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+      <button type="button" style="width: 100%; min-height: 60px; padding: 0 16px; border: none; background: transparent; font-family: inherit; color: #3A2A21; display: flex; align-items: center; gap: 12px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg><span style="flex: 1; font-size: 15px; font-weight: 800">Importar platos desde CSV</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8957F" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <button type="button" style="width: 100%; min-height: 60px; padding: 0 16px; border: none; border-top: 1.5px dashed #EFE4D2; background: transparent; font-family: inherit; color: #3A2A21; display: flex; align-items: center; gap: 12px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg><span style="flex: 1; font-size: 15px; font-weight: 800">Importar recetas desde CSV</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8957F" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <button type="button" style="width: 100%; min-height: 60px; padding: 0 16px; border: none; border-top: 1.5px dashed #EFE4D2; background: transparent; font-family: inherit; color: #3A2A21; display: flex; align-items: center; gap: 12px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg><span style="flex: 1; font-size: 15px; font-weight: 800">Exportar platos a CSV</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8957F" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+    </div>
+  </section>
+  <section style="margin: 28px 16px 0">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 22px; padding-left: 4px">Cuenta</h2>
+    <div style="margin-top: 10px; padding: 14px 16px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); display: flex; align-items: center; gap: 10px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 18px; line-height: 1">has entrado como</span>
+        <span style="font-size: 15px; font-weight: 800">[TU EMAIL]</span>
+      </div>
+      <button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #E2D4BE; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #5C4A3E">Cerrar sesión</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3440}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { off: { sen: true },
+    slots: { comida: ['casa', 'fuera', 'casa', 'fuera', 'casa', 'casa', 'casa'], cena: ['casa', 'casa', 'casa', 'casa', 'casa', 'casa', 'casa'] } }; }
+  renderVals() {
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    const tabs = (active) => [
+      tab('inicio', 'Inicio', 'Main.dc.html', active === 'inicio'),
+      tab('semana', 'Semana', 'Semana.dc.html', active === 'semana'),
+      tab('compra', 'Compra', 'Compra.dc.html', active === 'compra'),
+      tab('platos', 'Platos', 'Platos.dc.html', active === 'platos')
+    ];
+    const S = this.state;
+    const pills = imp => ['Baja', 'Media', 'Alta'].map(label => { const on = label.toLowerCase() === imp;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#FFFDF8' : 'transparent', shadow: on ? '0 1px 3px rgba(90, 60, 30, 0.15)' : 'none', fg: on ? '#3A2A21' : '#7A6656' }; });
+    const rule = (id, name, value, unit, imp, hard) => { const on = S.off[id] !== true;
+      return { name, hasValue: value !== null, value: value === null ? '' : String(value), unit: unit || '',
+        soft: !hard, hard: !!hard, pills: pills(imp), ariaOn: on ? 'true' : 'false', opacity: on ? 1 : 0.5,
+        swBg: on ? '#F2A48F' : '#EFE6D8', swBorder: on ? '#C23B2A' : '#D9C8AE', knob: on ? 'flex-end' : 'flex-start',
+        toggle: hard ? null : () => this.setState({ off: { ...S.off, [id]: on } }) }; };
+    const border = list => list.map((r, i) => Object.assign(r, { border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' }));
+    const groups = [
+      { title: 'Proteínas', icon: 'pescado', rules: [
+        rule('pes', 'Pescado', 3, 'mínimo', 'alta'), rule('azul', 'Pescado azul', 1, 'mínimo', 'baja'),
+        rule('leg', 'Legumbres', 2, 'mínimo', 'media'), rule('car', 'Carne y ave', 3, 'máximo', 'media'),
+        rule('emb', 'Embutido', 1, 'máximo', 'media'), rule('hue', 'Huevo', 4, 'máximo', 'baja') ] },
+      { title: 'Variedad', icon: 'platos', rules: [
+        rule('rep', 'No repetir plato', 10, 'días', '', true), rule('ing', 'Límite por ingrediente', null, '', '', true),
+        rule('hid', 'Cada hidrato', 2, 'veces máx.', 'media'), rule('hdia', 'Hidrato distinto en comida y cena', null, '', 'media'),
+        rule('pdia', 'Proteína distinta en comida y cena', null, '', 'alta') ] },
+      { title: 'Verdura y ligereza', icon: 'verdura', rules: [
+        rule('ver', 'Verdura todos los días', null, '', 'media'), rule('vcen', 'Verdura protagonista en la cena', null, '', 'baja'),
+        rule('comp', 'Comida y cena complementarias', null, '', 'media') ] },
+      { title: 'Premios', icon: 'historial', rules: [
+        rule('rec', 'Platos que hace tiempo que no coméis', 3, 'semanas', 'baja'), rule('fav', 'Favoritos', null, '', 'baja'),
+        rule('sen', 'Platos sencillos entre semana', null, '', 'baja') ] }
+    ].map(g => ({ title: g.title, icon: g.icon, rules: border(g.rules) }));
+    const ST = { casa: { text: '', bg: '#FFFFFF', border: '1.5px solid #E2D4BE', name: 'en casa', next: 'fuera' },
+      fuera: { text: 'fuera', bg: '#FFF3C4', border: '1.5px dashed #D9B44A', name: 'fuera', next: 'libre' },
+      libre: { text: '—', bg: '#F3EADB', border: '1.5px solid #F3EADB', name: 'libre', next: 'casa' } };
+    const names = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+    const slots = [];
+    ['comida', 'cena'].forEach(meal => {
+      slots.push({ isLabel: true, isCell: false, label: meal });
+      S.slots[meal].forEach((s, i) => slots.push(Object.assign({ isLabel: false, isCell: true, aria: meal + ' del ' + names[i] + ': ' + ST[s].name,
+        cycle: () => { const m = S.slots[meal].slice(); m[i] = ST[s].next; this.setState({ slots: { ...S.slots, [meal]: m } }); } }, ST[s])));
+    });
+    return {
+      groups, slots, days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
+      limits: border([
+        { name: 'Cualquier otro', value: '1 vez', removable: false, fixed: true },
+        { name: 'Pollo', value: 'Sin límite', removable: true, fixed: false },
+        { name: 'Atún', value: 'Sin límite', removable: true, fixed: false },
+        { name: 'Carne picada', value: '2 veces', removable: true, fixed: false },
+        { name: 'Huevo', value: '2 veces', removable: true, fixed: false }
+      ])
+    };
+  }
+}
+</script>
+</body>
+</html>

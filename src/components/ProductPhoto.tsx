@@ -16,7 +16,7 @@ function Frame({ url, alt, size, eager }: Omit<Props, 'url'> & { url: string | n
   const [state, setState] = useState<'loading' | 'ok' | 'error'>(url ? 'loading' : 'error')
   return (
     <span
-      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#EFE7DB] bg-white"
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[1.5px] border-rule bg-white"
       style={{ width: size, height: size }}
     >
       {url && state !== 'error' && (
@@ -34,9 +34,9 @@ function Frame({ url, alt, size, eager }: Omit<Props, 'url'> & { url: string | n
           className={`h-full w-full object-contain transition-opacity duration-150 ${state === 'ok' ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
-      {state === 'loading' && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-[#F3EDE4]" />}
+      {state === 'loading' && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-rail" />}
       {state === 'error' && (
-        <span role="img" aria-label={`${alt} (sin foto)`} className="flex items-center justify-center text-[#9AA1AD]">
+        <span role="img" aria-label={`${alt} (sin foto)`} className="flex items-center justify-center text-ink-soft">
           <Icon name="compra" size={Math.round(size * 0.5)} wash={false} />
         </span>
       )}

@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react'
 import { DEFAULT_PREFERENCES, type AiPreferences } from '../ai/ideas'
 import { CloseIcon } from '../components/icons'
 import PageHeader from '../components/PageHeader'
+import { InfoButton, SwitchTrack, primaryButtonClass } from '../components/Cuaderno'
 import { useHouseholdId } from '../lib/auth'
 import { getPreferences, savePreferences } from '../lib/ideas'
 
-const label = 'mx-1 text-[11px] font-bold tracking-[0.9px] text-ink-soft uppercase'
+const label = 'pl-1 font-display text-[18px] font-semibold text-ink'
 
 export default function GustosIA() {
   const householdId = useHouseholdId()
@@ -45,32 +46,32 @@ export default function GustosIA() {
       <PageHeader title="Gustos para la IA" kicker="Ajustes" backTo="/ajustes" backLabel="Volver a Ajustes" />
       <main className="flex flex-1 flex-col px-4 pb-6">
         {error && (
-          <p role="alert" className="mt-2 mb-0 rounded-[14px] bg-red-tint px-3.5 py-3 text-sm text-red">
+          <p role="alert" className="mt-3 mb-0 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-[14px] font-bold text-tomato-ink">
             {error}
           </p>
         )}
         {!prefs ? (
-          <p className="py-10 text-center text-sm text-ink-soft">Cargando…</p>
+          <p className="py-10 text-center font-hand text-[22px] font-semibold text-pencil">Cargando…</p>
         ) : (
           <>
             <ChipList
               title="No nos gusta"
               items={prefs.dislikes}
               onChange={(dislikes) => set({ dislikes })}
-              chipClass="bg-[#F3EDE4] text-ink"
+              chipClass="bg-rail text-ink"
               hint="La IA no los propondrá."
             />
             <ChipList
               title="Alergias e intolerancias"
               items={prefs.allergies}
               onChange={(allergies) => set({ allergies })}
-              chipClass="bg-red-tint text-red"
+              chipClass="bg-tomato-tint text-tomato-ink"
               hint="Además de avisar a la IA, la app revisa los ingredientes y avisa si se cuela alguno."
             />
 
             <section className="mt-5 flex flex-col gap-2">
               <h2 className={`${label} m-0`}>Cómo cocináis</h2>
-              <ul className="m-0 list-none rounded-2xl bg-card p-0 pl-3.5 shadow-[var(--shadow-card)]">
+              <ul className="m-0 list-none overflow-hidden rounded-note bg-note p-0 pl-4 shadow-note">
                 {(
                   [
                     ['cooking_for_two', 'Cocinamos para 2'],
@@ -78,17 +79,17 @@ export default function GustosIA() {
                     ['air_fryer', 'Tenemos freidora de aire'],
                   ] as const
                 ).map(([key, text], i) => (
-                  <li key={key} className={`flex min-h-[52px] items-center gap-2.5 pr-3.5 ${i ? 'border-t border-hairline' : ''}`}>
-                    <span className="flex-1 text-[15px]">{text}</span>
+                  <li key={key} className={`flex min-h-[54px] items-center gap-2.5 pr-2 ${i ? 'border-t-[1.5px] border-dashed border-rule' : ''}`}>
+                    <span className="flex-1 text-[15px] font-extrabold">{text}</span>
                     <button
                       type="button"
                       role="switch"
                       aria-checked={prefs[key]}
                       aria-label={text}
                       onClick={() => set({ [key]: !prefs[key] })}
-                      className={`flex h-[31px] w-[51px] shrink-0 rounded-full p-0.5 ${prefs[key] ? 'justify-end bg-blue' : 'justify-start bg-[#E2D8CA]'}`}
+                      className="flex h-11 w-[52px] shrink-0 items-center justify-center"
                     >
-                      <span className="h-[27px] w-[27px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)]" />
+                      <SwitchTrack on={prefs[key]} />
                     </button>
                   </li>
                 ))}
@@ -101,23 +102,23 @@ export default function GustosIA() {
               </label>
               <textarea
                 id="notasIA"
-                rows={3}
+                rows={4}
                 maxLength={500}
                 value={prefs.notes ?? ''}
                 onChange={(e) => set({ notes: e.target.value })}
                 placeholder="Entre semana, mejor sin horno."
-                className="resize-none rounded-2xl border border-[#E2D8CA] bg-card px-3.5 py-3 text-[14.5px] leading-[1.45] text-ink outline-none focus:border-accent"
+                className="ruled resize-none rounded-note border-[1.5px] border-chip-line px-4 text-[15px] font-semibold text-ink outline-none focus:border-tomato"
               />
             </section>
           </>
         )}
       </main>
-      <footer className="sticky bottom-0 z-10 mt-auto border-t border-hairline bg-[rgba(251,244,228,0.94)] px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-[16px]">
+      <footer className="paper sticky bottom-0 z-10 mt-auto border-t-2 border-dashed border-nav-line px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={save}
           disabled={!prefs || status === 'saving'}
-          className="h-[52px] w-full rounded-full bg-red text-[15.5px] font-bold text-white disabled:opacity-60"
+          className={`${primaryButtonClass} w-full disabled:opacity-60`}
         >
           {status === 'saving' ? 'Guardando…' : status === 'saved' ? 'Gustos guardados ✓' : 'Guardar gustos'}
         </button>
@@ -151,22 +152,27 @@ function ChipList({
   }
   return (
     <section className="mt-5 flex flex-col gap-2">
-      <h2 className={`${label} m-0`}>{title}</h2>
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-card p-2.5 shadow-[var(--shadow-card)]">
+      <div className="flex items-center justify-between">
+        <h2 className={`${label} m-0`}>{title}</h2>
+        <InfoButton label={`Más sobre ${title.toLowerCase()}`} title={title} className="-my-2.5">
+          {hint}
+        </InfoButton>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 rounded-note bg-note p-3 shadow-note">
         {items.map((it) => (
-          <span key={it} className={`flex h-[34px] items-center rounded-full pr-1 pl-3 text-[13.5px] font-semibold ${chipClass}`}>
+          <span key={it} className={`flex min-h-9 items-center rounded-full pr-0.5 pl-3 text-[13.5px] font-extrabold ${chipClass}`}>
             {it}
             <button
               type="button"
               aria-label={`Quitar ${it}`}
               onClick={() => onChange(items.filter((x) => x !== it))}
-              className="flex h-[30px] w-[30px] items-center justify-center"
+              className="flex h-9 w-9 items-center justify-center"
             >
               <CloseIcon size={13} />
             </button>
           </span>
         ))}
-        {items.length === 0 && !adding && <span className="px-1.5 text-[13.5px] text-ink-muted">Ninguna apuntada</span>}
+        {items.length === 0 && !adding && <span className="px-1.5 font-hand text-[19px] font-bold text-ink-soft">ninguna apuntada</span>}
         {adding ? (
           <input
             autoFocus
@@ -183,19 +189,18 @@ function ChipList({
             }}
             onBlur={add}
             enterKeyHint="done"
-            className="h-[34px] min-w-[140px] flex-1 rounded-full border border-[#E2D8CA] bg-white px-3 text-sm outline-none focus:border-accent"
+            className="min-h-9 min-w-[140px] flex-1 rounded-full border-[1.5px] border-chip-line bg-white px-3 text-[15px] font-bold outline-none focus:border-tomato"
           />
         ) : (
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="h-[34px] rounded-full border border-dashed border-[#CFC5B8] px-3 text-[13.5px] font-semibold text-red"
+            className="min-h-9 rounded-full border-[1.5px] border-dashed border-ink-line px-3 text-[13.5px] font-extrabold text-pencil"
           >
             + Añadir
           </button>
         )}
       </div>
-      <p className="mx-1 my-0 text-[12px] leading-snug text-ink-soft">{hint}</p>
     </section>
   )
 }

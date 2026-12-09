@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lista de la compra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 1680px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+
+  <header style="padding: 50px 14px 0 20px; display: flex; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column">
+      <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1">para la semana del 7 al 13</span>
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A">Compra</h1>
+    </div>
+    <button type="button" style="min-height: 46px; padding: 0 16px 0 12px; border: none; border-radius: 23px; background: #C23B2A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; box-shadow: 0 3px 0 #9A2C1F">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      Añadir algo
+    </button>
+  </header>
+
+  <div style="margin: 18px 16px 0; padding: 14px 16px 16px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); display: flex; align-items: center; gap: 12px">
+    <dc-import name="Icono" icon="compra" size="48" hint-size="48px,48px"></dc-import>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-family: 'Fredoka', sans-serif; font-size: 18px; font-weight: 600">{{doneLabel}}</span>
+        <span style="font-family: 'Caveat', cursive; font-size: 19px; font-weight: 700; color: #8A6A55">{{leftLabel}}</span>
+      </div>
+      <div role="progressbar" aria-label="Progreso de la compra" aria-valuemin="0" aria-valuemax="{{total}}" aria-valuenow="{{done}}" style="height: 10px; border-radius: 5px; background: #F1E7D6; overflow: hidden">
+        <div style="height: 10px; width: {{pct}}; background: #F2A48F; border-radius: 5px"></div>
+      </div>
+    </div>
+  </div>
+
+  <a href="Semana.dc.html" style="margin: 12px 16px 0; min-height: 48px; padding: 4px 14px 4px 8px; border-radius: 16px; background: #FFF3C4; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #6A5212">
+    <dc-import name="Icono" icon="platos" size="34" hint-size="34px,34px"></dc-import>
+    <span style="flex: 1">2 recetas sin revisar</span>
+    <span style="font-weight: 800">Ver</span>
+  </a>
+
+  <sc-for list="{{sections}}" as="s" hint-placeholder-count="2">
+    <section style="margin: 22px 16px 0">
+      <h2 style="margin: 0 0 8px 2px; display: flex; align-items: center; gap: 8px; font-family: 'Fredoka', sans-serif; font-size: 19px; font-weight: 600">
+        <dc-import name="Icono" icon="{{s.icon}}" size="36" hint-size="36px,36px"></dc-import>
+        <span style="flex: 1">{{s.name}}</span>
+        <span style="font-family: 'Caveat', cursive; font-size: 19px; font-weight: 700; color: #8A6A55">{{s.count}}</span>
+      </h2>
+      <div style="border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+        <sc-for list="{{s.items}}" as="it" hint-placeholder-count="5">
+          <div style="min-height: 60px; padding: 0 16px 0 6px; display: flex; align-items: center; gap: 4px; border-top: {{it.border}}">
+            <button type="button" role="checkbox" aria-checked="{{it.aria}}" aria-label="{{it.name}}" onClick="{{it.toggle}}" style="width: 44px; height: 44px; flex-shrink: 0; border: none; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center">
+              <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+                <path d="M5 4.5c5.5-.6 11-.5 16.4.3.8 5.6.7 11.2-.2 16.8-5.4.7-11 .6-16.4-.2C4 15.8 4.2 10.1 5 4.5z" fill="{{it.box}}" stroke="#B5A38F" style="stroke-width: 1.6; stroke-linejoin: round"></path>
+                <path d="M7.5 13.5l4 4.2L22 5.5" stroke="#C23B2A" style="stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; opacity: {{it.tick}}"></path>
+              </svg>
+            </button>
+            <a href="DetalleArticulo.dc.html" style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 8px 0; opacity: {{it.opacity}}">
+              <span style="font-size: 15.5px; font-weight: 800; text-decoration: {{it.deco}}; text-decoration-color: #C23B2A; text-decoration-thickness: 2px">{{it.name}}</span>
+              <span style="font-size: 12.5px; font-weight: 600; color: {{it.subColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.sub}}</span>
+            </a>
+            <span style="font-family: 'Caveat', cursive; font-size: 21px; font-weight: 700; color: #3A2A21; opacity: {{it.opacity}}">{{it.qty}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+
+  <div style="margin: 22px 16px 0; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+    <sc-for list="{{collapsed}}" as="c" hint-placeholder-count="4">
+      <button type="button" aria-expanded="false" style="width: 100%; min-height: 58px; padding: 0 16px 0 10px; border: none; border-top: {{c.border}}; background: transparent; font-family: inherit; color: #3A2A21; display: flex; align-items: center; gap: 10px; text-align: left">
+        <dc-import name="Icono" icon="{{c.icon}}" size="36" hint-size="36px,36px"></dc-import>
+        <span style="flex: 1; font-family: 'Fredoka', sans-serif; font-size: 17px; font-weight: 600">{{c.name}}</span>
+        <span style="font-family: 'Caveat', cursive; font-size: 19px; font-weight: 700; color: #8A6A55">{{c.count}}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8957F" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Principal" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 86px; box-sizing: border-box; padding: 6px 10px 24px; background: #FFFDF8; border-top: 2px dashed #EADFCC; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+      <a href="{{tb.href}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11.5px; font-weight: {{tb.weight}}; color: {{tb.color}}">
+        <dc-import name="Icono" icon="{{tb.icon}}" size="32" wash="{{tb.wash}}" ink="{{tb.ink}}" hint-size="32px,32px"></dc-import>
+        {{tb.label}}
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1680}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { done: { 'Calabaza troceada': true, 'Zanahoria': true, 'Aguacate': true } };
+  }
+  renderVals() {
+    const S = [
+      ['Fruta y verdura', 'verdura', [
+        ['Cebolla', '3 ud', 'Lentejas, puré, fideos, BigMac y cocido'],
+        ['Tomate cherry', '350 g', 'Poke, pizza y BigMac'],
+        ['Patatas', '600 g', 'Revuelto y BigMac'],
+        ['Pimiento rojo', '1 ud', 'Lentejas y fideos'],
+        ['Lechuga', '½ ud', 'BigMac'],
+        ['Calabaza troceada', '600 g', 'Puré'],
+        ['Zanahoria', '4 ud', 'Lentejas, puré y cocido'],
+        ['Aguacate', '1 ud', 'Poke']
+      ]],
+      ['Carne y pescado', 'pescado', [
+        ['Salmón fresco', '300 g', 'Poke'],
+        ['Pechuga de pollo', '300 g', 'Fideos'],
+        ['Carne picada mixta', '300 g', 'BigMac'],
+        ['Preparado de cocido', '1 ud', 'Cocido']
+      ]],
+      ['Refrigerados', 'huevo', [
+        ['Huevos', '2 ud', 'Necesitáis 8 y tenéis 6', 'partial'],
+        ['Gulas', '400 g', 'Revuelto y espaguetis']
+      ]]
+    ];
+    const D = this.state.done;
+    let total = 30, done = 0;
+    const sections = S.map(([name, icon, items]) => {
+      const list = items.map((x) => {
+        const d = !!D[x[0]];
+        total += 1; if (d) done += 1;
+        return { name: x[0], qty: x[1], sub: x[2], aria: d ? 'true' : 'false', done: d,
+          box: d ? '#FFF1EC' : '#FFFFFF', tick: d ? 1 : 0,
+          deco: d ? 'line-through' : 'none', opacity: d ? 0.5 : 1,
+          subColor: x[3] === 'partial' ? '#2F5F86' : '#7A6656',
+          toggle: () => this.setState({ done: { ...D, [x[0]]: !d } }) };
+      });
+      list.sort((a, b) => a.done - b.done);
+      list.forEach((it, i) => { it.border = i === 0 ? 'none' : '1.5px dashed #EFE4D2'; });
+      return { name, icon, items: list, count: list.filter(i => !i.done).length + ' por coger' };
+    });
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    return {
+      sections, total, done,
+      doneLabel: done + ' de ' + total + ' en el carro',
+      leftLabel: 'faltan ' + (total - done),
+      pct: Math.round(done / total * 100) + '%',
+      collapsed: [
+        { name: 'Despensa', icon: 'otro', count: '10', border: 'none' },
+        { name: 'Congelados', icon: 'pescado', count: '6', border: '1.5px dashed #EFE4D2' },
+        { name: 'Básicos del menú', icon: 'ajustes', count: '8', border: '1.5px dashed #EFE4D2' },
+        { name: 'Ya lo tenéis', icon: 'inicio', count: '4', border: '1.5px dashed #EFE4D2' }
+      ],
+      tabs: [
+        tab('inicio', 'Inicio', 'Main.dc.html', false),
+        tab('semana', 'Semana', 'Semana.dc.html', false),
+        tab('compra', 'Compra', 'Compra.dc.html', true),
+        tab('platos', 'Platos', 'Platos.dc.html', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

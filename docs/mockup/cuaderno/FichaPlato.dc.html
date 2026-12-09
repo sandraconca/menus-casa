@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha del plato</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 1260px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+  <header style="padding: 44px 16px 0; display: flex; align-items: center; justify-content: space-between">
+    <a href="Platos.dc.html" aria-label="Volver a Platos" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 3px 8px rgba(90, 60, 30, 0.07); color: #3A2A21; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <a href="EditarPlato.dc.html" style="min-height: 44px; padding: 0 12px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #C23B2A">Editar</a>
+  </header>
+  <section style="padding: 8px 20px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+    <dc-import name="Icono" icon="pescado" size="76" hint-size="76px,76px"></dc-import>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A; font-size: 30px; color: #3A2A21">Salmón al horno con patatas, cebolla y cherrys</h1>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <span style="min-height: 32px; padding: 0 12px; border-radius: 16px; background: #C4E0F6; display: flex; align-items: center; font-size: 13px; font-weight: 800; color: #1F4C70">Pescado azul</span>
+      <span style="min-height: 32px; padding: 0 12px; border-radius: 16px; border: 1.5px solid #E2D4BE; display: flex; align-items: center; font-size: 13px; font-weight: 800; color: #5C4A3E">Comida</span>
+      <span style="min-height: 32px; padding: 0 12px; border-radius: 16px; border: 1.5px solid #E2D4BE; display: flex; align-items: center; font-size: 13px; font-weight: 800; color: #5C4A3E">Patata</span>
+      <span style="min-height: 32px; padding: 0 12px; border-radius: 16px; border: 1.5px solid #E2D4BE; display: flex; align-items: center; font-size: 13px; font-weight: 800; color: #5C4A3E">Llena: medio</span>
+    </div>
+  </section>
+  <div style="margin: 16px 16px 0; min-height: 48px; padding: 4px 14px 4px 8px; border-radius: 16px; background: #FFF3C4; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #6A5212; padding: 6px 6px 6px 12px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4M12 17h.01"></path></svg>
+    <span style="flex: 1">Receta sin revisar</span>
+    <button type="button" style="min-height: 40px; padding: 0 14px; border: none; border-radius: 20px; background: #FFFDF8; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #6A5212">Está bien</button>
+  </div>
+  <section style="position: relative; margin: 22px 16px 0; padding: 18px 16px 10px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07)">
+    <span aria-hidden="true" style="position: absolute; height: 22px; background: rgba(255, 196, 176, 0.8); border-left: 2px dotted rgba(255, 255, 255, 0.7); border-right: 2px dotted rgba(255, 255, 255, 0.7); top: -10px; left: 24px; width: 64px; transform: rotate(-4deg)"></span>
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21">Ingredientes</h2>
+      <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 20px">para 2</span>
+    </div>
+    <ul style="list-style: none; margin: 6px 0 0; padding: 0">
+      <sc-for list="{{ingredients}}" as="it" hint-placeholder-count="4">
+        <li style="min-height: 50px; display: flex; align-items: center; gap: 10px; border-top: {{it.border}}">
+          <div style="flex: 1; display: flex; flex-direction: column">
+            <span style="font-size: 15px; font-weight: 800">{{it.name}}</span>
+            <sc-if value="{{it.hasNote}}" hint-placeholder-val="{{false}}"><span style="font-size: 12.5px; font-weight: 700; color: #7A6656">{{it.note}}</span></sc-if>
+          </div>
+          <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 21px; color: #3A2A21">{{it.qty}}</span>
+        </li>
+      </sc-for>
+    </ul>
+    <p style="margin: 4px 0 6px; padding-top: 10px; border-top: 1.5px dashed #EFE4D2; font-size: 13.5px; font-weight: 700; color: #7A6656">Además, de casa: especias al gusto</p>
+  </section>
+  <section style="margin: 16px 16px 0; padding: 16px 16px 8px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07)">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21">Cómo se hace</h2>
+      <a href="EditarPlato.dc.html" style="min-height: 44px; padding: 0 4px; display: flex; align-items: center; font-size: 14px; font-weight: 800; color: #C23B2A">Editar</a>
+    </div>
+    <ol style="list-style: none; margin: 4px 0 0; padding: 0">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+        <li style="padding: 10px 0; display: flex; gap: 12px; border-top: {{s.border}}">
+          <span style="position: relative; width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+            <dc-import name="Icono" icon="otro" size="32" wash-color="#FFD9C9" ink="transparent" hint-size="32px,32px"></dc-import>
+            <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 22px; color: #C23B2A">{{s.n}}</span>
+          </span>
+          <span style="flex: 1; font-size: 15px; font-weight: 600; line-height: 1.5">{{s.text}}</span>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+  <div style="margin: 20px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <a href="Semana.dc.html" style="min-height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: #C23B2A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 3px 0 #9A2C1F; display: flex; align-items: center; justify-content: center; gap: 6px; color: #FFFFFF">Ponerlo en la semana</a>
+    <a href="EditarPlato.dc.html" style="min-height: 46px; padding: 0 18px; border: none; border-radius: 23px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; justify-content: center; gap: 6px">Editar plato</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    const tabs = (active) => [
+      tab('inicio', 'Inicio', 'Main.dc.html', active === 'inicio'),
+      tab('semana', 'Semana', 'Semana.dc.html', active === 'semana'),
+      tab('compra', 'Compra', 'Compra.dc.html', active === 'compra'),
+      tab('platos', 'Platos', 'Platos.dc.html', active === 'platos')
+    ];
+    const ing = [['Salmón fresco', '350 g', '2 lomos'], ['Patatas', '400 g', 'corte panadera'], ['Cebolla', '½ ud', ''], ['Tomate cherry', '150 g', '']];
+    return {
+      ingredients: ing.map((x, i) => ({ name: x[0], qty: x[1], note: x[2], hasNote: !!x[2], border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' })),
+      steps: [
+        'Precalienta el horno a 200 °C.',
+        'Corta las patatas en rodajas finas y la cebolla en juliana. Hornéalas con un chorrito de aceite y sal unos 20 minutos.',
+        'Pon encima el salmón y los cherrys, con las especias.',
+        'Hornea 12–15 minutos más, hasta que el salmón esté hecho.'
+      ].map((text, i) => ({ n: i + 1, text, border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

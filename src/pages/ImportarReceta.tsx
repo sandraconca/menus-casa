@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import type { AiPreferences, Idea } from '../ai/ideas'
 import Icon from '../components/Icon'
+import { InfoButton } from '../components/Cuaderno'
 import IdeaDetail from '../components/IdeaDetail'
 import { ClipboardIcon, ClockIcon, CoinIcon, LinkIcon, PhotoIcon, SwapIcon, WifiOffIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
@@ -80,16 +81,16 @@ export default function ImportarReceta() {
       <>
         <IdeasHeader title="Importar receta" back={() => restart(true)} backLabel="Volver" />
         <main className="flex flex-1 flex-col px-4 pb-6">
-          <section role="status" aria-live="polite" className="mt-4 flex flex-col items-center gap-3 rounded-[20px] bg-card px-5 pt-6 pb-5 text-center shadow-[var(--shadow-card)]">
+          <section role="status" aria-live="polite" className="mt-4 flex flex-col items-center gap-3 rounded-[20px] bg-note px-5 pt-6 pb-5 text-center shadow-note">
             <span className="anim-bob">
-              <Icon name="platos" size={64} washColor="#F8E1E1" />
+              <Icon name="platos" size={64} />
             </span>
             <h2 className="m-0 font-display text-[22px] font-semibold">Leyendo la receta…</h2>
-            <p className="m-0 text-[13.5px] leading-snug text-secondary-ink">Miro la descripción y lo que se dice en el vídeo. Tarda unos segundos.</p>
+            <p className="m-0 text-[13.5px] leading-snug text-chip-ink">Miro la descripción y lo que se dice en el vídeo. Tarda unos segundos.</p>
           </section>
         </main>
         <footer className="sticky bottom-0 flex justify-center px-4 pt-3 pb-[max(20px,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={() => restart(true)} className="h-12 rounded-full border border-[#E2D8CA] bg-card px-[22px] text-[14.5px] font-semibold text-secondary-ink">
+          <button type="button" onClick={() => restart(true)} className="h-12 rounded-full border-[1.5px] border-chip-line bg-note px-[22px] text-[14.5px] font-semibold text-chip-ink">
             Cancelar
           </button>
         </footer>
@@ -114,13 +115,13 @@ export default function ImportarReceta() {
         <IdeasHeader title="Receta importada" back={() => restart(false)} backLabel="Importar otra" />
         <main className="flex flex-1 flex-col gap-3 px-4 pt-4 pb-6">
           <IdeaCard idea={recipe} onOpen={() => setOpen(true)} />
-          <p className="m-0 px-1 text-[12.5px] leading-snug text-ink-soft">Revisa la receta antes de guardarla: la IA puede equivocarse con las cantidades.</p>
+          <p className="m-0 px-1 font-hand text-[20px] leading-tight font-bold text-pencil">revísala antes de guardarla: la IA puede equivocarse con las cantidades</p>
         </main>
         <Footer>
-          <button type="button" onClick={() => setOpen(true)} className="h-[52px] rounded-full bg-red text-[15.5px] font-bold text-white">
+          <button type="button" onClick={() => setOpen(true)} className="h-[52px] rounded-full bg-tomato shadow-tomato text-[15px] font-extrabold text-white">
             Revisar y guardar
           </button>
-          <button type="button" onClick={() => restart(false)} className="h-11 text-sm font-semibold text-ink-soft">
+          <button type="button" onClick={() => restart(false)} className="min-h-11 text-[14px] font-extrabold text-pencil">
             Importar otra
           </button>
         </Footer>
@@ -151,46 +152,48 @@ export default function ImportarReceta() {
         }}
       >
         <div className="mt-4 flex flex-col gap-2">
-          <div className="flex items-end justify-between">
-            <label htmlFor="importar" className={sectionLabel}>
-              Enlace o texto de la receta
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="importar" className={`${sectionLabel} flex-1`}>
+              Enlace o texto
             </label>
-            <button type="button" onClick={paste} className="flex h-9 items-center gap-1.5 rounded-full bg-blue-tint px-3 text-[13px] font-bold text-blue">
+            <InfoButton label="Qué se puede importar" title="Qué se puede importar">
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {[
+                { icon: <LinkIcon size={18} />, text: 'Vídeos de TikTok: leo la descripción y lo que se dice en el vídeo.' },
+                { icon: <LinkIcon size={18} />, text: 'Webs de recetas: casi todas traen la receta lista para leer.' },
+                { icon: <ClipboardIcon size={18} />, text: 'También puedes pegar el texto de una receta (de Instagram, una nota…).' },
+                { icon: <PhotoIcon size={18} />, text: 'Los carruseles de fotos aún no: pega la descripción o los ingredientes.' },
+              ].map((r) => (
+                <li key={r.text} className="flex items-start gap-2.5 text-[14px] leading-snug font-semibold text-ink">
+                  <span className="mt-0.5 shrink-0 text-ink-soft">{r.icon}</span>
+                  {r.text}
+                </li>
+              ))}
+            </ul>
+            </InfoButton>
+            <button type="button" onClick={paste} className="flex min-h-11 items-center gap-1.5 rounded-full bg-note px-3.5 text-[14px] font-extrabold text-ink shadow-soft">
               <ClipboardIcon size={16} />
               Pegar
             </button>
           </div>
           <textarea
             id="importar"
-            rows={5}
+            rows={6}
             maxLength={8000}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="https://www.tiktok.com/@…/video/…"
-            className="resize-none rounded-[14px] border border-[#E2D8CA] bg-card px-3.5 py-3 text-[14.5px] leading-[1.45] text-ink outline-none focus:border-accent"
+            className="ruled resize-none rounded-note border-[1.5px] border-chip-line px-4 text-[15px] font-semibold text-ink outline-none focus:border-tomato"
           />
         </div>
 
-        <ul className="m-0 mt-5 flex list-none flex-col gap-2.5 rounded-2xl bg-card px-4 py-3.5 shadow-[var(--shadow-card)]">
-          {[
-            { icon: <LinkIcon size={18} />, text: 'Vídeos de TikTok: leo la descripción y lo que se dice en el vídeo.' },
-            { icon: <LinkIcon size={18} />, text: 'Webs de recetas: casi todas traen la receta lista para leer.' },
-            { icon: <ClipboardIcon size={18} />, text: 'También puedes pegar el texto de una receta (de Instagram, una nota…).' },
-            { icon: <PhotoIcon size={18} />, text: 'Los carruseles de fotos aún no: pega la descripción o los ingredientes.' },
-          ].map((r) => (
-            <li key={r.text} className="flex items-start gap-2.5 text-[13.5px] leading-snug text-secondary-ink">
-              <span className="mt-0.5 shrink-0 text-ink-soft">{r.icon}</span>
-              {r.text}
-            </li>
-          ))}
-        </ul>
       </form>
       <Footer>
         <button
           type="button"
           onClick={() => void read()}
           disabled={!input.trim()}
-          className="h-[52px] rounded-full bg-red text-[15.5px] font-bold text-white disabled:opacity-50"
+          className="h-[52px] rounded-full bg-tomato shadow-tomato text-[15px] font-extrabold text-white disabled:opacity-50"
         >
           Leer receta
         </button>
@@ -226,13 +229,13 @@ function ImportErrorCard({ kind, message, onRetry, onPasteText }: { kind: Import
     other: { icon: <SwapIcon size={22} />, title: 'No se ha podido importar', text: message, action: retry },
   }
   const s = spec[kind]
-  const btn = 'mt-1.5 flex h-10 items-center self-start rounded-full bg-blue-tint px-4 text-[13.5px] font-bold text-blue'
+  const btn = 'mt-1.5 flex h-10 items-center self-start rounded-full bg-ok-tint px-4 text-[13.5px] font-bold text-ok'
   return (
-    <article role="alert" className="flex items-start gap-3 rounded-2xl bg-card px-4 py-3.5 shadow-[var(--shadow-card)]">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EEE8DF] text-secondary-ink">{s.icon}</span>
+    <article role="alert" className="flex items-start gap-3 rounded-note bg-note px-4 py-3.5 shadow-note">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rail text-chip-ink">{s.icon}</span>
       <div className="flex flex-1 flex-col gap-1">
         <h2 className="m-0 text-[15px] font-semibold">{s.title}</h2>
-        {s.text && <p className="m-0 text-[13px] leading-[1.45] text-secondary-ink">{s.text}</p>}
+        {s.text && <p className="m-0 text-[13px] leading-[1.45] text-chip-ink">{s.text}</p>}
         {kind === 'no_balance' ? (
           <a href={RECHARGE_URL} target="_blank" rel="noreferrer" className={btn}>
             Cómo recargar

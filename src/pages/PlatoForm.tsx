@@ -3,13 +3,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Chip, Field, Segmented, inputClass } from '../components/controls'
+import { primaryButtonClass } from '../components/Cuaderno'
 import { ChevronDownIcon, CloseIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
 import {
   CARBS,
   CARB_LABEL,
   CATEGORIES,
-  CATEGORY_CLASS,
   CATEGORY_LABEL,
   DISH_ROLES,
   EFFORTS,
@@ -112,20 +112,20 @@ export default function PlatoForm() {
   }
 
   return (
-    <div className="flex flex-1 flex-col bg-surface">
-      <header className="flex items-center gap-1 px-4 pt-5 pb-2">
+    <div className="flex flex-1 flex-col">
+      <header className="flex items-center gap-2.5 px-4 pt-[max(20px,env(safe-area-inset-top))]">
         <Link
           to={id ? `/platos/${id}/editar` : '/platos'}
           aria-label="Cerrar"
-          className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-note text-ink shadow-soft"
         >
-          <CloseIcon size={22} />
+          <CloseIcon size={20} />
         </Link>
-        <h1 className="m-0 font-display text-[31px] font-semibold tracking-[0.2px] text-red">{id ? 'Clasificación' : 'Nuevo plato'}</h1>
+        <h1 className="m-0 font-display text-[30px] leading-[1.15] font-semibold text-tomato">{id ? 'Clasificación' : 'Nuevo plato'}</h1>
       </header>
 
       {loading ? null : (
-        <form onSubmit={save} noValidate className="flex flex-1 flex-col gap-[22px] px-4 pt-2 pb-6">
+        <form onSubmit={save} noValidate className="flex flex-1 flex-col gap-5 px-4 pt-[18px] pb-6">
           <Field label="Nombre" htmlFor="nombre">
             <input
               id="nombre"
@@ -146,7 +146,7 @@ export default function PlatoForm() {
                 <Chip
                   key={c}
                   on={form.category === c}
-                  colorClass={CATEGORY_CLASS[c]}
+                  icon={c}
                   onClick={() => setForm(selectCategory(form, c))}
                 >
                   {CATEGORY_LABEL[c]}
@@ -167,7 +167,6 @@ export default function PlatoForm() {
                 <Chip
                   key={c}
                   on={form.carb === c}
-                  colorClass={c === 'legumbre' ? CATEGORY_CLASS.legumbre : undefined}
                   onClick={() => set({ carb: c })}
                 >
                   {CARB_LABEL[c]}
@@ -188,7 +187,11 @@ export default function PlatoForm() {
             <Segmented options={HEAVINESS_OPTIONS} value={form.heaviness} onChange={(heaviness) => set({ heaviness })} />
           </Field>
 
-          <Field label="Ingrediente principal" htmlFor="ingrediente">
+          <Field
+            label="Ingrediente principal"
+            htmlFor="ingrediente"
+            info="Cada ingrediente sale como mucho una vez por semana (pollo y atún, sin límite)."
+          >
             <input
               id="ingrediente"
               value={form.main_ingredient}
@@ -197,28 +200,22 @@ export default function PlatoForm() {
               autoCapitalize="none"
               className={inputClass}
             />
-            <span className="text-[12.5px] text-ink-soft">Cada ingrediente sale como mucho una vez por semana (pollo y atún, sin límite).</span>
           </Field>
 
           <button
             type="button"
             aria-expanded={more}
             onClick={() => setMore(!more)}
-            className="flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#4A3F37]"
+            className="flex min-h-11 items-center gap-2 self-start text-[14px] font-extrabold text-pencil"
           >
             <ChevronDownIcon size={18} className={more ? 'rotate-180' : undefined} />
-            Más opciones: tipo, esfuerzo, etiquetas, favorito
+            Más opciones
           </button>
 
           {more && (
             <>
-              <Field label="Tipo">
+              <Field label="Tipo" info="Un acompañamiento no ocupa una comida solo: se añade a un plato desde «Elegir plato».">
                 <Segmented options={ROLE_OPTIONS} value={form.role} onChange={(role) => set({ role })} />
-                {form.role === 'acompanamiento' && (
-                  <span className="text-[12.5px] text-ink-soft">
-                    No ocupa una comida solo: se añade a un plato desde «Elegir plato».
-                  </span>
-                )}
               </Field>
               <Field label="Esfuerzo">
                 <Segmented options={EFFORT_OPTIONS} value={form.effort} onChange={(effort) => set({ effort })} />
@@ -233,7 +230,6 @@ export default function PlatoForm() {
                   autoCapitalize="none"
                   className={inputClass}
                 />
-                <span className="text-[12.5px] text-ink-soft">Separadas por comas.</span>
               </Field>
               <Field label="¿Cuánto os gusta?">
                 <Segmented
@@ -255,7 +251,7 @@ export default function PlatoForm() {
           )}
 
           {errors.length > 0 && (
-            <ul role="alert" className="m-0 list-none rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
+            <ul role="alert" className="m-0 list-none rounded-[14px] bg-tomato-tint p-3.5 text-[14px] font-bold text-tomato-ink">
               {errors.map((e) => (
                 <li key={e}>{e}</li>
               ))}
@@ -263,11 +259,7 @@ export default function PlatoForm() {
           )}
 
           <div className="mt-auto flex flex-col gap-2">
-            <button
-              type="submit"
-              disabled={busy}
-              className="h-[54px] rounded-2xl bg-accent text-base font-bold text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={busy} className={`${primaryButtonClass} min-h-12 text-[15px] disabled:opacity-60`}>
               {busy ? 'Guardando…' : 'Guardar plato'}
             </button>
             {original && (
@@ -275,8 +267,8 @@ export default function PlatoForm() {
                 type="button"
                 disabled={busy}
                 onClick={() => void toggleActive()}
-                className={`h-11 rounded-xl text-sm font-semibold disabled:opacity-60 ${
-                  original.active ? 'text-[#A3132A]' : 'text-ink'
+                className={`min-h-11 rounded-full text-[14px] font-extrabold disabled:opacity-60 ${
+                  original.active ? 'text-tomato' : 'text-ink'
                 }`}
               >
                 {original.active ? 'Desactivar plato' : 'Reactivar plato'}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Añadir ingrediente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+  <div aria-hidden="true" style="padding: 52px 20px 0; opacity: 0.45">
+    <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1.05">salmón al horno</span>
+    <div style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A">Editar plato</div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 100%; background: rgba(58, 42, 33, 0.28)"></div>
+  <a href="EditarPlato.dc.html" aria-label="Cerrar" style="position: absolute; left: 0; top: 0; width: 390px; height: 150px"></a>
+  <section role="dialog" aria-label="Añadir ingrediente" style="position: absolute; left: 0; top: 150px; width: 390px; bottom: 0; box-sizing: border-box; padding: 26px 16px 30px; border-radius: 28px 28px 0 0; background: #FBF4E6; display: flex; flex-direction: column; gap: 14px">
+    <span aria-hidden="true" style="position: absolute; height: 22px; background: rgba(255, 196, 176, 0.8); border-left: 2px dotted rgba(255, 255, 255, 0.7); border-right: 2px dotted rgba(255, 255, 255, 0.7); top: -10px; left: 50%; width: 80px; margin-left: -40px; transform: rotate(2deg)"></span>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A; font-size: 30px; padding: 0 4px">Añadir ingrediente</h1>
+    <label style="position: relative; display: block">
+      <span style="position: absolute; left: 14px; top: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A55" style="stroke-width: 2.2; stroke-linecap: round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span>
+      <input type="search" aria-label="Buscar ingrediente" value="tom" style="width: 100%; min-height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1.5px solid #E2D4BE; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; color: #3A2A21; padding-left: 44px">
+    </label>
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 17px; padding: 0 4px">Ingredientes que ya tenéis</h2>
+    <div style="border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+      <sc-for list="{{results}}" as="r" hint-placeholder-count="4">
+        <button type="button" aria-pressed="{{r.pressed}}" style="width: 100%; min-height: 58px; padding: 0 12px 0 16px; border: none; border-top: {{r.border}}; background: {{r.bg}}; font-family: inherit; color: #3A2A21; display: flex; align-items: center; gap: 10px; text-align: left">
+          <span style="flex: 1; display: flex; flex-direction: column">
+            <span style="font-size: 15px; font-weight: 800">{{r.name}}</span>
+            <span style="font-size: 12.5px; font-weight: 700; color: #7A6656">{{r.meta}}</span>
+          </span>
+          <sc-if value="{{r.selected}}" hint-placeholder-val="{{false}}"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M5 4.5c5.5-.6 11-.5 16.4.3.8 5.6.7 11.2-.2 16.8-5.4.7-11 .6-16.4-.2C4 15.8 4.2 10.1 5 4.5z" fill="#FFF1EC" stroke="#B5A38F" style="stroke-width: 1.6; stroke-linejoin: round"></path><path d="M7.5 13.5l4 4.2L22 5.5" stroke="#C23B2A" style="stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></sc-if>
+        </button>
+      </sc-for>
+    </div>
+    <button type="button" style="min-height: 48px; border-radius: 16px; border: 1.5px dashed #D9C8AE; background: transparent; font-family: inherit; font-size: 14px; font-weight: 800; color: #8A6A55; display: flex; align-items: center; justify-content: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Crear «tom» como ingrediente nuevo</button>
+    <div style="margin-top: auto; padding: 14px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); display: flex; flex-direction: column; gap: 10px">
+      <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 20px; line-height: 1">tomate cherry, para 2</span>
+      <div style="display: flex; gap: 8px">
+        <input aria-label="Cantidad" value="150" inputmode="decimal" style="width: 100%; min-height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1.5px solid #E2D4BE; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; color: #3A2A21; width: 84px; text-align: center">
+        <div role="group" aria-label="Unidad" style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 14px; background: #F3EADB">
+          <sc-for list="{{units}}" as="u" hint-placeholder-count="4">
+            <button type="button" aria-pressed="{{u.pressed}}" style="min-height: 44px; border: none; border-radius: 11px; background: {{u.bg}}; box-shadow: {{u.shadow}}; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #3A2A21; padding: 0">{{u.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <a href="EditarPlato.dc.html" style="min-height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: #C23B2A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 3px 0 #9A2C1F; display: flex; align-items: center; justify-content: center; gap: 6px; color: #FFFFFF">Añadir al plato</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    const tabs = (active) => [
+      tab('inicio', 'Inicio', 'Main.dc.html', active === 'inicio'),
+      tab('semana', 'Semana', 'Semana.dc.html', active === 'semana'),
+      tab('compra', 'Compra', 'Compra.dc.html', active === 'compra'),
+      tab('platos', 'Platos', 'Platos.dc.html', active === 'platos')
+    ];
+    return {
+      results: [
+        ['Tomate cherry', 'Fruta y verdura, en 9 platos', true],
+        ['Tomate triturado', 'Despensa, en 6 platos', false],
+        ['Tomate', 'Fruta y verdura, en 2 platos', false],
+        ['Tomate seco', 'Despensa, en 2 platos', false]
+      ].map((r, i) => ({ name: r[0], meta: r[1], selected: r[2], pressed: r[2] ? 'true' : 'false', bg: r[2] ? '#FFF1EC' : 'transparent', border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' })),
+      units: ['g', 'ml', 'ud', 'al gusto'].map((label, i) => ({ label, pressed: i === 0 ? 'true' : 'false', bg: i === 0 ? '#FFFDF8' : 'transparent', shadow: i === 0 ? '0 1px 3px rgba(90, 60, 30, 0.15)' : 'none' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

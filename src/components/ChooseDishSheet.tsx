@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Alternative, Slot } from '../generator'
-import { searchKey, type Dish } from '../lib/catalog'
+import { dishCategory, searchKey, type Dish } from '../lib/catalog'
 import { slotTitle } from '../lib/week'
-import CategoryTag from './CategoryTag'
+import { Washi } from './Cuaderno'
+import Icon from './Icon'
 import { ChevronLeftIcon, CloseIcon, FreeIcon, LockIcon, OutIcon, PlusIcon, SearchIcon, UnlockIcon } from './icons'
 
 type Props = {
@@ -26,7 +27,7 @@ function why(alt: Alternative): string {
   return alt.relaxed ? `${text} · se salta alguna regla` : text
 }
 
-// Hoja inferior «Elegir plato» (docs/mockup/ElegirPlato.dc.html).
+// Hoja inferior «Elegir plato» (docs/mockup/cuaderno/Cambiar.dc.html).
 export default function ChooseDishSheet({
   slot,
   dishes,
@@ -68,40 +69,44 @@ export default function ChooseDishSheet({
 
   return (
     <div className="fixed inset-0 z-50">
-      <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-[rgba(17,24,39,0.42)]" />
+      <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"
         aria-label="Elegir plato"
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[600px] flex-col rounded-t-3xl bg-surface px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))]"
+        className="paper absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[600px] flex-col rounded-t-sheet px-4 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]"
       >
-        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#CFC5B8]" />
+        <Washi width={80} rotate={-2} className="-top-[10px] h-[22px]" />
 
-        <div className="mt-2 flex items-start justify-between gap-2">
-          <div className="mt-2 flex flex-col gap-0.5">
-            <span className="text-[13px] font-semibold text-ink-soft">{slotTitle(slot.date, slot.meal)}</span>
-            <h1 className="m-0 text-[22px] font-bold tracking-[-0.2px]">Elegir plato</h1>
+        <div className="flex items-start justify-between gap-2">
+          <div className="mt-1 flex flex-col px-1">
+            <span className="font-hand text-[22px] leading-[1.05] font-semibold text-pencil">{slotTitle(slot.date, slot.meal)}</span>
+            <h1 className="m-0 font-display text-[30px] leading-[1.15] font-semibold text-tomato">Elegir plato</h1>
           </div>
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft"
+            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-pencil"
           >
             <CloseIcon size={22} />
           </button>
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-2.5 rounded-[14px] bg-bg px-3.5 py-3">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[11px] font-semibold tracking-[0.6px] text-ink-soft uppercase">
-              Ahora{slot.locked && current ? ' · bloqueado' : ''}
+        <div className="mt-3 flex items-center gap-2.5 rounded-note bg-note py-2.5 pr-3.5 pl-2.5 shadow-note">
+          {current ? (
+            <Icon name={dishCategory(current.protein, current.veg_level)} size={42} />
+          ) : (
+            <span className="h-[42px] w-1" aria-hidden="true" />
+          )}
+          <div className="flex min-w-0 flex-col">
+            <span className="font-hand text-[18px] leading-none font-bold text-pencil">
+              ahora{slot.locked && current ? ' · bloqueado' : ''}
             </span>
-            <span className="text-[15px] font-semibold">
+            <span className="text-[16px] leading-[1.25] font-extrabold">
               {current?.name ?? (slot.status === 'fuera' ? 'Comemos fuera' : slot.status === 'libre' ? 'Libre' : 'Sin plato')}
-              {side && <span className="font-medium text-ink-soft"> + {side.name}</span>}
+              {side && <span className="font-bold text-ink-soft"> + {side.name}</span>}
             </span>
           </div>
-          {current && <CategoryTag protein={current.protein} vegLevel={current.veg_level} />}
         </div>
 
         {current && !choosingSide && (
@@ -109,7 +114,7 @@ export default function ChooseDishSheet({
             {side ? (
               <button
                 onClick={() => onSide(null)}
-                className="flex min-h-11 items-center gap-1.5 text-[13.5px] font-semibold text-ink-soft"
+                className="flex min-h-11 items-center gap-1.5 px-1 text-[14px] font-extrabold text-ink-soft"
               >
                 <CloseIcon size={16} />
                 Quitar acompañamiento
@@ -117,7 +122,7 @@ export default function ChooseDishSheet({
             ) : sides.length ? (
               <button
                 onClick={() => setChoosingSide(true)}
-                className="flex min-h-11 items-center gap-1.5 text-[13.5px] font-semibold text-accent"
+                className="flex min-h-11 items-center gap-1.5 px-1 text-[14px] font-extrabold text-tomato"
               >
                 <PlusIcon size={16} />
                 Acompañamiento
@@ -130,62 +135,72 @@ export default function ChooseDishSheet({
           <>
             <button
               onClick={() => setChoosingSide(false)}
-              className="mt-1 flex min-h-11 shrink-0 items-center gap-1 self-start text-[13.5px] font-semibold text-ink-soft"
+              className="mt-1 flex min-h-11 shrink-0 items-center gap-1 self-start text-[14px] font-extrabold text-ink-soft"
             >
               <ChevronLeftIcon size={18} />
               Volver
             </button>
-            <h2 className="mt-1 mb-1.5 text-[13px] font-semibold text-ink-soft">Añadir a {current?.name}</h2>
-            <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4">
-              {sides.map((d) => (
-                <Option key={d.id} onClick={() => onSide(d.id)} tag={<CategoryTag protein={d.protein} vegLevel={d.veg_level} />}>
-                  {d.name}
-                </Option>
-              ))}
+            <h2 className="m-0 mt-1 mb-2 px-1 font-display text-[18px] font-semibold text-ink">Añadir a {current?.name}</h2>
+            <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4 pb-2">
+              <OptionList>
+                {sides.map((d) => (
+                  <Option key={d.id} dish={d} onClick={() => onSide(d.id)}>
+                    {d.name}
+                  </Option>
+                ))}
+              </OptionList>
             </div>
           </>
         ) : (
           <>
 
-            <label className="mt-3 flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border-[1.5px] border-accent bg-surface px-3.5 text-ink-soft">
-              <SearchIcon size={18} className="shrink-0" />
+            <label className="mt-3 flex min-h-[50px] shrink-0 items-center gap-2.5 rounded-[14px] border-[1.5px] border-chip-line bg-white px-3.5 text-pencil focus-within:border-tomato">
+              <SearchIcon size={20} className="shrink-0" />
               <input
                 type="search"
                 aria-label="Buscar cualquier plato"
-                placeholder="Escribe para elegir cualquier plato"
+                placeholder="Busca cualquier plato"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="min-w-0 flex-1 border-none bg-transparent text-base text-ink outline-none"
+                className="min-w-0 flex-1 border-none bg-transparent text-base font-semibold text-ink outline-none placeholder:text-ink-soft"
               />
             </label>
 
-            <div className="-mx-4 mt-1 min-h-0 flex-1 overflow-y-auto px-4">
+            <div className="-mx-4 mt-1 min-h-0 flex-1 overflow-y-auto px-4 pb-2">
               {query.trim() ? (
                 <>
-                  <h2 className="mt-4 mb-1.5 text-[13px] font-semibold text-ink-soft">
+                  <h2 className="m-0 mt-3.5 mb-2 px-1 font-display text-[18px] font-semibold text-ink">
                     {matches.length ? `${matches.length} ${matches.length === 1 ? 'plato' : 'platos'} para la ${slot.meal}` : 'Ningún plato con ese nombre para esta toma'}
                   </h2>
-                  {matches.map((d) => (
-                    <Option key={d.id} onClick={() => onPick(d.id)} tag={<CategoryTag protein={d.protein} vegLevel={d.veg_level} />}>
-                      {d.name}
-                      {d.id === current?.id && <span className="text-[13px] font-normal text-ink-soft">Es el plato actual</span>}
-                    </Option>
-                  ))}
+                  {matches.length > 0 && (
+                    <OptionList>
+                      {matches.map((d) => (
+                        <Option key={d.id} dish={d} onClick={() => onPick(d.id)}>
+                          {d.name}
+                          {d.id === current?.id && <span className="text-[12.5px] font-bold text-ink-soft">Es el plato actual</span>}
+                        </Option>
+                      ))}
+                    </OptionList>
+                  )}
                 </>
               ) : (
                 <>
-                  <h2 className="mt-4 mb-1.5 text-[13px] font-semibold text-ink-soft">
-                    {alternatives.length ? 'O elige una sugerencia que mantiene el equilibrio' : 'No hay sugerencias para esta toma'}
+                  <h2 className="m-0 mt-3.5 mb-2 px-1 font-display text-[18px] font-semibold text-ink">
+                    {alternatives.length ? 'O una sugerencia que mantiene el equilibrio' : 'No hay sugerencias para esta toma'}
                   </h2>
-                  {alternatives.map((alt) => {
-                    const d = byId.get(alt.dishId)!
-                    return (
-                      <Option key={alt.dishId} onClick={() => onPick(alt.dishId)} tag={<CategoryTag protein={d.protein} vegLevel={d.veg_level} />}>
-                        {d.name}
-                        <span className="text-[13px] font-normal text-ink-soft">{why(alt)}</span>
-                      </Option>
-                    )
-                  })}
+                  {alternatives.length > 0 && (
+                    <OptionList>
+                      {alternatives.map((alt) => {
+                        const d = byId.get(alt.dishId)!
+                        return (
+                          <Option key={alt.dishId} dish={d} onClick={() => onPick(alt.dishId)}>
+                            {d.name}
+                            <span className="text-[12.5px] font-bold text-ink-soft">{why(alt)}</span>
+                          </Option>
+                        )
+                      })}
+                    </OptionList>
+                  )}
                 </>
               )}
             </div>
@@ -211,14 +226,18 @@ export default function ChooseDishSheet({
   )
 }
 
-function Option({ children, tag, onClick }: { children: ReactNode; tag: ReactNode; onClick: () => void }) {
+function OptionList({ children }: { children: ReactNode }) {
+  return <div className="overflow-hidden rounded-note bg-note shadow-note">{children}</div>
+}
+
+function Option({ children, dish, onClick }: { children: ReactNode; dish: Dish; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="flex min-h-16 w-full items-center gap-3 border-b border-[#EFE7DB] py-2.5 text-left active:bg-bg"
+      className="flex min-h-16 w-full items-center gap-2.5 border-t-[1.5px] border-dashed border-rule py-2 pr-3.5 pl-2.5 text-left first:border-t-0 active:bg-rail"
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-1 text-[15px] leading-[1.3] font-semibold">{children}</span>
-      {tag}
+      <Icon name={dishCategory(dish.protein, dish.veg_level)} size={40} />
+      <span className="flex min-w-0 flex-1 flex-col gap-px text-[15px] leading-[1.25] font-extrabold">{children}</span>
     </button>
   )
 }
@@ -239,8 +258,8 @@ function Action({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={pressed}
-      className={`flex h-[52px] items-center justify-center gap-1.5 rounded-[14px] border px-1.5 text-[13px] font-semibold disabled:opacity-40 ${
-        pressed ? 'border-ink bg-ink text-white' : 'border-[#E2D8CA] bg-surface text-ink'
+      className={`flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-2 text-[14px] font-extrabold disabled:opacity-40 ${
+        pressed ? 'bg-tomato-tint text-tomato-ink shadow-[inset_0_0_0_1.5px_var(--color-tomato)]' : 'bg-note text-ink shadow-soft'
       }`}
     >
       {children}

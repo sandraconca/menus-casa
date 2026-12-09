@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
+import { Washi, primaryButtonClass } from '../components/Cuaderno'
 
 export default function Login() {
   const { session } = useAuth()
@@ -28,13 +29,14 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center bg-bg px-4 pt-[max(56px,env(safe-area-inset-top))] pb-8">
+    <div className="flex min-h-dvh flex-col items-center px-4 pt-[max(56px,env(safe-area-inset-top))] pb-8">
       <img src="/img/logo-gordis.png" alt="Gordi's" className="block h-auto w-[300px] max-w-full object-contain" />
-      <span className="mt-2 text-[13px] font-medium text-ink-soft">Menú semanal para dos</span>
+      <span className="mt-2 -rotate-[1.5deg] font-hand text-[24px] font-semibold text-pencil">menú semanal para dos</span>
 
-      <form onSubmit={submit} className="mt-8 flex w-full max-w-sm flex-col gap-4 rounded-[18px] bg-card p-5 shadow-[var(--shadow-card-lg)]">
+      <form onSubmit={submit} className="relative mt-8 flex w-full max-w-sm flex-col gap-4 rounded-note bg-note px-5 pt-7 pb-5 shadow-note-lg">
+        <Washi />
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-[13px] font-semibold text-[#4A3F37]">
+          <label htmlFor="email" className="pl-1 font-display text-[17px] font-semibold text-ink">
             Email
           </label>
           <input
@@ -45,11 +47,11 @@ export default function Login() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-12 rounded-[14px] border border-[#E2D8CA] px-3.5 text-base outline-none focus:border-[1.5px] focus:border-accent"
+            className="min-h-[50px] rounded-[14px] border-[1.5px] border-chip-line bg-white px-3.5 text-base font-bold text-ink outline-none focus:border-tomato"
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="password" className="text-[13px] font-semibold text-[#4A3F37]">
+          <label htmlFor="password" className="pl-1 font-display text-[17px] font-semibold text-ink">
             Contraseña
           </label>
           <input
@@ -59,18 +61,18 @@ export default function Login() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="h-12 rounded-[14px] border border-[#E2D8CA] px-3.5 text-base outline-none focus:border-[1.5px] focus:border-accent"
+            className="min-h-[50px] rounded-[14px] border-[1.5px] border-chip-line bg-white px-3.5 text-base font-bold text-ink outline-none focus:border-tomato"
           />
         </div>
         {error && (
-          <p role="alert" className="m-0 text-sm font-medium text-[#A3132A]">
+          <p role="alert" className="m-0 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-[14px] font-bold text-tomato-ink">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={busy}
-          className="h-11 rounded-full bg-red text-[14.5px] font-semibold text-white disabled:opacity-60"
+          className={`${primaryButtonClass} disabled:opacity-60`}
         >
           {busy ? 'Entrando…' : 'Entrar'}
         </button>

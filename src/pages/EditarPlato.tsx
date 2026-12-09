@@ -6,7 +6,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import AddIngredientSheet from '../components/AddIngredientSheet'
 import { matchIngredient } from '../ai/ideas'
 import type { Completion } from '../ai/completeRecipe'
-import { BulbIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, PlusIcon } from '../components/icons'
+import { ChevronDownIcon, ChevronRightIcon, CloseIcon, PlusIcon } from '../components/icons'
+import { HandBox, PrimaryButton, Washi, secondaryButtonClass } from '../components/Cuaderno'
+import Icon from '../components/Icon'
 import { useHouseholdId } from '../lib/auth'
 import { CARB_LABEL, CATEGORY_LABEL, HEAVINESS_LABEL, SLOT_FIT_LABEL, dishCategory, normalizeName, type Dish } from '../lib/catalog'
 import { requestCompletion } from '../lib/completeRecipe'
@@ -32,15 +34,14 @@ import {
   type Unit,
 } from '../lib/recipes'
 
-const box = 'h-11 rounded-xl border border-[#E2D8CA]'
 
 type AiResult = { added: string[]; checks: Completion['check']; before: { rows: DraftRow[]; steps: string } }
 
 /** Desplegable de unidad con «al gusto» (valor vacío). */
 function UnitSelect({ name, value, onChange, className }: { name: string; value: Unit | null; onChange: (u: Unit | null) => void; className: string }) {
   return (
-    <span className={`relative flex items-center justify-center gap-0.5 text-[14px] font-bold text-[#4A3F37] ${className}`}>
-      {value ?? 'Al gusto'}
+    <span className={`relative flex items-center justify-center gap-0.5 ${className}`}>
+      {value ?? 'al gusto'}
       <ChevronDownIcon size={12} />
       <select
         aria-label={`Unidad de ${name}`}
@@ -260,25 +261,25 @@ export default function EditarPlato() {
     : ''
 
   return (
-    <div className="flex flex-1 flex-col bg-surface">
-      <header className="flex items-center gap-1 pt-5 pr-3 pb-2 pl-4">
-        <Link to={`/platos/${id}`} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft">
-          <CloseIcon size={22} />
+    <div className="flex flex-1 flex-col">
+      <header className="flex items-center gap-2.5 px-4 pt-[max(20px,env(safe-area-inset-top))]">
+        <Link to={`/platos/${id}`} aria-label="Cerrar" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-note text-ink shadow-soft">
+          <CloseIcon size={20} />
         </Link>
-        <h1 className="m-0 flex-1 font-display text-[31px] font-semibold tracking-[0.2px] text-red">Editar plato</h1>
+        <h1 className="m-0 flex-1 font-display text-[30px] leading-[1.15] font-semibold text-tomato">Editar plato</h1>
       </header>
 
-      {!dish && !error && <p className="px-4 py-10 text-center text-sm text-ink-soft">Cargando…</p>}
+      {!dish && !error && <p className="px-4 py-10 text-center font-hand text-[22px] font-semibold text-pencil">Cargando…</p>}
       {!dish && error && (
-        <p role="alert" className="mx-4 rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
+        <p role="alert" className="mx-4 mt-3 rounded-[14px] bg-tomato-tint p-3.5 text-[14px] font-bold text-tomato-ink">
           {error}
         </p>
       )}
 
       {dish && (
-        <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-[22px] px-4 pt-2 pb-6">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="nombre" className="text-[13px] font-semibold text-[#4A3F37]">
+        <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-4 px-4 pt-[18px] pb-6">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="nombre" className="pl-1 font-display text-[17px] font-semibold text-ink">
               Nombre
             </label>
             <input
@@ -286,32 +287,33 @@ export default function EditarPlato() {
               value={name}
               onChange={(e) => edit(setName)(e.target.value)}
               autoComplete="off"
-              className="h-12 rounded-[14px] border border-[#E2D8CA] px-3.5 text-[15px] text-ink outline-none focus:border-accent"
+              className="min-h-[50px] rounded-[14px] border-[1.5px] border-chip-line bg-white px-3.5 text-base font-bold text-ink outline-none focus:border-tomato"
             />
           </div>
 
           <button
             type="button"
             onClick={() => void toClassification()}
-            className="flex min-h-14 items-center gap-3 rounded-[14px] bg-[#FBF4E4] px-3.5 py-2.5 text-left"
+            className="flex min-h-16 items-center gap-2.5 rounded-note bg-note py-2 pr-3.5 pl-2.5 text-left shadow-note"
           >
-            <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[13px] font-semibold text-[#4A3F37]">Clasificación</span>
-              <span className="text-sm font-semibold">{summary}</span>
+            <Icon name={dishCategory(dish.protein, dish.veg_level)} size={42} />
+            <span className="flex flex-1 flex-col">
+              <span className="text-[15px] font-extrabold">Clasificación</span>
+              <span className="text-[12.5px] font-bold text-ink-soft">{summary}</span>
             </span>
-            <ChevronRightIcon size={18} className="shrink-0 text-ink-soft" />
+            <ChevronRightIcon size={16} className="shrink-0 text-pencil" />
           </button>
 
           {ai.result ? (
-            <div role="status" className="flex flex-col gap-2 rounded-[14px] bg-[#E3E9F8] px-3.5 py-3 text-[#1C3A8F]">
-              <p className="m-0 text-[14px] leading-snug font-semibold">
+            <div role="status" className="flex flex-col gap-2 rounded-note bg-ok-tint px-4 py-3 text-ok">
+              <p className="m-0 text-[14px] leading-snug font-bold">
                 He rellenado los pasos
                 {ai.result.added.length > 0 &&
                   ` y añadido ${ai.result.added.length === 1 ? '1 ingrediente' : `${ai.result.added.length} ingredientes`} (marcados «nuevo»)`}
                 . Revísalo antes de guardar.
               </p>
               {ai.result.checks.length > 0 && (
-                <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px] leading-snug">
+                <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13.5px] leading-snug font-semibold">
                   {ai.result.checks.map((c) => (
                     <li key={c.name}>
                       <strong>{c.name}:</strong> {c.reason}
@@ -319,7 +321,7 @@ export default function EditarPlato() {
                   ))}
                 </ul>
               )}
-              <button type="button" onClick={undoCompletion} className="h-9 self-start rounded-full bg-white px-3.5 text-[13px] font-bold text-[#2448B8]">
+              <button type="button" onClick={undoCompletion} className="min-h-11 self-start rounded-full bg-note px-4 text-[14px] font-extrabold text-ok shadow-soft">
                 Deshacer
               </button>
             </div>
@@ -328,47 +330,46 @@ export default function EditarPlato() {
               type="button"
               onClick={() => void complete()}
               disabled={ai.busy}
-              className="flex min-h-14 items-center gap-3 rounded-[14px] border border-[#E2D8CA] px-3.5 py-2.5 text-left disabled:opacity-70"
+              className="flex min-h-16 items-center gap-2.5 rounded-note bg-note py-2 pr-3.5 pl-2.5 text-left shadow-note disabled:opacity-70"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-tint text-red">
-                <BulbIcon size={20} />
-              </span>
-              <span className="flex flex-1 flex-col gap-0.5">
-                <span className="text-[15px] font-semibold">{ai.busy ? 'Pensando la receta…' : 'Completar con IA'}</span>
-                <span className="text-[12.5px] text-ink-soft">Propone los pasos y lo que falte. Tú lo revisas.</span>
+              <Icon name="sugerencia" size={42} washColor="var(--color-wash-equilibrio)" className={ai.busy ? 'anim-pulse-soft' : ''} />
+              <span className="flex flex-1 flex-col">
+                <span className="text-[15px] font-extrabold">{ai.busy ? 'Pensando la receta…' : 'Completar con IA'}</span>
+                <span className="text-[12.5px] font-bold text-ink-soft">Pasos y lo que falte; tú lo revisas</span>
               </span>
             </button>
           )}
           {ai.error && (
-            <p role="alert" className="-mt-3 mb-0 rounded-[14px] bg-[#F8E1E1] px-3.5 py-2.5 text-sm text-[#A3132A]">
+            <p role="alert" className="-mt-2 mb-0 rounded-[14px] bg-tomato-tint px-3.5 py-2.5 text-[14px] font-bold text-tomato-ink">
               {ai.error}
             </p>
           )}
 
-          <section className="flex flex-col gap-1">
-            <div className="flex items-baseline justify-between">
-              <h2 className="m-0 text-[17px] font-bold">Ingredientes</h2>
-              <span className="text-[13px] font-semibold text-ink-soft">para {dish.servings_base}</span>
+          <section className="relative mt-1.5 flex flex-col rounded-note bg-note pt-[18px] pr-3 pb-3 pl-4 shadow-note">
+            <Washi width={64} rotate={3} right={28} className="-top-[10px] h-[22px]" />
+            <div className="flex items-baseline justify-between pr-1">
+              <h2 className="m-0 font-display text-[20px] font-semibold">Ingredientes</h2>
+              <span className="font-hand text-[20px] font-bold text-pencil">para {dish.servings_base}</span>
             </div>
-            <ul className="m-0 mt-1 list-none p-0">
+            <ul className="m-0 mt-1.5 mb-2.5 list-none p-0">
               {rows.map((r) => {
                 const ing = byId.get(r.ingredientId)
                 const label = ing?.name ?? '¿?'
                 const sub = ing?.is_basic ? 'Básico de casa' : [ing?.section, r.note].filter(Boolean).join(' · ')
                 const bad = invalid.has(r.ingredientId)
                 return (
-                  <li key={r.ingredientId} className="flex items-center gap-2 border-t border-[#EFE7DB] py-2">
-                    <div className="flex min-w-0 flex-1 flex-col gap-px">
-                      <span className="text-[15px] leading-[1.3] font-semibold">
+                  <li key={r.ingredientId} className="flex min-h-[60px] items-center gap-1.5 border-t-[1.5px] border-dashed border-rule py-1.5 first:border-t-0">
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-[15px] leading-[1.3] font-extrabold">
                         {label}
                         {ai.result?.added.includes(r.ingredientId) && (
-                          <span className="ml-1.5 rounded-md bg-[#E3E9F8] px-1.5 py-px align-middle text-[11px] font-bold text-[#2448B8]">nuevo</span>
+                          <span className="ml-1.5 font-hand text-[17px] font-bold text-ok">nuevo</span>
                         )}
                       </span>
-                      <span className="truncate text-xs text-ink-soft">{sub}</span>
+                      <span className="truncate text-[12.5px] font-bold text-ink-soft">{sub}</span>
                     </div>
                     {r.unit === null ? (
-                      <UnitSelect name={label} value={null} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-32 ${box} border-transparent bg-[#F3EDE4] text-[13px] text-[#4A3F37]`} />
+                      <UnitSelect name={label} value={null} onChange={(unit) => patchRow(r.ingredientId, { unit })} className="min-h-11 rounded-[12px] px-2 font-hand text-[19px] text-pencil" />
                     ) : (
                       <>
                         <input
@@ -377,9 +378,9 @@ export default function EditarPlato() {
                           inputMode="decimal"
                           value={r.qty}
                           onChange={(e) => patchRow(r.ingredientId, { qty: e.target.value })}
-                          className={`w-16 ${box} px-2 text-right text-[15px] font-bold text-ink outline-none focus:border-accent ${bad ? 'border-[#A3132A] bg-[#F8E1E1]' : ''}`}
+                          className={`min-h-11 w-[58px] rounded-[12px] border-[1.5px] border-chip-line bg-white px-1 text-center font-hand text-[21px] font-bold text-ink outline-none focus:border-tomato ${bad ? 'border-tomato bg-tomato-tint' : ''}`}
                         />
-                        <UnitSelect name={label} value={r.unit} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-14 ${box} bg-[#FBF4E4]`} />
+                        <UnitSelect name={label} value={r.unit} onChange={(unit) => patchRow(r.ingredientId, { unit })} className="min-h-11 min-w-12 rounded-[12px] bg-rail px-1.5 text-[13.5px] font-extrabold text-ink" />
                       </>
                     )}
                     <button
@@ -389,7 +390,7 @@ export default function EditarPlato() {
                         setRows((rs) => rs.filter((x) => x.ingredientId !== r.ingredientId))
                         setDirty(true)
                       }}
-                      className="flex h-11 w-9 shrink-0 items-center justify-center text-[#9A8E85]"
+                      className="flex h-11 w-10 shrink-0 items-center justify-center text-ink-faint"
                     >
                       <CloseIcon size={18} />
                     </button>
@@ -400,40 +401,32 @@ export default function EditarPlato() {
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="mt-1 flex min-h-12 items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-[#CFC5B8] text-sm font-bold text-accent"
+              className="mr-1 flex min-h-[46px] items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-ink-line text-[14px] font-extrabold text-pencil"
             >
               <PlusIcon size={16} />
               Ingrediente
             </button>
           </section>
 
-          <section className="flex flex-col gap-2">
-            <label htmlFor="pasos" className="text-[17px] font-bold">
-              Cómo se hace <span className="text-[13px] font-medium text-ink-soft">· opcional</span>
+          <section className="flex flex-col gap-1.5">
+            <label htmlFor="pasos" className="pl-1 font-display text-[17px] font-semibold text-ink">
+              Cómo se hace
             </label>
             <textarea
               id="pasos"
               ref={stepsRef}
-              rows={6}
+              rows={7}
               value={steps}
               onChange={(e) => edit(setSteps)(e.target.value)}
               placeholder={'Precalienta el horno a 200 °C.\nCorta las patatas…'}
-              className="resize-none rounded-[14px] border border-[#E2D8CA] px-3.5 py-3 text-[14.5px] leading-normal text-ink outline-none focus:border-accent"
+              className="ruled resize-none rounded-[16px] border-[1.5px] border-chip-line px-3.5 py-1.5 text-[15px] font-semibold text-ink outline-none focus:border-tomato"
             />
-            <span className="text-[12.5px] text-ink-soft">Un paso por línea; se numeran solos en la ficha.</span>
+            <span className="pl-1.5 font-hand text-[18px] font-bold text-pencil">un paso por línea</span>
           </section>
 
-          <label
-            className={`relative flex min-h-[52px] items-center gap-3 rounded-[14px] px-3.5 text-[14.5px] font-semibold ${
-              reviewed ? 'bg-[#E3E9F8] text-[#22562B]' : 'bg-[#FBF4E4] text-[#4A3F37]'
-            }`}
-          >
-            <span
-              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] ${
-                reviewed ? 'bg-[#2448B8] text-white' : 'border-2 border-[#CFC5B8] bg-surface'
-              }`}
-            >
-              {reviewed && <CheckIcon size={16} />}
+          <label className="relative flex min-h-[52px] items-center gap-2 rounded-note bg-note pr-3.5 pl-2 text-[15px] font-extrabold shadow-note has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tomato">
+            <span className="flex h-11 w-11 items-center justify-center">
+              <HandBox checked={reviewed} />
             </span>
             <input
               type="checkbox"
@@ -445,24 +438,24 @@ export default function EditarPlato() {
           </label>
 
           {error && (
-            <p role="alert" className="m-0 rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
+            <p role="alert" className="m-0 rounded-[14px] bg-tomato-tint p-3.5 text-[14px] font-bold text-tomato-ink">
               {error}
             </p>
           )}
 
-          <div className="mt-auto flex flex-col gap-2">
-            <button type="submit" disabled={busy} className="h-[54px] rounded-2xl bg-accent text-base font-bold text-white disabled:opacity-60">
+          <div className="mt-auto flex flex-col gap-2.5">
+            <PrimaryButton type="submit" disabled={busy} className="min-h-12 text-[15px]">
               {busy ? 'Guardando…' : 'Guardar'}
-            </button>
+            </PrimaryButton>
             {next && (
               <button
                 type="button"
                 onClick={() => void saveAndNext()}
                 disabled={busy}
-                className="flex min-h-12 flex-col items-center justify-center rounded-2xl border border-[#E2D8CA] px-3 py-1.5 text-[14.5px] font-bold text-ink disabled:opacity-60"
+                className={`${secondaryButtonClass} flex-col gap-0 py-1.5 disabled:opacity-60`}
               >
                 Guardar y siguiente pendiente
-                <span className="max-w-full truncate text-[12px] font-medium text-ink-soft">{next.name}</span>
+                <span className="max-w-full truncate text-[12.5px] font-bold text-ink-soft">{next.name}</span>
               </button>
             )}
           </div>
