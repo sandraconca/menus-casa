@@ -242,7 +242,13 @@ export function ExtraSheet({ extra, product, onRemove, onSection, onPickProduct,
   )
 }
 
-export function AddChoiceSheet({ onSearch, onText, onClose }: { onSearch: () => void; onText: () => void; onClose: () => void }) {
+export function AddChoiceSheet({ onSearch, onText, onMenu, onFavorites, onClose }: {
+  onSearch: () => void
+  onText: () => void
+  onMenu: () => void
+  onFavorites: () => void
+  onClose: () => void
+}) {
   return (
     <Sheet label="Añadir a la lista" title="Añadir a la lista" onClose={onClose}>
       <div className="flex flex-col gap-2.5">
@@ -266,6 +272,28 @@ export function AddChoiceSheet({ onSearch, onText, onClose }: { onSearch: () => 
           <span className="flex flex-1 flex-col">
             <span className="text-[15.5px] font-extrabold">Añadir texto libre</span>
             <span className="font-hand text-[18px] leading-none font-bold text-pencil">lo que no está en el catálogo</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onMenu}
+          className="flex min-h-[68px] items-center gap-3 rounded-note bg-note pr-4 pl-3 text-left shadow-note"
+        >
+          <Icon name="semana" size={44} />
+          <span className="flex flex-1 flex-col">
+            <span className="text-[15.5px] font-extrabold">Desde el menú</span>
+            <span className="font-hand text-[18px] leading-none font-bold text-pencil">ingredientes de los platos</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onFavorites}
+          className="flex min-h-[68px] items-center gap-3 rounded-note bg-note pr-4 pl-3 text-left shadow-note"
+        >
+          <Icon name="historial" size={44} />
+          <span className="flex flex-1 flex-col">
+            <span className="text-[15.5px] font-extrabold">Habituales</span>
+            <span className="font-hand text-[18px] leading-none font-bold text-pencil">lo que soléis comprar</span>
           </span>
         </button>
       </div>

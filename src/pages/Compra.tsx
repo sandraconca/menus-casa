@@ -46,7 +46,6 @@ export default function Compra() {
   const [picking, setPicking] = useState<{ mode: 'new' } | { mode: 'associate'; item: PurchaseItem } | null>(null)
   const [adding, setAdding] = useState<'choice' | 'text' | null>(null)
   const [suggestOpen, setSuggestOpen] = useState(false)
-  const [legacyOpen, setLegacyOpen] = useState(false)
   const [favoritesOpen, setFavoritesOpen] = useState(false)
   const [finishOpen, setFinishOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -123,26 +122,30 @@ export default function Compra() {
         </div>
       )}
 
-      <div className="mx-4 mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setSuggestOpen(true)} className={`${secondaryButtonClass} px-2 text-[13.5px]`}>
-          Desde el menú
-        </button>
-        <button type="button" onClick={() => setFavoritesOpen(true)} className={`${secondaryButtonClass} px-2 text-[13.5px]`}>
-          Habituales
-        </button>
-        <button type="button" onClick={() => setLegacyOpen(true)} className={`${secondaryButtonClass} col-span-2 text-[13.5px]`}>
-          Traer pendientes de una semana
-        </button>
+      <div className="mx-4 mt-3 flex">
         <button
           type="button"
           onClick={() => setMercadonaOpen(true)}
           disabled={pending.length === 0}
-          className={`${secondaryButtonClass} col-span-2 pl-2.5 text-tomato disabled:opacity-50`}
+          className={`${secondaryButtonClass} flex-1 pl-2.5 text-tomato disabled:opacity-50`}
         >
           <Icon name="compra" size={30} />
           Enviar a Mercadona
         </button>
       </div>
+
+      {(pending.length > 0 || inCart.length > 0) && (
+        <div className="mx-4 mt-3 -mb-2 flex justify-end">
+          <button
+            type="button"
+            disabled={list.saving}
+            onClick={() => void (pending.length > 0 ? list.setManyStatus(pending, 'cart') : list.setManyStatus(inCart, 'pending'))}
+            className="min-h-11 px-2 text-[14px] font-extrabold text-tomato disabled:opacity-50"
+          >
+            {pending.length > 0 ? 'Seleccionar todo' : 'Quitar selección'}
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-4 px-4 pt-5">
         {sections.map(({ section, items }) => {
@@ -250,6 +253,14 @@ export default function Compra() {
             setPicking({ mode: 'new' })
           }}
           onText={() => setAdding('text')}
+          onMenu={() => {
+            setAdding(null)
+            setSuggestOpen(true)
+          }}
+          onFavorites={() => {
+            setAdding(null)
+            setFavoritesOpen(true)
+          }}
           onClose={() => setAdding(null)}
         />
       )}
@@ -261,17 +272,6 @@ export default function Compra() {
           load={list.suggestionsFor}
           onAdd={list.addSuggestions}
           onClose={() => setSuggestOpen(false)}
-        />
-      )}
-
-      {legacyOpen && (
-        <SuggestSheet
-          currentWeek={mondayOf(new Date().toISOString().slice(0, 10))}
-          load={list.weeklyPendingFor}
-          onAdd={list.addSuggestions}
-          title="Traer pendientes"
-          subtitle="elige una semana"
-          onClose={() => setLegacyOpen(false)}
         />
       )}
 

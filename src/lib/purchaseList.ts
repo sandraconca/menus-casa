@@ -116,6 +116,16 @@ export async function setItemStatus(itemId: string, status: PurchaseItemStatus):
   if (error) fail('guardar el estado', error)
 }
 
+/** Cambia de golpe el estado de varios artículos (Seleccionar todo / Quitar selección). */
+export async function setItemsStatus(itemIds: string[], status: PurchaseItemStatus): Promise<void> {
+  if (itemIds.length === 0) return
+  const { error } = await supabase
+    .from('purchase_list_items')
+    .update({ status, updated_at: new Date().toISOString() })
+    .in('id', itemIds)
+  if (error) fail('guardar el estado', error)
+}
+
 export async function removePurchaseItem(itemId: string): Promise<void> {
   const { error } = await supabase.from('purchase_list_items').delete().eq('id', itemId)
   if (error) fail('quitar el artículo', error)

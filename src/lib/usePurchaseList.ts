@@ -24,6 +24,7 @@ import {
   savePurchaseFavorite,
   setItemProduct,
   setItemStatus,
+  setItemsStatus,
   textKey,
   type PurchaseHistory,
   type PurchaseItem,
@@ -146,6 +147,11 @@ export function usePurchaseList() {
 
   const setStatus = useCallback(
     (item: PurchaseItem, status: PurchaseItem['status']) => run(async () => setItemStatus(item.id, status)),
+    [run],
+  )
+
+  const setManyStatus = useCallback(
+    (items: PurchaseItem[], status: PurchaseItem['status']) => run(async () => setItemsStatus(items.map((i) => i.id), status)),
     [run],
   )
 
@@ -353,6 +359,7 @@ export function usePurchaseList() {
     suggestionsFor,
     addSuggestions,
     weeklyPendingFor,
+    setManyStatus,
     addHistoryItems,
     finish,
     reload: load,
