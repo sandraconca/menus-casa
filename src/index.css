@@ -19,7 +19,7 @@
   --color-paper-dot: #e9dcc6;
   --color-note: #fffdf8;
   --color-ink: #3a2a21;
-  --color-pencil: #8a6a55;
+  --color-pencil: #876752;
   --color-ink-soft: #7a6656;
   --color-ink-line: #b5a38f;
   --color-ink-faint: #8c7b6e;
@@ -40,7 +40,7 @@
   --color-notice: #fff3c4;
   --color-notice-ink: #6a5212;
   --color-notice-dot: #d9b44a;
-  --color-ok: #3e7a4e;
+  --color-ok: #3a744a;
   --color-ok-tint: #e2f1df;
   /* «por revisar» escrito a mano */
   --color-pending: #a2611a;
@@ -62,6 +62,7 @@
   --shadow-soft: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07);
   --shadow-tomato: 0 3px 0 #9a2c1f;
   --shadow-pop: 0 10px 30px rgba(58, 42, 33, 0.18), 0 1px 2px rgba(90, 60, 30, 0.08);
+  --shadow-knob: 0 1px 2px rgba(58, 42, 33, 0.25);
   --radius-note: 20px;
   --radius-sheet: 28px;
 
@@ -112,49 +113,6 @@
   --color-tag-verdura-ink: #2c5c49;
   --color-tag-queso-ink: #4a3f7a;
   --color-tag-otro-ink: #5a4a3f;
-
-  /* Nombres anteriores, mientras se pasan las pantallas (se quitan en el repaso final) */
-  --color-bg: var(--color-paper);
-  --color-bg-home: var(--color-paper);
-  --color-surface: var(--color-note);
-  --color-card: var(--color-note);
-  --color-line-home: var(--color-rule);
-  --color-hairline: var(--color-rule);
-  --color-accent: var(--color-tomato);
-  --color-red: var(--color-tomato);
-  --color-red-tint: var(--color-tomato-tint);
-  --color-blue: var(--color-tomato);
-  --color-blue-tint: var(--color-tomato-tint);
-  --color-yellow: var(--color-notice-dot);
-  --color-yellow-tint: var(--color-notice);
-  --color-yellow-ink: var(--color-notice-ink);
-  --color-ink-muted: var(--color-pencil);
-  --color-icon-ink: var(--color-ink);
-  --color-secondary-ink: var(--color-chip-ink);
-  --color-forest: var(--color-tomato);
-  --color-forest-soft: var(--color-ink-soft);
-  --shadow-card: var(--shadow-note);
-  --shadow-card-lg: var(--shadow-note-lg);
-  --radius-card: var(--radius-note);
-  --radius-row: 16px;
-  --color-tag-pescado: var(--color-wash-pescado);
-  --color-tag-carne: var(--color-wash-carne);
-  --color-tag-embutido: var(--color-wash-embutido);
-  --color-tag-ave: var(--color-wash-ave);
-  --color-tag-huevo: var(--color-wash-huevo);
-  --color-tag-legumbre: var(--color-wash-legumbre);
-  --color-tag-verdura: var(--color-wash-verdura);
-  --color-tag-queso: var(--color-wash-queso);
-  --color-tag-otro: var(--color-wash-otro);
-  --color-cat-pescado: var(--color-wash-pescado);
-  --color-cat-ave: var(--color-wash-ave);
-  --color-cat-carne: var(--color-wash-carne);
-  --color-cat-embutido: var(--color-wash-embutido);
-  --color-cat-huevo: var(--color-wash-huevo);
-  --color-cat-legumbre: var(--color-wash-legumbre);
-  --color-cat-verdura: var(--color-wash-verdura);
-  --color-cat-queso: var(--color-wash-queso);
-  --color-cat-otro: var(--color-wash-otro);
 }
 
 html,

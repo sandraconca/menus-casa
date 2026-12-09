@@ -172,7 +172,7 @@ function ChipList({
             </button>
           </span>
         ))}
-        {items.length === 0 && !adding && <span className="px-1.5 font-hand text-[19px] font-bold text-ink-faint">ninguna apuntada</span>}
+        {items.length === 0 && !adding && <span className="px-1.5 font-hand text-[19px] font-bold text-ink-soft">ninguna apuntada</span>}
         {adding ? (
           <input
             autoFocus

@@ -71,7 +71,7 @@ export default function Sheet({ label, title, subtitle, icon, onClose, children,
             {subtitle && <span className="font-hand text-[22px] leading-[1.05] font-semibold text-pencil">{subtitle}</span>}
             <h1 className="m-0 font-display text-[30px] leading-[1.15] font-semibold text-tomato">{title}</h1>
           </div>
-          <button onClick={onClose} aria-label="Cerrar" className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-soft">
+          <button onClick={onClose} aria-label="Cerrar" className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pencil">
             <CloseIcon size={22} />
           </button>
         </div>

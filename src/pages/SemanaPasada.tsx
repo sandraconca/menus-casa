@@ -69,7 +69,7 @@ export default function SemanaPasada() {
                               <CategoryTag protein={dish.protein} vegLevel={dish.veg_level} small />
                             </span>
                           ) : (
-                            <span className="font-hand text-[20px] font-bold text-ink-faint">{s.status === 'fuera' ? 'comemos fuera' : 'libre'}</span>
+                            <span className="font-hand text-[20px] font-bold text-ink-soft">{s.status === 'fuera' ? 'comemos fuera' : 'libre'}</span>
                           )}
                         </div>
                       )

@@ -16,7 +16,7 @@ function Frame({ url, alt, size, eager }: Omit<Props, 'url'> & { url: string | n
   const [state, setState] = useState<'loading' | 'ok' | 'error'>(url ? 'loading' : 'error')
   return (
     <span
-      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rule bg-white"
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[1.5px] border-rule bg-white"
       style={{ width: size, height: size }}
     >
       {url && state !== 'error' && (

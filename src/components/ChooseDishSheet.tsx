@@ -86,7 +86,7 @@ export default function ChooseDishSheet({
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft"
+            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-pencil"
           >
             <CloseIcon size={22} />
           </button>

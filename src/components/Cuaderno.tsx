@@ -21,12 +21,12 @@ export function ScreenTitle({
   className?: string
 }) {
   return (
-    <header className={`paper sticky top-0 z-20 flex items-end justify-between gap-3 px-5 pt-[max(18px,env(safe-area-inset-top))] pb-2 ${className}`}>
-      <div className="flex min-w-0 flex-col">
-        {kicker && <span className="truncate font-hand text-[22px] leading-[1.05] font-semibold text-pencil">{kicker}</span>}
-        <h1 className="m-0 font-display text-[34px] leading-[1.15] font-semibold text-tomato">{title}</h1>
+    <header className={`paper sticky top-0 z-20 flex flex-col px-5 pt-[max(18px,env(safe-area-inset-top))] pb-2 ${className}`}>
+      {kicker && <span className="truncate font-hand text-[22px] leading-[1.05] font-semibold text-pencil">{kicker}</span>}
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="m-0 min-w-0 truncate font-display text-[34px] leading-[1.15] font-semibold text-tomato">{title}</h1>
+        {right && <div className="shrink-0">{right}</div>}
       </div>
-      {right && <div className="shrink-0 pb-1">{right}</div>}
     </header>
   )
 }
@@ -244,7 +244,7 @@ export function SwitchTrack({ on }: { on: boolean }) {
         on ? 'justify-end border-tomato bg-progress' : 'justify-start border-switch-line bg-switch-off'
       }`}
     >
-      <span className="block h-5 w-5 rounded-full bg-note shadow-[0_1px_2px_rgba(58,42,33,0.25)]" />
+      <span className="block h-5 w-5 rounded-full bg-note shadow-knob" />
     </span>
   )
 }

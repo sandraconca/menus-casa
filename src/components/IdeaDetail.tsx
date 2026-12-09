@@ -43,7 +43,7 @@ const PROTEIN_TEXT: Record<Protein, string> = {
 
 type Row = { name: string; qty: string; unit: Unit | null; known: boolean }
 
-const label = 'mx-5 mt-[18px] mb-1.5 text-[12.5px] font-bold tracking-[0.9px] text-ink-soft uppercase'
+const label = 'mx-5 mt-[18px] mb-2 font-display text-[18px] font-semibold text-ink'
 const box = 'mx-4 list-none rounded-note bg-note p-0 pl-3.5 shadow-note'
 
 type Props = {

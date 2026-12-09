@@ -26,7 +26,7 @@ export default function RequireAuth() {
         <button
           type="button"
           onClick={() => void signOut()}
-          className="mt-4 h-11 rounded-xl bg-ink px-4 text-sm font-semibold text-white"
+          className="mt-4 min-h-11 rounded-full border-[1.5px] border-chip-line px-4 text-[14px] font-extrabold text-chip-ink"
         >
           Cerrar sesión
         </button>
@@ -39,8 +39,8 @@ export default function RequireAuth() {
 export function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh items-center justify-center p-4">
-      <div className="flex max-w-sm flex-col rounded-[22px] bg-note p-5 text-sm leading-relaxed text-ink-soft">
-        <h1 className="m-0 mb-2 text-lg font-bold text-ink">{title}</h1>
+      <div className="flex max-w-sm flex-col rounded-note bg-note p-5 text-[14.5px] leading-relaxed font-semibold text-ink-soft shadow-note-lg">
+        <h1 className="m-0 mb-2 font-display text-[22px] font-semibold text-tomato">{title}</h1>
         {children}
       </div>
     </div>

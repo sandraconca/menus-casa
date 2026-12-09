@@ -81,7 +81,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
         <Washi width={80} rotate={-2} className="-top-[10px] h-[22px]" />
         <div className="flex items-center justify-between">
           <h1 className="m-0 px-1 font-display text-[30px] leading-[1.15] font-semibold text-tomato">Añadir ingrediente</h1>
-          <button onClick={onClose} aria-label="Cerrar" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft">
+          <button onClick={onClose} aria-label="Cerrar" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-pencil">
             <CloseIcon size={22} />
           </button>
         </div>
