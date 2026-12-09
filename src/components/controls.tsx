@@ -1,5 +1,7 @@
 // Controles de formulario del cuaderno: control segmentado, chips, etiquetas y campos.
 import type { ReactNode } from 'react'
+import { InfoButton } from './Cuaderno'
+import Icon, { type IconName } from './Icon'
 import { CheckIcon } from './icons'
 
 type Option<T> = { value: T; label: string }
@@ -45,36 +47,48 @@ export const chipClass = (on: boolean) =>
     on ? 'border-tomato bg-tomato-tint text-tomato-ink' : 'border-chip-line bg-note text-chip-ink'
   }`
 
-/** Chip de opción (con ✓ al elegirlo). */
-export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+/** Chip de opción (con ✓ al elegirlo, o con su icono de 30 px si lo tiene). */
+export function Chip({ on, onClick, icon, children }: { on: boolean; onClick: () => void; icon?: IconName; children: ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={chipClass(on)}
+      className={`${chipClass(on)} ${icon ? 'pl-1.5' : ''}`}
     >
-      {on && <CheckIcon size={16} />}
+      {icon ? <Icon name={icon} size={30} wash={on} /> : on && <CheckIcon size={16} />}
       {children}
     </button>
   )
 }
 
-export function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: ReactNode }) {
-  const cls = 'font-display text-[15px] font-semibold text-ink'
+/** Campo con etiqueta Fredoka; la explicación, si la hay, va detrás de un botón (i). */
+export function Field({ label, htmlFor, info, children }: { label: string; htmlFor?: string; info?: ReactNode; children: ReactNode }) {
+  const cls = 'pl-1 font-display text-[17px] font-semibold text-ink'
+  const infoButton = info && (
+    <InfoButton label={`Más sobre ${label.toLowerCase()}`} title={label} className="-my-2.5">
+      {info}
+    </InfoButton>
+  )
   if (htmlFor) {
     return (
-      <div className="flex flex-col gap-2">
-        <label htmlFor={htmlFor} className={cls}>
-          {label}
-        </label>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <label htmlFor={htmlFor} className={cls}>
+            {label}
+          </label>
+          {infoButton}
+        </div>
         {children}
       </div>
     )
   }
   return (
     <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-      <legend className={`mb-2 p-0 ${cls}`}>{label}</legend>
+      <legend className={`mb-2 flex w-full items-center justify-between p-0 ${cls}`}>
+        {label}
+        {infoButton}
+      </legend>
       {children}
     </fieldset>
   )

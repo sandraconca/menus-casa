@@ -23,7 +23,7 @@ export function ScreenTitle({
   return (
     <header className={`paper sticky top-0 z-20 flex items-end justify-between gap-3 px-5 pt-[max(18px,env(safe-area-inset-top))] pb-2 ${className}`}>
       <div className="flex min-w-0 flex-col">
-        {kicker && <span className="font-hand text-[22px] leading-[1.05] font-semibold text-pencil">{kicker}</span>}
+        {kicker && <span className="truncate font-hand text-[22px] leading-[1.05] font-semibold text-pencil">{kicker}</span>}
         <h1 className="m-0 font-display text-[34px] leading-[1.15] font-semibold text-tomato">{title}</h1>
       </div>
       {right && <div className="shrink-0 pb-1">{right}</div>}

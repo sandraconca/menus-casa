@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import CategoryTag from '../components/CategoryTag'
-import { BulbIcon, ChevronRightIcon, LinkIcon, PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
-import { ScreenTitle } from '../components/Cuaderno'
+import { PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
+import { ScreenTitle, Washi, primaryButtonClass } from '../components/Cuaderno'
+import { chipClass } from '../components/controls'
+import Icon from '../components/Icon'
 import { useHouseholdId } from '../lib/auth'
 import {
   CARB_LABEL,
   CATEGORIES,
-  CATEGORY_CLASS,
   CATEGORY_LABEL,
   ROLE_LABEL,
   SLOT_FIT_LABEL,
@@ -67,53 +67,44 @@ export default function Platos() {
         title="Platos"
         kicker={
           dishes
-            ? `${active.length} platos · ${counts.comida} comidas · ${counts.cena} cenas${counts.ambas > 0 ? ` · ${counts.ambas} las dos` : ''}`
+            ? `${active.length} platos: ${counts.comida} comidas y ${counts.cena} cenas${counts.ambas > 0 ? ` (+${counts.ambas})` : ''}`
             : undefined
         }
         right={
-          <Link to="/platos/nuevo" className="flex h-10 items-center gap-1.5 rounded-full bg-tomato shadow-tomato px-4 text-[13px] font-extrabold text-white">
+          <Link to="/platos/nuevo" className={`${primaryButtonClass} pr-4 pl-3`}>
             <PlusIcon size={16} />
             Añadir
           </Link>
         }
       />
 
-      <div className="mx-4 flex h-12 items-center gap-2.5 rounded-full bg-note px-4 text-ink-soft shadow-note">
-        <SearchIcon size={18} className="shrink-0" />
+      <label className="mx-4 mt-2 flex min-h-[50px] items-center gap-2.5 rounded-[14px] border-[1.5px] border-chip-line bg-white px-3.5 text-pencil focus-within:border-tomato">
+        <SearchIcon size={20} className="shrink-0" />
         <input
           type="search"
           aria-label="Buscar plato"
           placeholder="Buscar plato"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
+          className="min-w-0 flex-1 bg-transparent text-base font-semibold text-ink outline-none placeholder:text-ink-soft"
         />
-      </div>
+      </label>
 
-      <div className="mx-4 mt-3 rounded-2xl bg-note pl-3.5 shadow-note">
-        <Link to="/platos/ideas" className="flex items-center gap-3 py-3 pr-3 active:opacity-80">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tomato-tint text-tomato">
-            <BulbIcon size={22} />
-          </span>
-          <span className="flex-1 text-[15px] font-semibold">Ideas con IA</span>
-          <ChevronRightIcon size={16} className="text-ink-soft" />
+      <div className="mx-4 mt-3 grid grid-cols-2 gap-2.5">
+        <Link to="/platos/ideas" className="flex min-h-[60px] items-center gap-2 rounded-note bg-note py-2 pr-2 pl-2.5 shadow-note active:opacity-80">
+          <Icon name="sugerencia" size={38} washColor="var(--color-wash-equilibrio)" />
+          <span className="flex-1 font-display text-[15px] leading-tight font-semibold">Ideas con IA</span>
         </Link>
-        <Link to="/platos/importar-receta" className="flex items-center gap-3 border-t border-rule py-3 pr-3 active:opacity-80">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ok-tint text-ok">
-            <LinkIcon size={21} />
-          </span>
-          <span className="flex flex-1 flex-col">
-            <span className="text-[15px] font-semibold">Importar receta</span>
-            <span className="text-[12.5px] text-ink-soft">De TikTok, una web o un texto</span>
-          </span>
-          <ChevronRightIcon size={16} className="text-ink-soft" />
+        <Link to="/platos/importar-receta" className="flex min-h-[60px] items-center gap-2 rounded-note bg-note py-2 pr-2 pl-2.5 shadow-note active:opacity-80">
+          <Icon name="nuevo" size={38} />
+          <span className="flex-1 font-display text-[15px] leading-tight font-semibold">Importar receta</span>
         </Link>
       </div>
 
       <div
         role="group"
         aria-label="Filtros"
-        className="mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-3 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <FilterChip
           on={!slot && !category && !pending && !fromAi}
@@ -123,8 +114,6 @@ export default function Platos() {
             setPending(false)
             setFromAi(false)
           }}
-          className="border border-chip-line bg-note text-ink"
-          onClassName="bg-ink text-white"
         >
           Todos
         </FilterChip>
@@ -133,8 +122,6 @@ export default function Platos() {
             key={s}
             on={slot === s}
             onClick={() => setSlot(slot === s ? null : s)}
-            className="border border-chip-line bg-note text-ink"
-            onClassName="bg-ink text-white"
           >
             {s === 'comida' ? 'Comidas' : 'Cenas'}
           </FilterChip>
@@ -143,22 +130,18 @@ export default function Platos() {
           <FilterChip
             on={fromAi}
             onClick={() => setFromAi(!fromAi)}
-            className="flex items-center gap-1 border border-chip-line bg-note text-ink"
-            onClassName="flex items-center gap-1 bg-ink text-white"
           >
             Nuevos de la IA
-            <span className="rounded-lg bg-tomato-tint px-1.5 text-[12.5px] text-tomato">{aiCount}</span>
+            <span className="font-hand text-[18px] leading-none font-bold text-tomato">{aiCount}</span>
           </FilterChip>
         )}
         {pendingCount > 0 && (
           <FilterChip
             on={pending}
             onClick={() => setPending(!pending)}
-            className="flex items-center gap-1.5 bg-notice font-bold text-notice-ink"
-            onClassName="flex items-center gap-1.5 bg-notice font-bold text-notice-ink ring-[1.5px] ring-current ring-inset"
           >
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-notice-dot" />
-            {`Pendientes · ${pendingCount}`}
+            Por revisar
+            <span className="font-hand text-[18px] leading-none font-bold text-pending">{pendingCount}</span>
           </FilterChip>
         )}
         {CATEGORIES.map((c) => (
@@ -166,15 +149,14 @@ export default function Platos() {
             key={c}
             on={category === c}
             onClick={() => setCategory(category === c ? null : c)}
-            className={CATEGORY_CLASS[c]}
-            onClassName={`${CATEGORY_CLASS[c]} ring-[1.5px] ring-current ring-inset`}
+            icon={c}
           >
             {CATEGORY_LABEL[c]}
           </FilterChip>
         ))}
       </div>
 
-      {error && <p className="mx-4 mt-4 text-sm font-semibold text-tomato-ink">{error}</p>}
+      {error && <p role="alert" className="mx-4 mt-4 rounded-[14px] bg-tomato-tint px-3.5 py-2.5 text-[13.5px] font-bold text-tomato-ink">{error}</p>}
 
       {dishes && dishes.length === 0 && <EmptyState />}
 
@@ -183,7 +165,7 @@ export default function Platos() {
           {visible.length > 0 ? (
             <DishList dishes={visible} />
           ) : (
-            <p className="mx-4 mt-4 text-sm text-ink-soft">
+            <p className="mx-4 mt-4 text-center text-[15px] font-bold text-ink-soft">
               {filtered ? 'Ningún plato coincide con la búsqueda.' : 'No hay platos activos.'}
             </p>
           )}
@@ -195,7 +177,7 @@ export default function Platos() {
           <button
             type="button"
             onClick={() => setShowInactive(!showInactive)}
-            className="min-h-11 text-sm font-semibold text-ink-soft"
+            className="min-h-11 text-[14px] font-extrabold text-ink-soft"
           >
             {showInactive ? 'Ocultar desactivados' : `Ver desactivados (${inactive.length})`}
           </button>
@@ -206,7 +188,7 @@ export default function Platos() {
       {dishes && dishes.length > 0 && (
         <Link
           to="/platos/importar"
-          className="mx-4 mt-2 flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-soft"
+          className="mx-4 mt-2 flex min-h-11 items-center gap-2 text-[14px] font-extrabold text-ink-soft"
         >
           <UploadIcon size={16} />
           Importar desde CSV
@@ -219,23 +201,17 @@ export default function Platos() {
 function FilterChip({
   on,
   onClick,
-  className,
-  onClassName,
+  icon,
   children,
 }: {
   on: boolean
   onClick: () => void
-  className: string
-  onClassName: string
+  icon?: Category
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={`h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold ${on ? onClassName : className}`}
-    >
+    <button type="button" aria-pressed={on} onClick={onClick} className={`${chipClass(on)} shrink-0 whitespace-nowrap ${icon ? 'pl-1.5' : ''}`}>
+      {icon && <Icon name={icon} size={26} wash={false} />}
       {children}
     </button>
   )
@@ -243,37 +219,25 @@ function FilterChip({
 
 function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }) {
   return (
-    <ul
-      className={`m-0 mt-3.5 list-none overflow-hidden rounded-[16px] bg-note px-3.5 shadow-note ${
-        muted ? 'opacity-60' : 'mx-4'
-      }`}
-    >
-      {dishes.map((d) => {
-        return (
-          <li key={d.id} className="border-t border-rule first:border-t-0">
-            <Link to={`/platos/${d.id}`} className="flex min-h-[60px] items-center gap-2.5 py-2.5">
-              <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <span className="flex items-center gap-[7px] text-[15px] leading-[1.3] font-semibold">
-                  {d.ingredients_status === 'pendiente' && (
-                    <span role="img" aria-label="Receta pendiente" className="h-2 w-2 shrink-0 rounded-full bg-notice-dot" />
-                  )}
-                  {d.name}
-                </span>
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-soft">
-                  {isNewFromAi(d) && <span className="font-semibold text-tomato">Nuevo</span>}
-                  {SLOT_FIT_LABEL[d.slot_fit]} · {CARB_LABEL[d.carb]}
-                  {d.role === 'acompanamiento' && (
-                    <span className="inline-flex h-5 items-center rounded-full border border-chip-line px-2 text-[12.5px] font-semibold text-ink-soft">
-                      {ROLE_LABEL.acompanamiento}
-                    </span>
-                  )}
-                </span>
-              </div>
-              <CategoryTag protein={d.protein} vegLevel={d.veg_level} />
-            </Link>
-          </li>
-        )
-      })}
+    <ul className={`m-0 mt-3 list-none overflow-hidden rounded-note bg-note p-0 shadow-note ${muted ? 'opacity-60' : 'mx-4'}`}>
+      {dishes.map((d) => (
+        <li key={d.id} className="border-t-[1.5px] border-dashed border-rule first:border-t-0">
+          <Link to={`/platos/${d.id}`} className="flex min-h-[62px] items-center gap-2.5 py-2 pr-3.5 pl-2.5">
+            <Icon name={dishCategory(d.protein, d.veg_level)} size={40} />
+            <div className="flex min-w-0 flex-1 flex-col gap-px">
+              <span className="text-[15px] leading-[1.25] font-extrabold">{d.name}</span>
+              <span className="flex flex-wrap items-baseline gap-x-2 text-[12.5px] font-bold text-ink-soft">
+                {SLOT_FIT_LABEL[d.slot_fit]} · {CARB_LABEL[d.carb]}
+                {d.role === 'acompanamiento' && ` · ${ROLE_LABEL.acompanamiento}`}
+                {isNewFromAi(d) && <span className="font-hand text-[16px] font-bold text-tomato">nuevo</span>}
+                {d.ingredients_status === 'pendiente' && (
+                  <span className="font-hand text-[16px] font-bold text-pending">por revisar</span>
+                )}
+              </span>
+            </div>
+          </Link>
+        </li>
+      ))}
     </ul>
   )
 }
@@ -285,15 +249,11 @@ function isNewFromAi(d: Dish) {
 
 function EmptyState() {
   return (
-    <div className="mx-4 mt-4 flex flex-col items-start gap-3 rounded-[22px] bg-note p-5">
-      <h2 className="m-0 text-[17px] font-bold">Todavía no hay platos</h2>
-      <p className="m-0 text-sm leading-relaxed text-ink-soft">
-        Importa la lista de platos desde un archivo CSV (por ejemplo, datos/platos.csv) o añádelos uno a uno.
-      </p>
-      <Link
-        to="/platos/importar"
-        className="flex h-12 items-center gap-2 rounded-2xl bg-tomato px-5 text-[15px] font-bold text-white"
-      >
+    <div className="relative mx-4 mt-5 flex flex-col items-center gap-3 rounded-note bg-note px-5 pt-7 pb-6 text-center shadow-note">
+      <Washi />
+      <Icon name="platos" size={64} />
+      <h2 className="m-0 font-display text-[20px] font-semibold">Todavía no hay platos</h2>
+      <Link to="/platos/importar" className={primaryButtonClass}>
         <UploadIcon size={18} />
         Importar desde CSV
       </Link>

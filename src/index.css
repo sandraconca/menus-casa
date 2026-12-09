@@ -42,6 +42,8 @@
   --color-notice-dot: #d9b44a;
   --color-ok: #3e7a4e;
   --color-ok-tint: #e2f1df;
+  /* «por revisar» escrito a mano */
+  --color-pending: #a2611a;
 
   /* Chips y control segmentado */
   --color-chip-line: #e2d4be;
