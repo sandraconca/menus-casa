@@ -8,13 +8,14 @@ import ProductPicker from '../components/ProductPicker'
 import { AddChoiceSheet, AddExtraSheet } from '../components/ShoppingSheets'
 import Sheet from '../components/Sheet'
 import { InfoButton, PrimaryButton, RoundCheck, checkedTextClass, secondaryButtonClass } from '../components/Cuaderno'
-import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from '../components/icons'
+import { ChevronDownIcon, ChevronRightIcon, ClipboardIcon, PlusIcon } from '../components/icons'
 import { SECTIONS, type Section } from '../lib/recipes'
 import { euro } from '../mercadona/format'
 import { sectionForCategory } from '../shopping/extras'
 import { mondayOf, weekRange } from '../lib/week'
 import { usePurchaseList, type MenuSuggestion } from '../lib/usePurchaseList'
 import type { PurchaseItem } from '../lib/purchaseList'
+import { listAsText } from '../shopping/list-text'
 
 const STYLE: Record<Section, { icon: IconName; wash: string }> = {
   'Fruta y verdura': { icon: 'verdura', wash: 'var(--color-wash-verdura)' },
@@ -39,6 +40,24 @@ function storedClosed(): Set<Section> {
   return new Set()
 }
 
+/** Copia al portapapeles; si el navegador no deja, abre el menú de compartir del móvil. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    try {
+      if (navigator.share) {
+        await navigator.share({ text })
+        return true
+      }
+    } catch {
+      // Cancelado o no disponible.
+    }
+    return false
+  }
+}
+
 export default function Compra() {
   const list = usePurchaseList()
   const [closed, setClosed] = useState<Set<Section>>(storedClosed)
@@ -50,6 +69,7 @@ export default function Compra() {
   const [finishOpen, setFinishOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [mercadonaOpen, setMercadonaOpen] = useState(false)
+  const [copied, setCopied] = useState<'ok' | 'fail' | null>(null)
 
   useEffect(() => {
     try {
@@ -122,15 +142,31 @@ export default function Compra() {
         </div>
       )}
 
-      <div className="mx-4 mt-3 flex">
+      <div className="mx-4 mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => setMercadonaOpen(true)}
           disabled={pending.length === 0}
-          className={`${secondaryButtonClass} flex-1 pl-2.5 text-tomato disabled:opacity-50`}
+          className={`${secondaryButtonClass} px-2 text-[13.5px] text-tomato disabled:opacity-50`}
         >
-          <Icon name="compra" size={30} />
-          Enviar a Mercadona
+          <Icon name="compra" size={28} />
+          A Mercadona
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            const text = listAsText(
+              list.items.map((i) => ({ ...i, productName: i.product_id ? list.products.get(i.product_id)?.name : null })),
+              new Date(),
+            )
+            setCopied((await copyText(text)) ? 'ok' : 'fail')
+            setTimeout(() => setCopied(null), 2500)
+          }}
+          disabled={pending.length === 0}
+          className={`${secondaryButtonClass} px-2 text-[13.5px] disabled:opacity-50`}
+        >
+          <ClipboardIcon size={18} />
+          <span aria-live="polite">{copied === 'ok' ? '¡Copiada!' : copied === 'fail' ? 'No se pudo' : 'Copiar lista'}</span>
         </button>
       </div>
 
