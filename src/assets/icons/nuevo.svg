@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <path class="wash" d="M12.5 4.2C17.6 3.8 21 7.6 20.4 12.6 19.8 17.4 16.2 20.6 11.6 20.2 6.8 19.8 3.6 16.4 4 11.8 4.4 7.4 7.8 4.6 12.5 4.2Z" transform="translate(1 1)" fill="var(--wash, #FFE0E7)"/>
-  <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 14.2C4.8 14.2 3.6 12.2 4.3 10.5c.7-1.6 2.4-2 3.5-1.4.4-2.3 2.2-3.8 4.2-3.8s3.8 1.5 4.2 3.8c1.1-.6 2.8-.2 3.5 1.4.7 1.7-.5 3.7-2.9 3.7"/><path d="M7.2 14.2v5.3h9.6v-5.3"/><path d="M7.2 16.6h7"/></g>
-  <circle cx="18.6" cy="18.4" r="3.7" fill="var(--accent, #D9472B)"/><path d="M18.6 16.6v3.6M16.8 18.4h3.6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
-</svg>

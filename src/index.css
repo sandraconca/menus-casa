@@ -161,16 +161,6 @@ body {
   }
 }
 
-/* Iconos «tinta y acuarela» (components/Icon.tsx) */
-.icon > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.icon[data-wash='false'] .wash {
-  display: none;
-}
-
 /* «Ideas con IA»: espera (docs/mockup/ia/IA_Cargando.dc.html) */
 @keyframes gordi-pulse {
   0%,
