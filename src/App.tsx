@@ -10,7 +10,9 @@ import EditarPlato from './pages/EditarPlato'
 import Compra from './pages/Compra'
 import Equilibrio from './pages/Equilibrio'
 import FichaPlato from './pages/FichaPlato'
+import GustosIA from './pages/GustosIA'
 import Historial from './pages/Historial'
+import Ideas from './pages/Ideas'
 import ImportarPlatos from './pages/ImportarPlatos'
 import ImportarRecetas from './pages/ImportarRecetas'
 import Inicio from './pages/Inicio'
@@ -53,6 +55,7 @@ export default function App() {
           <Route element={<PlainLayout />}>
             <Route path="platos/nuevo" element={<PlatoForm />} />
             <Route path="platos/importar" element={<ImportarPlatos />} />
+            <Route path="platos/ideas" element={<Ideas />} />
             <Route path="platos/:id" element={<FichaPlato />} />
             <Route path="platos/:id/editar" element={<EditarPlato />} />
             <Route path="platos/:id/clasificacion" element={<PlatoForm />} />
@@ -61,6 +64,7 @@ export default function App() {
             <Route path="equilibrio" element={<Equilibrio />} />
             <Route path="ajustes" element={<Ajustes />} />
             <Route path="ajustes/importar-recetas" element={<ImportarRecetas />} />
+            <Route path="ajustes/gustos-ia" element={<GustosIA />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

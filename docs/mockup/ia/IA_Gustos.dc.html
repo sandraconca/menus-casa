@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes · Gustos para la IA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#2B211B;text-decoration:none}a:hover{color:#2B211B}
+</style>
+</helmet>
+<div style="width: 390px; height: 1300px; box-sizing: border-box; background: #FBF4E4; font-family: 'Inter', system-ui, sans-serif; color: #2B211B; position: relative; overflow: hidden">
+
+  <header style="padding: 54px 16px 4px 8px; display: flex; align-items: flex-end; gap: 2px">
+    <a href="Ajustes.dc.html" aria-label="Volver a Ajustes" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #7B6D63">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 13px; font-weight: 500; color: #7B6D63">Ajustes</span>
+      <h1 style="margin: 0; font-family: 'Fredoka', 'Inter', sans-serif; font-size: 31px; font-weight: 600; line-height: 1.1; color: {{accent}}">Gustos para la IA</h1>
+    </div>
+  </header>
+
+  <main style="padding: 0 16px 120px; display: flex; flex-direction: column">
+    <sc-for list="{{lists}}" as="l" hint-placeholder-count="2">
+      <section style="margin-top: 20px; display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">{{l.title}}</h2>
+        <div style="padding: 10px; border-radius: 16px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+          <sc-for list="{{l.items}}" as="it" hint-placeholder-count="3">
+            <span style="height: 34px; padding: 0 4px 0 12px; border-radius: 17px; background: {{l.chipBg}}; color: {{l.chipFg}}; font-size: 13.5px; font-weight: 600; display: flex; align-items: center">{{it.label}}
+              <button aria-label="{{it.remove}}" style="width: 30px; height: 30px; border: none; background: transparent; color: inherit; padding: 0; display: flex; align-items: center; justify-content: center">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+              </button>
+            </span>
+          </sc-for>
+          <sc-if value="{{l.empty}}" hint-placeholder-val="{{false}}">
+            <span style="padding: 0 6px; font-size: 13.5px; color: #9A8E85">Ninguna apuntada</span>
+          </sc-if>
+          <button style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px dashed #CFC5B8; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 600; color: {{accent}}">+ Añadir</button>
+        </div>
+      </section>
+    </sc-for>
+
+    <section style="margin-top: 20px; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Cómo cocináis</h2>
+      <ul style="list-style: none; margin: 0; padding: 0 0 0 14px; border-radius: 16px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06)">
+        <sc-for list="{{toggles}}" as="t" hint-placeholder-count="3">
+          <li style="min-height: 52px; box-sizing: border-box; padding: 0 14px 0 0; border-top: {{t.border}}; display: flex; align-items: center; gap: 10px">
+            <span style="flex: 1; font-size: 15px">{{t.label}}</span>
+            <button role="switch" aria-checked="{{t.aria}}" aria-label="{{t.label}}" style="width: 51px; height: 31px; border-radius: 16px; border: none; padding: 2px; background: {{t.track}}; display: flex; justify-content: {{t.justify}}">
+              <span style="width: 27px; height: 27px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2)"></span>
+            </button>
+          </li>
+        </sc-for>
+      </ul>
+    </section>
+
+    <section style="margin-top: 20px; display: flex; flex-direction: column; gap: 8px">
+      <label for="notasIA" style="margin: 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Notas para la IA</label>
+      <textarea id="notasIA" rows="3" style="box-sizing: border-box; padding: 12px 14px; border-radius: 16px; border: 1px solid #E2D8CA; background: #FFFCF7; font-family: inherit; font-size: 14.5px; line-height: 1.45; color: #2B211B; resize: none; outline: none">Entre semana, mejor sin horno.</textarea>
+    </section>
+
+  </main>
+
+  <footer style="position: absolute; left: 0; bottom: 0; width: 390px; box-sizing: border-box; padding: 12px 16px 34px; background: rgba(251, 244, 228, 0.94); backdrop-filter: blur(16px); border-top: 1px solid #EFE7DB">
+    <button style="width: 100%; height: 52px; border-radius: 26px; border: none; background: {{accent}}; color: #FFFFFF; font-family: inherit; font-size: 15.5px; font-weight: 700">Guardar gustos</button>
+    <span aria-hidden="true" style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: #2B211B"></span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A3132A","options":["#A3132A","#2448B8","#2B211B"]},"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#A3132A';
+    const items = arr => arr.map(x => ({ label: x, remove: 'Quitar ' + x }));
+    const tg = (label, on, i) => ({ label, aria: on ? 'true' : 'false', track: on ? '#2448B8' : '#E2D8CA',
+      justify: on ? 'flex-end' : 'flex-start', border: i === 0 ? 'none' : '1px solid #EFE7DB' });
+    return {
+      accent,
+      lists: [
+        { title: 'No nos gusta', items: items(['Coliflor', 'Cilantro', 'Hígado']), empty: false,
+          chipBg: '#F3EDE4', chipFg: '#2B211B', hint: 'La IA no los propondrá. Descartar una idea con el pulgar abajo también puede añadirlo aquí.' },
+        { title: 'Alergias e intolerancias', items: [], empty: true,
+          chipBg: '#F8E1E1', chipFg: '#A3132A', hint: 'Además de avisar a la IA, la app comprueba los ingredientes y avisa si se cuela alguno.' }
+      ],
+      toggles: [tg('Cocinamos para 2', true, 0), tg('Que se pueda llevar en tupper', true, 1), tg('Tenemos freidora de aire', false, 2)]
+    };
+  }
+}
+</script>
+</body>
+</html>

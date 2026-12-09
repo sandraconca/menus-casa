@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ideas con IA · pedir</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2B211B;text-decoration:none}a:hover{color:#2B211B}
+</style>
+</helmet>
+<div style="width: 390px; height: 1200px; box-sizing: border-box; background: #FBF4E4; font-family: 'Inter', system-ui, sans-serif; color: #2B211B; position: relative; overflow: hidden">
+
+  <header style="padding: 54px 16px 4px 8px; display: flex; align-items: flex-end; gap: 2px; position: relative">
+    <a href="Platos.dc.html" aria-label="Volver a Platos" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #7B6D63">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 13px; font-weight: 500; color: #7B6D63">Platos</span>
+      <h1 style="margin: 0; font-family: 'Fredoka', 'Inter', sans-serif; font-size: 31px; font-weight: 600; line-height: 1.1; color: {{accent}}">Ideas con IA</h1>
+    </div>
+    <button type="button" onClick="{{toggleInfo}}" aria-label="Cómo funciona" aria-expanded="{{infoAria}}" style="margin-left: auto; width: 44px; height: 44px; border: none; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: #7B6D63">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5"></path><path d="M12 7.6h.01"></path></svg>
+    </button>
+  </header>
+
+  <sc-if value="{{infoOpen}}" hint-placeholder-val="{{false}}">
+    <div role="dialog" aria-label="Cómo funciona" style="position: absolute; top: 106px; right: 16px; left: 56px; z-index: 5; padding: 14px 8px 14px 16px; border-radius: 16px; background: #FFFCF7; box-shadow: 0 10px 30px rgba(43, 33, 27, 0.18), 0 1px 2px rgba(60, 40, 20, 0.06); display: flex; align-items: flex-start; gap: 6px">
+      <p style="flex: 1; margin: 0; font-size: 13.5px; line-height: 1.45; color: #4A3F37">Os propongo 3 o 4 platos nuevos a partir de vuestros 36 platos y de lo que os apetezca hoy. Solo se guarda lo que aprobéis.</p>
+      <button type="button" onClick="{{toggleInfo}}" aria-label="Cerrar" style="width: 36px; height: 36px; flex-shrink: 0; margin-top: -8px; border: none; background: transparent; padding: 0; color: #7B6D63; display: flex; align-items: center; justify-content: center">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+
+  <form style="padding: 0 16px 160px; display: flex; flex-direction: column">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <fieldset style="margin: 18px 0 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 8px">
+        <legend style="padding: 0 4px; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">{{g.title}}</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{g.chips}}" as="c" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{c.pressed}}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font-family: inherit; font-size: 13.5px; font-weight: 600">{{c.label}}</button>
+          </sc-for>
+        </div>
+      </fieldset>
+    </sc-for>
+
+    <fieldset style="margin: 18px 0 0; padding: 0; border: none">
+      <legend style="padding: 0 4px; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Proteína</legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{proteins}}" as="p" hint-placeholder-count="7">
+          <button type="button" aria-pressed="{{p.pressed}}" style="height: 40px; padding: 0 14px 0 6px; border-radius: 20px; border: {{p.border}}; background: {{p.bg}}; color: {{p.fg}}; font-family: inherit; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 4px">
+            <dc-import name="Icono" icon="{{p.icon}}" size="26" wash="{{p.wash}}" wash-color="{{p.washColor}}" ink="{{p.ink}}" hint-size="26px,26px"></dc-import>
+            {{p.label}}
+          </button>
+        </sc-for>
+      </div>
+    </fieldset>
+
+    <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 8px">
+      <label for="encasa" style="padding: 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Tengo en casa</label>
+      <div style="min-height: 48px; box-sizing: border-box; padding: 6px 8px; border-radius: 14px; background: #FFFCF7; border: 1px solid #E2D8CA; display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+        <span style="height: 32px; padding: 0 6px 0 12px; border-radius: 16px; background: #F3EDE4; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 2px">Queso feta
+          <button type="button" aria-label="Quitar queso feta" style="width: 28px; height: 28px; border: none; background: transparent; color: #7B6D63; padding: 0; display: flex; align-items: center; justify-content: center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+          </button>
+        </span>
+        <input id="encasa" placeholder="Añadir un ingrediente" style="flex: 1; min-width: 120px; height: 34px; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #2B211B">
+      </div>
+    </div>
+
+    <fieldset style="margin: 18px 0 0; padding: 0; border: none">
+      <legend style="padding: 0 4px; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Inspirado en un plato vuestro</legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button type="button" aria-pressed="false" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #E2D8CA; background: #FFFCF7; color: #2B211B; font-family: inherit; font-size: 13.5px; font-weight: 600">Poke de salmón</button>
+        <button type="button" aria-pressed="false" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #E2D8CA; background: #FFFCF7; color: #2B211B; font-family: inherit; font-size: 13.5px; font-weight: 600">Crema de guisantes</button>
+        <button type="button" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px dashed #CFC5B8; background: transparent; color: {{accent}}; font-family: inherit; font-size: 13.5px; font-weight: 700">Elegir otro…</button>
+      </div>
+    </fieldset>
+
+    <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 8px">
+      <label for="apetece" style="padding: 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #7B6D63">Hoy nos apetece…</label>
+      <textarea id="apetece" rows="2" style="box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid #E2D8CA; background: #FFFCF7; font-family: inherit; font-size: 14.5px; line-height: 1.45; color: #2B211B; resize: none; outline: none">algo tipo bowl, que se pueda llevar en tupper</textarea>
+    </div>
+  </form>
+
+  <footer style="position: absolute; left: 0; bottom: 0; width: 390px; box-sizing: border-box; padding: 12px 16px 34px; background: rgba(251, 244, 228, 0.94); backdrop-filter: blur(16px); border-top: 1px solid #EFE7DB; display: flex; flex-direction: column; gap: 8px">
+    <a href="IA_Cargando.dc.html" style="height: 52px; border-radius: 26px; background: {{accent}}; color: #FFFFFF; font-size: 15.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"></path></svg>
+      Proponer platos
+    </a>
+    <span aria-hidden="true" style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: #2B211B"></span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A3132A","options":["#A3132A","#2448B8","#2B211B"]},"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#A3132A';
+    const chip = (label, on) => ({ label, pressed: on ? 'true' : 'false',
+      bg: on ? accent : '#FFFCF7', fg: on ? '#FFFFFF' : '#2B211B', border: on ? '1px solid ' + accent : '1px solid #E2D8CA' });
+    const W = { pescado: '#E5EDF1', carne: '#F4E3E1', ave: '#F6E6CF', huevo: '#FBF0CF', legumbre: '#E3ECDF', verdura: '#E1EEE7', otro: '#EEE8DF' };
+    const prot = (icon, label, on) => Object.assign({ icon, label, washColor: W[icon], wash: on ? 'off' : 'on', ink: on ? '#FFFFFF' : '#2B211B' }, chip(label, on));
+    const infoOpen = !!(this.state && this.state.infoOpen);
+    return {
+      accent,
+      infoOpen,
+      infoAria: infoOpen ? 'true' : 'false',
+      toggleInfo: () => this.setState({ infoOpen: !infoOpen }),
+      groups: [
+        { title: '¿Para cuándo?', chips: [chip('Comida', true), chip('Cena', false), chip('Me da igual', false)] },
+        { title: 'Esfuerzo', chips: [chip('Rápido', false), chip('Normal', true), chip('Elaborado', false)] },
+        { title: '¿Cuánto llena?', chips: [chip('Ligero', false), chip('Contundente', false), chip('Me da igual', true)] }
+      ],
+      proteins: [
+        prot('legumbre', 'Legumbre', true), prot('pescado', 'Pescado', false), prot('ave', 'Ave', false),
+        prot('carne', 'Carne', false), prot('huevo', 'Huevo', false), prot('verdura', 'Verdura', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

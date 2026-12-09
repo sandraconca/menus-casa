@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import PageHeader from '../components/PageHeader'
-import { ChevronRightIcon, CloseIcon, LockIcon, PlusIcon, RefreshIcon, UploadIcon } from '../components/icons'
+import { BulbIcon, ChevronRightIcon, CloseIcon, LockIcon, PlusIcon, RefreshIcon, UploadIcon } from '../components/icons'
 import { DEFAULT_RULES, type Meal, type Rule } from '../generator'
 import { signOut, useAuth, useHouseholdId } from '../lib/auth'
 import type { Dish } from '../lib/catalog'
@@ -188,6 +188,20 @@ export default function Ajustes() {
               casa → fuera → libre.
             </span>
             <DefaultsGrid defaults={data.defaults} onChange={setDefault} />
+          </section>
+
+          <section className="mx-4 mt-6 flex flex-col gap-2">
+            <h2 className={h2}>Ideas con IA</h2>
+            <div className={`${card} px-3.5`}>
+              <Link to="/ajustes/gustos-ia" className="flex min-h-14 items-center gap-3">
+                <BulbIcon size={20} className="shrink-0 text-ink-soft" />
+                <span className="flex flex-1 flex-col">
+                  <span className="text-[15px] font-semibold">Gustos para la IA</span>
+                  <span className="text-[12.5px] text-ink-soft">Lo que no os gusta, alergias y cómo cocináis</span>
+                </span>
+                <ChevronRightIcon size={18} className="text-ink-soft" />
+              </Link>
+            </div>
           </section>
 
           <section className="mx-4 mt-6 flex flex-col gap-2">

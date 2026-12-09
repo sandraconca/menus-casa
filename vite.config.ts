@@ -4,7 +4,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Modo de pruebas (npm run dev -- --mode mock): las funciones /api las sirve el Supabase simulado.
+  server: mode === 'mock' ? { proxy: { '/api': 'http://127.0.0.1:54321' } } : undefined,
   plugins: [
     react(),
     tailwindcss(),
@@ -50,4 +52,4 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],
   },
-})
+}))

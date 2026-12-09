@@ -126,6 +126,12 @@ export default function Inicio() {
           <Tile to="/ajustes" title="Ajustes" subtitle="Reglas" icon="ajustes" />
         </div>
 
+        <Link to="/platos/ideas" className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-[var(--shadow-card)] active:opacity-80">
+          <Icon name="legumbre" size={40} washColor={WASH.legumbre} />
+          <span className="flex-1 text-[14.5px] font-semibold">Ideas con IA</span>
+          <span className="flex h-[34px] items-center rounded-full bg-blue-tint px-3 text-[13px] font-bold text-blue">Ver ideas</span>
+        </Link>
+
         {rows && rows.length > 0 && (
           <GroupedList>
             <Link to="/equilibrio" className="block active:opacity-80">

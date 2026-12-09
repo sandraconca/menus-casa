@@ -149,3 +149,62 @@ export const CopyIcon = (p: IconProps) => (
     <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
   </Svg>
 )
+
+// «Ideas con IA» (docs/mockup/ia/)
+export const BulbIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <path d="M9 18h6" />
+    <path d="M10 21h4" />
+    <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" />
+  </Svg>
+)
+
+export const InfoIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5.5" />
+    <path d="M12 7.6h.01" />
+  </Svg>
+)
+
+export const ThumbDownIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.8} {...p}>
+    <path d="M17 14V3h3.2v11z" />
+    <path d="M17 13.5l-4.3 6.8a1.7 1.7 0 0 1-3.1-1.3l.9-4.5H5.2a2 2 0 0 1-2-2.3l1.2-6.3A2 2 0 0 1 6.4 4H17" />
+  </Svg>
+)
+
+export const SwapIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" />
+    <path d="M4 3v5h5" />
+    <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" />
+    <path d="M20 21v-5h-5" />
+  </Svg>
+)
+
+export const WifiOffIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <path d="M2 8.8a15 15 0 0 1 20 0" />
+    <path d="M5.2 12.4a10 10 0 0 1 13.6 0" />
+    <path d="M8.6 15.9a5 5 0 0 1 6.8 0" />
+    <path d="M12 19.5h.01" />
+    <path d="M3 3l18 18" />
+  </Svg>
+)
+
+export const CoinIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M14.8 9.2a3 3 0 0 0-2.8-1.7c-1.6 0-2.8.9-2.8 2.2 0 3 5.8 1.7 5.8 4.6 0 1.3-1.2 2.2-3 2.2a3.2 3.2 0 0 1-3-1.8" />
+    <path d="M12 6v1.5" />
+    <path d="M12 16.5V18" />
+  </Svg>
+)
+
+export const ClockIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </Svg>
+)

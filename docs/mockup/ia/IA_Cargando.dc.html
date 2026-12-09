@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ideas con IA · esperando</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#2B211B;text-decoration:none}a:hover{color:#2B211B}
+@keyframes gordiPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes gordiBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF4E4; font-family: 'Inter', system-ui, sans-serif; color: #2B211B; position: relative; overflow: hidden">
+
+  <header style="padding: 54px 16px 4px 8px; display: flex; align-items: flex-end; gap: 2px">
+    <a href="IA_Pedir.dc.html" aria-label="Volver a pedir ideas" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #7B6D63">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 13px; font-weight: 500; color: #7B6D63">Platos</span>
+      <h1 style="margin: 0; font-family: 'Fredoka', 'Inter', sans-serif; font-size: 31px; font-weight: 600; line-height: 1.1; color: {{accent}}">Ideas con IA</h1>
+    </div>
+  </header>
+
+  <div style="margin: 12px 16px 0; display: flex; flex-wrap: wrap; gap: 6px">
+    <sc-for list="{{asked}}" as="a" hint-placeholder-count="5">
+      <span style="height: 28px; padding: 0 10px; border-radius: 14px; background: #F3EDE4; font-size: 12.5px; font-weight: 600; color: #4A3F37; display: flex; align-items: center">{{a}}</span>
+    </sc-for>
+  </div>
+
+  <section role="status" aria-live="polite" style="margin: 26px 16px 0; padding: 26px 20px 22px; border-radius: 20px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+    <div style="animation: gordiBob 1.8s ease-in-out infinite">
+      <dc-import name="Icono" icon="platos" size="64" ink="#2B211B" wash-color="#F8E1E1" hint-size="64px,64px"></dc-import>
+    </div>
+    <h2 style="margin: 0; font-family: 'Fredoka', 'Inter', sans-serif; font-size: 22px; font-weight: 600; color: #2B211B">Pensando platos…</h2>
+  </section>
+
+  <div aria-hidden="true" style="margin: 18px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{ghosts}}" as="g" hint-placeholder-count="2">
+      <div style="height: 92px; border-radius: 16px; background: #FFFCF7; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; animation: gordiPulse 1.6s ease-in-out infinite; animation-delay: {{g}}">
+        <span style="width: 62%; height: 14px; border-radius: 7px; background: #EFE7DB"></span>
+        <span style="display: flex; gap: 6px"><span style="width: 58px; height: 20px; border-radius: 10px; background: #F3EDE4"></span><span style="width: 74px; height: 20px; border-radius: 10px; background: #F3EDE4"></span><span style="width: 50px; height: 20px; border-radius: 10px; background: #F3EDE4"></span></span>
+        <span style="width: 84%; height: 10px; border-radius: 5px; background: #F3EDE4"></span>
+      </div>
+    </sc-for>
+  </div>
+
+  <footer style="position: absolute; left: 0; bottom: 0; width: 390px; box-sizing: border-box; padding: 12px 16px 34px; display: flex; justify-content: center">
+    <a href="IA_Pedir.dc.html" style="height: 48px; padding: 0 22px; border-radius: 24px; border: 1px solid #E2D8CA; background: #FFFCF7; color: #4A3F37; font-size: 14.5px; font-weight: 600; display: flex; align-items: center">Cancelar</a>
+    <span aria-hidden="true" style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: #2B211B"></span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A3132A","options":["#A3132A","#2448B8","#2B211B"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#A3132A';
+    return {
+      accent,
+      asked: ['Comida', 'Normal', 'Legumbre', 'Con queso feta', 'Bowl para tupper'],
+      ghosts: ['0s', '0.3s']
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+// Detalle de una propuesta de la IA (docs/mockup/ia/IA_Detalle.dc.html): todo se puede corregir antes de
+// «Guardar como plato». Si el nombre ya existe, se avisa como en IA_Avisos.dc.html.
+import { useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { allergyHits, ideaCategory, matchIngredient, type Idea } from '../ai/ideas'
+import {
+  CARBS,
+  CARB_LABEL,
+  PROTEINS,
+  normalizeName,
+  type Carb,
+  type Dish,
+  type Effort,
+  type Heaviness,
+  type Preference,
+  type Protein,
+  type SlotFit,
+  type VegLevel,
+} from '../lib/catalog'
+import { DuplicateNameError, saveIdea } from '../lib/ideas'
+import { UNITS, parseQuantity, type Ingredient, type Unit } from '../lib/recipes'
+import Icon, { type IconName } from './Icon'
+import { CloseIcon } from './icons'
+
+const WASH: Record<string, string> = {
+  pescado: '#E5EDF1', carne: '#F4E3E1', ave: '#F6E6CF', embutido: '#F1E1E6', huevo: '#FBF0CF',
+  legumbre: '#E3ECDF', verdura: '#E1EEE7', queso: '#F7EDD2', otro: '#EEE8DF',
+}
+
+const PROTEIN_TEXT: Record<Protein, string> = {
+  carne_blanca: 'Ave',
+  carne_roja: 'Carne roja',
+  procesada: 'Embutido',
+  pescado_blanco: 'Pescado blanco',
+  pescado_azul: 'Pescado azul',
+  marisco: 'Marisco',
+  huevo: 'Huevo',
+  legumbre: 'Legumbre',
+  lacteo: 'Queso',
+  vegetal: 'Vegetal',
+  ninguna: 'Ninguna',
+}
+
+type Row = { name: string; qty: string; unit: Unit | null; known: boolean }
+
+const label = 'mx-5 mt-[18px] mb-1.5 text-[11px] font-bold tracking-[0.9px] text-ink-soft uppercase'
+const box = 'mx-4 list-none rounded-2xl bg-card p-0 pl-3.5 shadow-[var(--shadow-card)]'
+
+type Props = {
+  householdId: string
+  idea: Idea
+  dishes: Dish[]
+  ingredients: Ingredient[]
+  allergies: string[]
+  onClose: () => void
+  onDiscard: () => void
+  onSimilar: () => void
+  onSaved: (dishId: string) => void
+}
+
+export default function IdeaDetail({ householdId, idea, dishes, ingredients, allergies, onClose, onDiscard, onSimilar, onSaved }: Props) {
+  const [draft, setDraft] = useState(idea)
+  const [rows, setRows] = useState<Row[]>(() =>
+    idea.ingredients.map((i) => ({
+      name: i.name,
+      qty: i.quantity === null ? '' : i.quantity.toLocaleString('es-ES', { maximumFractionDigits: 3, useGrouping: false }),
+      unit: i.unit,
+      known: matchIngredient(i.name, ingredients) !== null,
+    })),
+  )
+  const [error, setError] = useState<string | null>(null)
+  const [duplicate, setDuplicate] = useState<Dish | null>(null)
+  const [busy, setBusy] = useState(false)
+  const nameRef = useRef<HTMLTextAreaElement>(null)
+  const set = (patch: Partial<Idea>) => {
+    setDraft((d) => ({ ...d, ...patch }))
+    if ('name' in patch) setDuplicate(null)
+  }
+  const cat = ideaCategory(draft)
+  const hits = allergyHits({ name: draft.name, ingredients: draft.ingredients }, allergies)
+
+  async function save() {
+    setError(null)
+    const name = draft.name.trim().replace(/\s+/g, ' ')
+    if (name.length < 3) return setError('Escribe un nombre para el plato.')
+    const existing = dishes.find((d) => normalizeName(d.name) === normalizeName(name))
+    if (existing) return setDuplicate(existing)
+    const parsed = rows.map((r, i) => ({
+      ...draft.ingredients[i],
+      quantity: r.unit === null ? null : parseQuantity(r.qty),
+      unit: r.unit,
+    }))
+    const bad = parsed.findIndex((p, i) => rows[i].unit !== null && p.quantity === null)
+    if (bad >= 0) return setError(`Revisa la cantidad de «${rows[bad].name}».`)
+    setBusy(true)
+    try {
+      const id = await saveIdea(householdId, { ...draft, name, ingredients: parsed }, ingredients)
+      onSaved(id)
+    } catch (e) {
+      setBusy(false)
+      if (e instanceof DuplicateNameError) {
+        setDuplicate({ id: '', name } as Dish)
+        return
+      }
+      setError((e as Error).message)
+    }
+  }
+
+  const classification: { label: string; options: { label: string; on: boolean; pick: () => void }[]; more?: ReactNode }[] = [
+    {
+      label: 'Momento',
+      options: (['comida', 'cena', 'ambas'] as SlotFit[]).map((v) => ({
+        label: { comida: 'Comida', cena: 'Cena', ambas: 'Ambas' }[v],
+        on: draft.slot_fit === v,
+        pick: () => set({ slot_fit: v }),
+      })),
+    },
+    {
+      label: 'Esfuerzo',
+      options: (['rapido', 'normal', 'elaborado'] as Effort[]).map((v) => ({
+        label: { rapido: 'Rápido', normal: 'Normal', elaborado: 'Elaborado' }[v],
+        on: draft.effort === v,
+        pick: () => set({ effort: v }),
+      })),
+    },
+    {
+      label: 'Cuánto llena',
+      options: ([1, 2, 3] as Heaviness[]).map((v) => ({
+        label: { 1: 'Ligero', 2: 'Normal', 3: 'Contundente' }[v],
+        on: draft.heaviness === v,
+        pick: () => set({ heaviness: v }),
+      })),
+    },
+    { label: 'Hidrato', options: [], more: <Expandable value={draft.carb} values={CARBS} text={CARB_LABEL} onPick={(v: Carb) => set({ carb: v })} name="hidrato" /> },
+    { label: 'Proteína', options: [], more: <Expandable value={draft.protein} values={PROTEINS} text={PROTEIN_TEXT} onPick={(v: Protein) => set({ protein: v })} name="proteína" /> },
+    {
+      label: 'Verdura',
+      options: ([0, 1, 2] as VegLevel[]).map((v) => ({
+        label: { 0: 'Poca', 1: 'Algo', 2: 'Mucha' }[v],
+        on: draft.veg_level === v,
+        pick: () => set({ veg_level: v }),
+      })),
+    },
+    {
+      label: 'Os gustará',
+      options: ([1, 2, 3] as Preference[]).map((v) => ({
+        label: { 1: 'Normal', 2: 'Mucho', 3: 'Favorito' }[v],
+        on: draft.preference === v,
+        pick: () => set({ preference: v }),
+      })),
+    },
+  ]
+
+  return (
+    <div className="fixed inset-0 z-50">
+      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-[rgba(43,33,27,0.32)]" />
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ideaNombre"
+        className="absolute inset-x-0 top-12 bottom-0 mx-auto flex max-w-[600px] flex-col overflow-hidden rounded-t-[22px] bg-bg"
+      >
+        <span aria-hidden="true" className="mt-2 h-[5px] w-10 shrink-0 self-center rounded-[3px] bg-[#D8CEC1]" />
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">
+          <div className="flex items-start gap-2.5 pt-2.5 pr-2 pl-4">
+            <Icon name={cat as IconName} size={48} washColor={WASH[cat]} />
+            <div className="flex flex-1 flex-col gap-1 pt-2">
+              <textarea
+                id="ideaNombre"
+                ref={nameRef}
+                aria-label="Nombre del plato"
+                rows={2}
+                value={draft.name}
+                maxLength={80}
+                onChange={(e) => set({ name: e.target.value.replace(/\s+/g, ' ') })}
+                className="w-full resize-none border-0 border-b border-dashed border-[#CFC5B8] bg-transparent py-1 font-display text-[21px] leading-[1.2] font-semibold text-ink outline-none"
+              />
+            </div>
+            <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft">
+              <CloseIcon size={20} />
+            </button>
+          </div>
+
+          {hits.length > 0 && (
+            <p role="alert" className="mx-4 mt-3 mb-0 rounded-[14px] bg-red-tint px-3.5 py-2.5 text-[13px] leading-snug font-semibold text-red">
+              Ojo: lleva {hits.join(', ').toLowerCase()}, que está en vuestras alergias. Cambiadlo antes de guardar.
+            </p>
+          )}
+
+          <h2 className={label}>Clasificación</h2>
+          <ul className={box}>
+            {classification.map((r, i) => (
+              <li key={r.label} className={`flex min-h-[52px] items-center gap-2 py-[7px] pr-2.5 ${i ? 'border-t border-hairline' : ''}`}>
+                <span className="w-[92px] shrink-0 text-sm text-secondary-ink">{r.label}</span>
+                <span className="flex flex-1 flex-wrap justify-end gap-[5px]">
+                  {r.more ??
+                    r.options.map((o) => (
+                      <OptionChip key={o.label} on={o.on} onClick={o.pick}>
+                        {o.label}
+                      </OptionChip>
+                    ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <h2 className={label}>Ingredientes</h2>
+          <ul className={box}>
+            {rows.map((r, i) => (
+              <li key={r.name} className={`flex min-h-12 items-center gap-2 py-1.5 pr-1.5 ${i ? 'border-t border-hairline' : ''}`}>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-[14.5px] font-medium">{r.name}</span>
+                  {!r.known && <span className="text-[11.5px] text-yellow-ink">Ingrediente nuevo · se creará al guardar</span>}
+                </span>
+                <input
+                  aria-label={`Cantidad de ${r.name}`}
+                  inputMode="decimal"
+                  value={r.unit === null ? '' : r.qty}
+                  disabled={r.unit === null}
+                  placeholder={r.unit === null ? '—' : ''}
+                  onChange={(e) => setRows((list) => list.map((x, k) => (k === i ? { ...x, qty: e.target.value } : x)))}
+                  className="h-[34px] w-[56px] rounded-[10px] border border-[#E2D8CA] bg-white px-2 text-right text-sm text-ink tabular-nums disabled:bg-transparent"
+                />
+                <select
+                  aria-label={`Unidad de ${r.name}`}
+                  value={r.unit ?? ''}
+                  onChange={(e) =>
+                    setRows((list) => list.map((x, k) => (k === i ? { ...x, unit: (e.target.value || null) as Unit | null } : x)))
+                  }
+                  className="h-[34px] w-[72px] rounded-[10px] border border-[#E2D8CA] bg-white px-1.5 text-[13px] text-secondary-ink"
+                >
+                  {UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                  <option value="">al gusto</option>
+                </select>
+              </li>
+            ))}
+          </ul>
+          <p className="mx-5 mt-1.5 mb-0 text-[12px] text-ink-soft">Cantidades para 2 raciones.</p>
+
+          <h2 className={label}>Cómo se hace</h2>
+          <ol className="mx-4 my-0 list-none rounded-2xl bg-card px-3.5 py-1 shadow-[var(--shadow-card)]">
+            {draft.steps.map((s, i) => (
+              <li key={i} className={`flex gap-2.5 py-2.5 ${i ? 'border-t border-hairline' : ''}`}>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-tint text-[12.5px] font-bold text-red">{i + 1}</span>
+                <span className="text-sm leading-[1.45]">{s}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <footer className="flex shrink-0 flex-col gap-2 border-t border-hairline bg-[rgba(251,244,228,0.96)] px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-[16px]">
+          {duplicate && (
+            <div className="flex flex-col gap-2.5 rounded-2xl bg-card p-3.5 shadow-[var(--shadow-card)]">
+              <div className="flex min-h-10 items-center gap-2 rounded-full bg-yellow-tint px-3.5 text-yellow-ink">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-yellow" />
+                <span className="text-[13px] font-semibold">Ya existe «{duplicate.name}»</span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDuplicate(null)
+                    nameRef.current?.focus()
+                    nameRef.current?.select()
+                  }}
+                  className="h-11 flex-1 rounded-full border border-[#E2D8CA] bg-card text-[13.5px] font-semibold"
+                >
+                  Cambiar nombre
+                </button>
+                {duplicate.id && (
+                  <Link to={`/platos/${duplicate.id}`} className="flex h-11 flex-1 items-center justify-center rounded-full bg-blue-tint text-[13.5px] font-bold text-blue">
+                    Ver el que tenéis
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+          {error && (
+            <p role="alert" className="m-0 text-[13px] font-semibold text-red">
+              {error}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={save}
+            disabled={busy}
+            className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-red text-[15.5px] font-bold text-white disabled:opacity-60"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            {busy ? 'Guardando…' : 'Guardar como plato'}
+          </button>
+          <div className="flex gap-2">
+            <button type="button" onClick={onDiscard} disabled={busy} className="h-[46px] flex-1 rounded-full border border-[#E2D8CA] bg-card text-sm font-semibold text-secondary-ink">
+              Descartar
+            </button>
+            <button type="button" onClick={onSimilar} disabled={busy} className="h-[46px] flex-[1.3] rounded-full bg-blue-tint text-sm font-bold text-blue">
+              Más ideas parecidas
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  )
+}
+
+function OptionChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`h-8 rounded-2xl border px-2.5 text-[12.5px] font-semibold ${on ? 'border-blue bg-blue text-white' : 'border-[#E2D8CA] bg-white text-secondary-ink'}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** Valor elegido y «Cambiar…», que despliega todas las opciones (hidrato y proteína). */
+function Expandable<T extends string>({ value, values, text, onPick, name }: { value: T; values: readonly T[]; text: Record<T, string>; onPick: (v: T) => void; name: string }) {
+  const [open, setOpen] = useState(false)
+  if (!open) {
+    return (
+      <>
+        <OptionChip on onClick={() => setOpen(true)}>
+          {text[value]}
+        </OptionChip>
+        <OptionChip on={false} onClick={() => setOpen(true)}>
+          <span aria-label={`Cambiar ${name}`}>Cambiar…</span>
+        </OptionChip>
+      </>
+    )
+  }
+  return (
+    <>
+      {values.map((v) => (
+        <OptionChip
+          key={v}
+          on={v === value}
+          onClick={() => {
+            onPick(v)
+            setOpen(false)
+          }}
+        >
+          {text[v]}
+        </OptionChip>
+      ))}
+    </>
+  )
+}

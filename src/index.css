@@ -106,3 +106,35 @@ body {
 .icon[data-wash='false'] .wash {
   display: none;
 }
+
+/* «Ideas con IA»: espera (docs/mockup/ia/IA_Cargando.dc.html) */
+@keyframes gordi-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes gordi-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.anim-pulse-soft {
+  animation: gordi-pulse 1.6s ease-in-out infinite;
+}
+.anim-bob {
+  animation: gordi-bob 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-pulse-soft,
+  .anim-bob {
+    animation: none;
+  }
+}

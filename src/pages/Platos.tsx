@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import CategoryTag from '../components/CategoryTag'
-import { PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
+import { BulbIcon, ChevronRightIcon, PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
 import { ScreenTitle } from '../components/Premium'
 import { useHouseholdId } from '../lib/auth'
 import {
@@ -31,6 +31,7 @@ export default function Platos() {
   // Platos con la receta sin revisar (?pendientes=1 viene del importador de recetas).
   const [params] = useSearchParams()
   const [pending, setPending] = useState(params.get('pendientes') === '1')
+  const [fromAi, setFromAi] = useState(params.get('ia') === '1')
 
   useEffect(() => {
     listDishes(householdId).then(setDishes, (e: Error) => setError(e.message))
@@ -46,17 +47,19 @@ export default function Platos() {
         (!q || searchKey(d.name).includes(q)) &&
         (!slot || d.slot_fit === slot || d.slot_fit === 'ambas') &&
         (!category || dishCategory(d.protein, d.veg_level) === category) &&
-        (!pending || d.ingredients_status === 'pendiente'),
+        (!pending || d.ingredients_status === 'pendiente') &&
+        (!fromAi || Boolean(d.ai_created_at)),
     )
-  }, [active, query, slot, category, pending])
+  }, [active, query, slot, category, pending, fromAi])
   const pendingCount = active.filter((d) => d.ingredients_status === 'pendiente').length
+  const aiCount = active.filter((d) => d.ai_created_at).length
 
   const counts = {
     comida: active.filter((d) => d.slot_fit === 'comida').length,
     cena: active.filter((d) => d.slot_fit === 'cena').length,
     ambas: active.filter((d) => d.slot_fit === 'ambas').length,
   }
-  const filtered = Boolean(query || slot || category || pending)
+  const filtered = Boolean(query || slot || category || pending || fromAi)
 
   return (
     <main className="flex-1 pb-6">
@@ -87,17 +90,29 @@ export default function Platos() {
         />
       </div>
 
+      <Link
+        to="/platos/ideas"
+        className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-card py-3 pr-3 pl-3.5 shadow-[var(--shadow-card)] active:opacity-80"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-tint text-red">
+          <BulbIcon size={22} />
+        </span>
+        <span className="flex-1 text-[15px] font-semibold">Ideas con IA</span>
+        <ChevronRightIcon size={16} className="text-ink-muted" />
+      </Link>
+
       <div
         role="group"
         aria-label="Filtros"
         className="mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <FilterChip
-          on={!slot && !category && !pending}
+          on={!slot && !category && !pending && !fromAi}
           onClick={() => {
             setSlot(null)
             setCategory(null)
             setPending(false)
+            setFromAi(false)
           }}
           className="border border-[#E2D8CA] bg-surface text-ink"
           onClassName="bg-ink text-white"
@@ -115,6 +130,17 @@ export default function Platos() {
             {s === 'comida' ? 'Comidas' : 'Cenas'}
           </FilterChip>
         ))}
+        {aiCount > 0 && (
+          <FilterChip
+            on={fromAi}
+            onClick={() => setFromAi(!fromAi)}
+            className="flex items-center gap-1 border border-[#E2D8CA] bg-surface text-ink"
+            onClassName="flex items-center gap-1 bg-ink text-white"
+          >
+            Nuevos de la IA
+            <span className="rounded-lg bg-red-tint px-1.5 text-[11px] text-red">{aiCount}</span>
+          </FilterChip>
+        )}
         {pendingCount > 0 && (
           <FilterChip
             on={pending}
@@ -225,6 +251,7 @@ function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }
                   {d.name}
                 </span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-soft">
+                  {isNewFromAi(d) && <span className="font-semibold text-red">Nuevo</span>}
                   {SLOT_FIT_LABEL[d.slot_fit]} · {CARB_LABEL[d.carb]}
                   {d.role === 'acompanamiento' && (
                     <span className="inline-flex h-5 items-center rounded-full border border-[#E2D8CA] px-2 text-[11.5px] font-semibold text-ink-muted">
@@ -240,6 +267,11 @@ function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }
       })}
     </ul>
   )
+}
+
+/** Guardado desde «Ideas con IA» hace menos de 30 días. */
+function isNewFromAi(d: Dish) {
+  return Boolean(d.ai_created_at) && Date.now() - new Date(d.ai_created_at!).getTime() < 30 * 24 * 3600 * 1000
 }
 
 function EmptyState() {

@@ -42,6 +42,8 @@ export type Dish = DishFields & {
   servings_base: number
   /** «Cómo se hace» (0011): un paso por línea, o null. */
   recipe_steps: string | null
+  /** Guardado desde «Ideas con IA» (0019); null en los demás. */
+  ai_created_at?: string | null
 }
 
 export const SLOT_FIT_LABEL: Record<SlotFit, string> = { comida: 'Comida', cena: 'Cena', ambas: 'Las dos' }
