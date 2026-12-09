@@ -13,7 +13,7 @@ export default function RequireAuth() {
         {householdError ? (
           <>
             Supabase ha devuelto este error al buscar tu hogar:
-            <code className="mt-2 block rounded-lg bg-[#F3EDE4] p-2 text-[13px] break-words text-ink">
+            <code className="mt-2 block rounded-lg bg-rail p-2 text-[13px] break-words text-ink">
               {householdError}
             </code>
           </>
@@ -39,7 +39,7 @@ export default function RequireAuth() {
 export function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh items-center justify-center p-4">
-      <div className="flex max-w-sm flex-col rounded-[22px] bg-surface p-5 text-sm leading-relaxed text-ink-muted">
+      <div className="flex max-w-sm flex-col rounded-[22px] bg-note p-5 text-sm leading-relaxed text-ink-soft">
         <h1 className="m-0 mb-2 text-lg font-bold text-ink">{title}</h1>
         {children}
       </div>

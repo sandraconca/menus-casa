@@ -61,7 +61,7 @@ export default function ProposeSheet({ dish, onClose }: Props) {
   return (
     <Sheet label="Proponer plato" title={dish.name} subtitle={`Proponer para la semana del ${weekRange(weekStart)}`} onClose={onClose}>
       {(error ?? week.error) && (
-        <p role="alert" className="m-0 mb-3 rounded-[14px] bg-[#F8E1E1] px-3.5 py-3 text-sm text-[#A3132A]">
+        <p role="alert" className="m-0 mb-3 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-sm text-tomato-ink">
           {error ?? week.error}
         </p>
       )}
@@ -72,7 +72,7 @@ export default function ProposeSheet({ dish, onClose }: Props) {
           <p className="m-0 text-sm text-ink-soft">Esa semana aún no está generada. Genérala y vuelve a proponerlo.</p>
           <Link
             to={`/semana?w=${weekStart}`}
-            className="flex h-12 items-center rounded-full bg-accent px-6 text-[15px] font-semibold text-white"
+            className="flex h-12 items-center rounded-full bg-tomato shadow-tomato px-6 text-[15px] font-extrabold text-white"
           >
             Ir a la semana
           </Link>
@@ -95,12 +95,12 @@ export default function ProposeSheet({ dish, onClose }: Props) {
                   <button
                     onClick={() => choose(o)}
                     disabled={saving}
-                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[14px] border border-[#EFE7DB] bg-surface px-3.5 py-2.5 text-left disabled:opacity-50"
+                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[14px] border border-rule bg-note px-3.5 py-2.5 text-left disabled:opacity-50"
                   >
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="text-[13px] font-semibold text-ink-soft">{slotTitle(s.date, s.meal)}</span>
                       <span className="truncate text-[15px] font-semibold">{current?.name ?? 'Sin plato'}</span>
-                      <span className={`text-[12.5px] font-medium ${o.ok < before ? 'text-[#6B5210]' : 'text-[#2448B8]'}`}>
+                      <span className={`text-[12.5px] font-semibold ${o.ok < before ? 'text-notice-ink' : 'text-ok'}`}>
                         Reglas: {before} → {o.ok} de {o.total}
                       </span>
                     </span>

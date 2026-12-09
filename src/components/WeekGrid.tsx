@@ -7,8 +7,8 @@ const cellClass = (c: Cell) =>
   c.kind === 'plato'
     ? CATEGORY_FILL[c.category]
     : c.kind === 'fuera'
-      ? 'border-[1.5px] border-dashed border-[#CFC5B8] bg-white'
-      : 'bg-[#F3EDE4]'
+      ? 'border-[1.5px] border-dashed border-ink-line bg-white'
+      : 'bg-rail'
 
 /** Cuadrícula 2 × 7 de una semana coloreada por categoría (docs/mockup/Historial.dc.html). */
 export default function WeekGrid({ rows }: { rows: [Cell[], Cell[]] }) {
@@ -16,14 +16,14 @@ export default function WeekGrid({ rows }: { rows: [Cell[], Cell[]] }) {
     <div aria-hidden="true" className="flex flex-col gap-[5px]">
       <div className="flex gap-1.5 pl-[58px]">
         {LETTERS.map((l) => (
-          <span key={l} className="w-8 text-center text-[11px] font-semibold text-ink-soft">
+          <span key={l} className="w-8 text-center text-[12.5px] font-semibold text-ink-soft">
             {l}
           </span>
         ))}
       </div>
       {rows.map((cells, i) => (
         <div key={i} className="flex items-center gap-1.5">
-          <span className="w-[52px] text-[11px] font-semibold tracking-[0.4px] text-ink-soft uppercase">
+          <span className="w-[52px] text-[12.5px] font-semibold tracking-[0.4px] text-ink-soft uppercase">
             {i === 0 ? 'Comida' : 'Cena'}
           </span>
           {cells.map((c, j) => (

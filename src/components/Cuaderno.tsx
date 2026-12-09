@@ -59,12 +59,24 @@ export function GroupedRow({
 }
 
 /** Cinta washi: solo para lo de hoy y alguna tarjeta destacada. Se coloca centrada sobre el borde superior. */
-export function Washi({ width = 86, rotate = -3, className = '' }: { width?: number; rotate?: number; className?: string }) {
+export function Washi({
+  width = 86,
+  rotate = -3,
+  right,
+  className = '',
+}: {
+  width?: number
+  rotate?: number
+  /** Distancia al borde derecho; sin ella, la cinta va centrada. */
+  right?: number
+  className?: string
+}) {
+  const place = right === undefined ? { left: '50%', marginLeft: -width / 2 } : { right }
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute -top-[11px] left-1/2 h-6 border-x-2 border-dotted border-washi-edge bg-washi ${className}`}
-      style={{ width, marginLeft: -width / 2, transform: `rotate(${rotate}deg)` }}
+      className={`pointer-events-none absolute -top-[11px] h-6 border-x-2 border-dotted border-washi-edge bg-washi ${className}`}
+      style={{ width, ...place, transform: `rotate(${rotate}deg)` }}
     />
   )
 }

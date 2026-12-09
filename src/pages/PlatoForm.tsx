@@ -111,7 +111,7 @@ export default function PlatoForm() {
   }
 
   return (
-    <div className="flex flex-1 flex-col bg-surface">
+    <div className="flex flex-1 flex-col bg-note">
       <header className="flex items-center gap-1 px-4 pt-5 pb-2">
         <Link
           to={id ? `/platos/${id}/editar` : '/platos'}
@@ -120,7 +120,7 @@ export default function PlatoForm() {
         >
           <CloseIcon size={22} />
         </Link>
-        <h1 className="m-0 font-display text-[31px] font-semibold tracking-[0.2px] text-red">{id ? 'Clasificación' : 'Nuevo plato'}</h1>
+        <h1 className="m-0 font-display text-[31px] font-semibold tracking-[0.2px] text-tomato">{id ? 'Clasificación' : 'Nuevo plato'}</h1>
       </header>
 
       {loading ? null : (
@@ -201,7 +201,7 @@ export default function PlatoForm() {
             type="button"
             aria-expanded={more}
             onClick={() => setMore(!more)}
-            className="flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#4A3F37]"
+            className="flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-chip-ink"
           >
             <ChevronDownIcon size={18} className={more ? 'rotate-180' : undefined} />
             Más opciones: tipo, esfuerzo, etiquetas, favorito
@@ -252,7 +252,7 @@ export default function PlatoForm() {
           )}
 
           {errors.length > 0 && (
-            <ul role="alert" className="m-0 list-none rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
+            <ul role="alert" className="m-0 list-none rounded-[14px] bg-tomato-tint p-3.5 text-sm font-semibold text-tomato-ink">
               {errors.map((e) => (
                 <li key={e}>{e}</li>
               ))}
@@ -263,7 +263,7 @@ export default function PlatoForm() {
             <button
               type="submit"
               disabled={busy}
-              className="h-[54px] rounded-2xl bg-accent text-base font-bold text-white disabled:opacity-60"
+              className="h-[54px] rounded-2xl bg-tomato text-base font-bold text-white disabled:opacity-60"
             >
               {busy ? 'Guardando…' : 'Guardar plato'}
             </button>
@@ -273,7 +273,7 @@ export default function PlatoForm() {
                 disabled={busy}
                 onClick={() => void toggleActive()}
                 className={`h-11 rounded-xl text-sm font-semibold disabled:opacity-60 ${
-                  original.active ? 'text-[#A3132A]' : 'text-ink'
+                  original.active ? 'text-tomato-ink' : 'text-ink'
                 }`}
               >
                 {original.active ? 'Desactivar plato' : 'Reactivar plato'}

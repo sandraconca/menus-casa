@@ -7,7 +7,7 @@ import PageHeader from '../components/PageHeader'
 import { useHouseholdId } from '../lib/auth'
 import { getPreferences, savePreferences } from '../lib/ideas'
 
-const label = 'mx-1 text-[11px] font-bold tracking-[0.9px] text-ink-soft uppercase'
+const label = 'mx-1 text-[12.5px] font-bold tracking-[0.9px] text-ink-soft uppercase'
 
 export default function GustosIA() {
   const householdId = useHouseholdId()
@@ -45,7 +45,7 @@ export default function GustosIA() {
       <PageHeader title="Gustos para la IA" kicker="Ajustes" backTo="/ajustes" backLabel="Volver a Ajustes" />
       <main className="flex flex-1 flex-col px-4 pb-6">
         {error && (
-          <p role="alert" className="mt-2 mb-0 rounded-[14px] bg-red-tint px-3.5 py-3 text-sm text-red">
+          <p role="alert" className="mt-2 mb-0 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-sm text-tomato">
             {error}
           </p>
         )}
@@ -57,20 +57,20 @@ export default function GustosIA() {
               title="No nos gusta"
               items={prefs.dislikes}
               onChange={(dislikes) => set({ dislikes })}
-              chipClass="bg-[#F3EDE4] text-ink"
+              chipClass="bg-rail text-ink"
               hint="La IA no los propondrá."
             />
             <ChipList
               title="Alergias e intolerancias"
               items={prefs.allergies}
               onChange={(allergies) => set({ allergies })}
-              chipClass="bg-red-tint text-red"
+              chipClass="bg-tomato-tint text-tomato"
               hint="Además de avisar a la IA, la app revisa los ingredientes y avisa si se cuela alguno."
             />
 
             <section className="mt-5 flex flex-col gap-2">
               <h2 className={`${label} m-0`}>Cómo cocináis</h2>
-              <ul className="m-0 list-none rounded-2xl bg-card p-0 pl-3.5 shadow-[var(--shadow-card)]">
+              <ul className="m-0 list-none rounded-2xl bg-note p-0 pl-3.5 shadow-note">
                 {(
                   [
                     ['cooking_for_two', 'Cocinamos para 2'],
@@ -78,7 +78,7 @@ export default function GustosIA() {
                     ['air_fryer', 'Tenemos freidora de aire'],
                   ] as const
                 ).map(([key, text], i) => (
-                  <li key={key} className={`flex min-h-[52px] items-center gap-2.5 pr-3.5 ${i ? 'border-t border-hairline' : ''}`}>
+                  <li key={key} className={`flex min-h-[52px] items-center gap-2.5 pr-3.5 ${i ? 'border-t border-rule' : ''}`}>
                     <span className="flex-1 text-[15px]">{text}</span>
                     <button
                       type="button"
@@ -86,9 +86,9 @@ export default function GustosIA() {
                       aria-checked={prefs[key]}
                       aria-label={text}
                       onClick={() => set({ [key]: !prefs[key] })}
-                      className={`flex h-[31px] w-[51px] shrink-0 rounded-full p-0.5 ${prefs[key] ? 'justify-end bg-blue' : 'justify-start bg-[#E2D8CA]'}`}
+                      className={`flex h-[31px] w-[51px] shrink-0 rounded-full p-0.5 ${prefs[key] ? 'justify-end bg-ok' : 'justify-start bg-chip-line'}`}
                     >
-                      <span className="h-[27px] w-[27px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)]" />
+                      <span className="h-[27px] w-[27px] rounded-full bg-white shadow-soft" />
                     </button>
                   </li>
                 ))}
@@ -106,18 +106,18 @@ export default function GustosIA() {
                 value={prefs.notes ?? ''}
                 onChange={(e) => set({ notes: e.target.value })}
                 placeholder="Entre semana, mejor sin horno."
-                className="resize-none rounded-2xl border border-[#E2D8CA] bg-card px-3.5 py-3 text-[14.5px] leading-[1.45] text-ink outline-none focus:border-accent"
+                className="resize-none rounded-2xl border border-chip-line bg-note px-3.5 py-3 text-[14.5px] leading-[1.45] text-ink outline-none focus:border-tomato"
               />
             </section>
           </>
         )}
       </main>
-      <footer className="sticky bottom-0 z-10 mt-auto border-t border-hairline bg-[rgba(251,244,228,0.94)] px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-[16px]">
+      <footer className="sticky bottom-0 z-10 mt-auto border-t border-rule paper px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={save}
           disabled={!prefs || status === 'saving'}
-          className="h-[52px] w-full rounded-full bg-red text-[15.5px] font-bold text-white disabled:opacity-60"
+          className="h-[52px] w-full rounded-full bg-tomato shadow-tomato text-[15.5px] font-bold text-white disabled:opacity-60"
         >
           {status === 'saving' ? 'Guardando…' : status === 'saved' ? 'Gustos guardados ✓' : 'Guardar gustos'}
         </button>
@@ -152,7 +152,7 @@ function ChipList({
   return (
     <section className="mt-5 flex flex-col gap-2">
       <h2 className={`${label} m-0`}>{title}</h2>
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-card p-2.5 shadow-[var(--shadow-card)]">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-note p-2.5 shadow-note">
         {items.map((it) => (
           <span key={it} className={`flex h-[34px] items-center rounded-full pr-1 pl-3 text-[13.5px] font-semibold ${chipClass}`}>
             {it}
@@ -166,7 +166,7 @@ function ChipList({
             </button>
           </span>
         ))}
-        {items.length === 0 && !adding && <span className="px-1.5 text-[13.5px] text-ink-muted">Ninguna apuntada</span>}
+        {items.length === 0 && !adding && <span className="px-1.5 text-[13.5px] text-ink-soft">Ninguna apuntada</span>}
         {adding ? (
           <input
             autoFocus
@@ -183,19 +183,19 @@ function ChipList({
             }}
             onBlur={add}
             enterKeyHint="done"
-            className="h-[34px] min-w-[140px] flex-1 rounded-full border border-[#E2D8CA] bg-white px-3 text-sm outline-none focus:border-accent"
+            className="h-[34px] min-w-[140px] flex-1 rounded-full border border-chip-line bg-white px-3 text-sm outline-none focus:border-tomato"
           />
         ) : (
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="h-[34px] rounded-full border border-dashed border-[#CFC5B8] px-3 text-[13.5px] font-semibold text-red"
+            className="h-[34px] rounded-full border border-dashed border-ink-line px-3 text-[13.5px] font-semibold text-tomato"
           >
             + Añadir
           </button>
         )}
       </div>
-      <p className="mx-1 my-0 text-[12px] leading-snug text-ink-soft">{hint}</p>
+      <p className="mx-1 my-0 text-[12.5px] leading-snug text-ink-soft">{hint}</p>
     </section>
   )
 }

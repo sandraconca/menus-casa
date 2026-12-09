@@ -32,14 +32,14 @@ import {
   type Unit,
 } from '../lib/recipes'
 
-const box = 'h-11 rounded-xl border border-[#E2D8CA]'
+const box = 'h-11 rounded-xl border border-chip-line'
 
 type AiResult = { added: string[]; checks: Completion['check']; before: { rows: DraftRow[]; steps: string } }
 
 /** Desplegable de unidad con «al gusto» (valor vacío). */
 function UnitSelect({ name, value, onChange, className }: { name: string; value: Unit | null; onChange: (u: Unit | null) => void; className: string }) {
   return (
-    <span className={`relative flex items-center justify-center gap-0.5 text-[14px] font-bold text-[#4A3F37] ${className}`}>
+    <span className={`relative flex items-center justify-center gap-0.5 text-[14px] font-bold text-chip-ink ${className}`}>
       {value ?? 'Al gusto'}
       <ChevronDownIcon size={12} />
       <select
@@ -260,17 +260,17 @@ export default function EditarPlato() {
     : ''
 
   return (
-    <div className="flex flex-1 flex-col bg-surface">
+    <div className="flex flex-1 flex-col bg-note">
       <header className="flex items-center gap-1 pt-5 pr-3 pb-2 pl-4">
         <Link to={`/platos/${id}`} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft">
           <CloseIcon size={22} />
         </Link>
-        <h1 className="m-0 flex-1 font-display text-[31px] font-semibold tracking-[0.2px] text-red">Editar plato</h1>
+        <h1 className="m-0 flex-1 font-display text-[31px] font-semibold tracking-[0.2px] text-tomato">Editar plato</h1>
       </header>
 
       {!dish && !error && <p className="px-4 py-10 text-center text-sm text-ink-soft">Cargando…</p>}
       {!dish && error && (
-        <p role="alert" className="mx-4 rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
+        <p role="alert" className="mx-4 rounded-[14px] bg-tomato-tint p-3.5 text-sm font-semibold text-tomato-ink">
           {error}
         </p>
       )}
@@ -278,7 +278,7 @@ export default function EditarPlato() {
       {dish && (
         <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-[22px] px-4 pt-2 pb-6">
           <div className="flex flex-col gap-2">
-            <label htmlFor="nombre" className="text-[13px] font-semibold text-[#4A3F37]">
+            <label htmlFor="nombre" className="text-[13px] font-semibold text-chip-ink">
               Nombre
             </label>
             <input
@@ -286,24 +286,24 @@ export default function EditarPlato() {
               value={name}
               onChange={(e) => edit(setName)(e.target.value)}
               autoComplete="off"
-              className="h-12 rounded-[14px] border border-[#E2D8CA] px-3.5 text-[15px] text-ink outline-none focus:border-accent"
+              className="h-12 rounded-[14px] border border-chip-line px-3.5 text-[15px] text-ink outline-none focus:border-tomato"
             />
           </div>
 
           <button
             type="button"
             onClick={() => void toClassification()}
-            className="flex min-h-14 items-center gap-3 rounded-[14px] bg-[#FBF4E4] px-3.5 py-2.5 text-left"
+            className="flex min-h-14 items-center gap-3 rounded-[14px] bg-paper px-3.5 py-2.5 text-left"
           >
             <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[13px] font-semibold text-[#4A3F37]">Clasificación</span>
+              <span className="text-[13px] font-semibold text-chip-ink">Clasificación</span>
               <span className="text-sm font-semibold">{summary}</span>
             </span>
             <ChevronRightIcon size={18} className="shrink-0 text-ink-soft" />
           </button>
 
           {ai.result ? (
-            <div role="status" className="flex flex-col gap-2 rounded-[14px] bg-[#E3E9F8] px-3.5 py-3 text-[#1C3A8F]">
+            <div role="status" className="flex flex-col gap-2 rounded-[14px] bg-ok-tint px-3.5 py-3 text-ok">
               <p className="m-0 text-[14px] leading-snug font-semibold">
                 He rellenado los pasos
                 {ai.result.added.length > 0 &&
@@ -319,7 +319,7 @@ export default function EditarPlato() {
                   ))}
                 </ul>
               )}
-              <button type="button" onClick={undoCompletion} className="h-9 self-start rounded-full bg-white px-3.5 text-[13px] font-bold text-[#2448B8]">
+              <button type="button" onClick={undoCompletion} className="h-9 self-start rounded-full bg-white px-3.5 text-[13px] font-bold text-ok">
                 Deshacer
               </button>
             </div>
@@ -328,9 +328,9 @@ export default function EditarPlato() {
               type="button"
               onClick={() => void complete()}
               disabled={ai.busy}
-              className="flex min-h-14 items-center gap-3 rounded-[14px] border border-[#E2D8CA] px-3.5 py-2.5 text-left disabled:opacity-70"
+              className="flex min-h-14 items-center gap-3 rounded-[14px] border border-chip-line px-3.5 py-2.5 text-left disabled:opacity-70"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-tint text-red">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tomato-tint text-tomato">
                 <BulbIcon size={20} />
               </span>
               <span className="flex flex-1 flex-col gap-0.5">
@@ -340,7 +340,7 @@ export default function EditarPlato() {
             </button>
           )}
           {ai.error && (
-            <p role="alert" className="-mt-3 mb-0 rounded-[14px] bg-[#F8E1E1] px-3.5 py-2.5 text-sm text-[#A3132A]">
+            <p role="alert" className="-mt-3 mb-0 rounded-[14px] bg-tomato-tint px-3.5 py-2.5 text-sm text-tomato-ink">
               {ai.error}
             </p>
           )}
@@ -357,18 +357,18 @@ export default function EditarPlato() {
                 const sub = ing?.is_basic ? 'Básico de casa' : [ing?.section, r.note].filter(Boolean).join(' · ')
                 const bad = invalid.has(r.ingredientId)
                 return (
-                  <li key={r.ingredientId} className="flex items-center gap-2 border-t border-[#EFE7DB] py-2">
+                  <li key={r.ingredientId} className="flex items-center gap-2 border-t border-rule py-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-px">
                       <span className="text-[15px] leading-[1.3] font-semibold">
                         {label}
                         {ai.result?.added.includes(r.ingredientId) && (
-                          <span className="ml-1.5 rounded-md bg-[#E3E9F8] px-1.5 py-px align-middle text-[11px] font-bold text-[#2448B8]">nuevo</span>
+                          <span className="ml-1.5 rounded-md bg-ok-tint px-1.5 py-px align-middle text-[12.5px] font-bold text-ok">nuevo</span>
                         )}
                       </span>
-                      <span className="truncate text-xs text-ink-soft">{sub}</span>
+                      <span className="truncate text-[12.5px] text-ink-soft">{sub}</span>
                     </div>
                     {r.unit === null ? (
-                      <UnitSelect name={label} value={null} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-32 ${box} border-transparent bg-[#F3EDE4] text-[13px] text-[#4A3F37]`} />
+                      <UnitSelect name={label} value={null} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-32 ${box} border-transparent bg-rail text-[13px] text-chip-ink`} />
                     ) : (
                       <>
                         <input
@@ -377,9 +377,9 @@ export default function EditarPlato() {
                           inputMode="decimal"
                           value={r.qty}
                           onChange={(e) => patchRow(r.ingredientId, { qty: e.target.value })}
-                          className={`w-16 ${box} px-2 text-right text-[15px] font-bold text-ink outline-none focus:border-accent ${bad ? 'border-[#A3132A] bg-[#F8E1E1]' : ''}`}
+                          className={`w-16 ${box} px-2 text-right text-[15px] font-bold text-ink outline-none focus:border-tomato ${bad ? 'border-tomato bg-tomato-tint' : ''}`}
                         />
-                        <UnitSelect name={label} value={r.unit} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-14 ${box} bg-[#FBF4E4]`} />
+                        <UnitSelect name={label} value={r.unit} onChange={(unit) => patchRow(r.ingredientId, { unit })} className={`w-14 ${box} bg-paper`} />
                       </>
                     )}
                     <button
@@ -389,7 +389,7 @@ export default function EditarPlato() {
                         setRows((rs) => rs.filter((x) => x.ingredientId !== r.ingredientId))
                         setDirty(true)
                       }}
-                      className="flex h-11 w-9 shrink-0 items-center justify-center text-[#9A8E85]"
+                      className="flex h-11 w-9 shrink-0 items-center justify-center text-ink-soft"
                     >
                       <CloseIcon size={18} />
                     </button>
@@ -400,7 +400,7 @@ export default function EditarPlato() {
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="mt-1 flex min-h-12 items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-[#CFC5B8] text-sm font-bold text-accent"
+              className="mt-1 flex min-h-12 items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-ink-line text-sm font-bold text-tomato"
             >
               <PlusIcon size={16} />
               Ingrediente
@@ -409,7 +409,7 @@ export default function EditarPlato() {
 
           <section className="flex flex-col gap-2">
             <label htmlFor="pasos" className="text-[17px] font-bold">
-              Cómo se hace <span className="text-[13px] font-medium text-ink-soft">· opcional</span>
+              Cómo se hace <span className="text-[13px] font-semibold text-ink-soft">· opcional</span>
             </label>
             <textarea
               id="pasos"
@@ -418,19 +418,19 @@ export default function EditarPlato() {
               value={steps}
               onChange={(e) => edit(setSteps)(e.target.value)}
               placeholder={'Precalienta el horno a 200 °C.\nCorta las patatas…'}
-              className="resize-none rounded-[14px] border border-[#E2D8CA] px-3.5 py-3 text-[14.5px] leading-normal text-ink outline-none focus:border-accent"
+              className="resize-none rounded-[14px] border border-chip-line px-3.5 py-3 text-[14.5px] leading-normal text-ink outline-none focus:border-tomato"
             />
             <span className="text-[12.5px] text-ink-soft">Un paso por línea; se numeran solos en la ficha.</span>
           </section>
 
           <label
             className={`relative flex min-h-[52px] items-center gap-3 rounded-[14px] px-3.5 text-[14.5px] font-semibold ${
-              reviewed ? 'bg-[#E3E9F8] text-[#22562B]' : 'bg-[#FBF4E4] text-[#4A3F37]'
+              reviewed ? 'bg-ok-tint text-ok' : 'bg-paper text-chip-ink'
             }`}
           >
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] ${
-                reviewed ? 'bg-[#2448B8] text-white' : 'border-2 border-[#CFC5B8] bg-surface'
+                reviewed ? 'bg-ok text-white' : 'border-2 border-ink-line bg-note'
               }`}
             >
               {reviewed && <CheckIcon size={16} />}
@@ -445,13 +445,13 @@ export default function EditarPlato() {
           </label>
 
           {error && (
-            <p role="alert" className="m-0 rounded-[14px] bg-[#F8E1E1] p-3.5 text-sm font-medium text-[#A3132A]">
+            <p role="alert" className="m-0 rounded-[14px] bg-tomato-tint p-3.5 text-sm font-semibold text-tomato-ink">
               {error}
             </p>
           )}
 
           <div className="mt-auto flex flex-col gap-2">
-            <button type="submit" disabled={busy} className="h-[54px] rounded-2xl bg-accent text-base font-bold text-white disabled:opacity-60">
+            <button type="submit" disabled={busy} className="h-[54px] rounded-2xl bg-tomato text-base font-bold text-white disabled:opacity-60">
               {busy ? 'Guardando…' : 'Guardar'}
             </button>
             {next && (
@@ -459,10 +459,10 @@ export default function EditarPlato() {
                 type="button"
                 onClick={() => void saveAndNext()}
                 disabled={busy}
-                className="flex min-h-12 flex-col items-center justify-center rounded-2xl border border-[#E2D8CA] px-3 py-1.5 text-[14.5px] font-bold text-ink disabled:opacity-60"
+                className="flex min-h-12 flex-col items-center justify-center rounded-2xl border border-chip-line px-3 py-1.5 text-[14.5px] font-bold text-ink disabled:opacity-60"
               >
                 Guardar y siguiente pendiente
-                <span className="max-w-full truncate text-[12px] font-medium text-ink-soft">{next.name}</span>
+                <span className="max-w-full truncate text-[12.5px] font-semibold text-ink-soft">{next.name}</span>
               </button>
             )}
           </div>

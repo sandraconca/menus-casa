@@ -70,14 +70,14 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
 
   return (
     <div className="fixed inset-0 z-50">
-      <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-[rgba(17,24,39,0.42)]" />
+      <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"
         aria-label="Añadir ingrediente"
-        className="absolute inset-x-0 bottom-0 mx-auto flex h-[680px] max-h-[92dvh] max-w-[600px] flex-col rounded-t-3xl bg-surface px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))]"
+        className="absolute inset-x-0 bottom-0 mx-auto flex h-[680px] max-h-[92dvh] max-w-[600px] flex-col rounded-t-3xl bg-note px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))]"
       >
-        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#CFC5B8]" />
+        <div className="h-[5px] w-10 self-center rounded-[3px] bg-ink-line" />
         <div className="mt-2 flex items-center justify-between">
           <h1 className="m-0 text-[22px] font-bold tracking-[-0.2px]">Añadir ingrediente</h1>
           <button onClick={onClose} aria-label="Cerrar" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft">
@@ -85,7 +85,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
           </button>
         </div>
 
-        <div className="mt-2 flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border-[1.5px] border-accent px-3.5 text-ink-soft">
+        <div className="mt-2 flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border-[1.5px] border-tomato px-3.5 text-ink-soft">
           <SearchIcon size={18} className="shrink-0" />
           <input
             type="search"
@@ -113,12 +113,12 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
                   const on = selected?.id === i.id
                   const count = uses.get(i.id) ?? 0
                   return (
-                    <li key={i.id} className={n ? 'border-t border-[#EFE7DB]' : ''}>
+                    <li key={i.id} className={n ? 'border-t border-rule' : ''}>
                       <button
                         type="button"
                         aria-pressed={on}
                         onClick={() => pick(i)}
-                        className={`flex min-h-14 w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left ${on ? 'bg-[#FDF0EC]' : ''}`}
+                        className={`flex min-h-14 w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left ${on ? 'bg-tomato-wash' : ''}`}
                       >
                         <span className="flex flex-1 flex-col gap-0.5">
                           <span className="text-[15px] font-semibold">{i.name}</span>
@@ -126,7 +126,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
                             {i.is_basic ? 'Básico de casa' : i.section} · {count === 1 ? 'en 1 plato' : `en ${count} platos`}
                           </span>
                         </span>
-                        {on && <CheckIcon size={20} className="text-accent" />}
+                        {on && <CheckIcon size={20} className="text-tomato" />}
                       </button>
                     </li>
                   )
@@ -148,7 +148,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
                 setError(null)
               }}
               className={`mt-1.5 flex min-h-[52px] shrink-0 items-center gap-2 rounded-xl border-[1.5px] border-dashed px-3 text-left text-sm font-semibold ${
-                creating ? 'border-accent bg-[#FDF0EC] text-ink' : 'border-[#CFC5B8] text-[#4A3F37]'
+                creating ? 'border-tomato bg-tomato-wash text-ink' : 'border-ink-line text-chip-ink'
               }`}
             >
               <PlusIcon size={16} className="shrink-0" />
@@ -157,19 +157,19 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
           )}
           {creating && (
             <div className="mt-3 flex flex-col gap-2.5">
-              <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#4A3F37]">
+              <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-chip-ink">
                 Sección del súper
                 <select
                   value={section}
                   onChange={(e) => setSection(e.target.value as Section)}
-                  className="h-11 rounded-xl border border-[#E2D8CA] bg-surface px-3 text-[15px] font-semibold text-ink"
+                  className="h-11 rounded-xl border border-chip-line bg-note px-3 text-[15px] font-semibold text-ink"
                 >
                   {SECTIONS.map((s) => (
                     <option key={s}>{s}</option>
                   ))}
                 </select>
               </label>
-              <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-[#4A3F37]">
+              <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-chip-ink">
                 <input
                   type="checkbox"
                   checked={basic}
@@ -177,7 +177,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
                     setBasic(e.target.checked)
                     if (e.target.checked) setUnit(null)
                   }}
-                  className="h-5 w-5 accent-accent"
+                  className="h-5 w-5 accent-tomato"
                 />
                 Básico de casa (sal, aceite, especias…)
               </label>
@@ -185,8 +185,8 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
           )}
         </div>
 
-        <div className="flex shrink-0 flex-col gap-2.5 border-t border-[#EFE7DB] pt-3.5">
-          <span className="text-[13px] font-semibold text-[#4A3F37]">
+        <div className="flex shrink-0 flex-col gap-2.5 border-t border-rule pt-3.5">
+          <span className="text-[13px] font-semibold text-chip-ink">
             {name ? `Cantidad de ${name.toLowerCase()} para ${servings}` : `Cantidad para ${servings}`}
           </span>
           <div className="flex gap-2">
@@ -197,9 +197,9 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
               disabled={unit === null}
               onChange={(e) => setQty(e.target.value)}
               placeholder={unit === null ? '—' : ''}
-              className="h-12 min-w-0 flex-1 rounded-xl border border-[#E2D8CA] px-3 text-base font-bold text-ink outline-none disabled:bg-[#FBF4E4]"
+              className="h-12 min-w-0 flex-1 rounded-xl border border-chip-line px-3 text-base font-bold text-ink outline-none disabled:bg-paper"
             />
-            <div role="group" aria-label="Unidad" className="grid w-[200px] grid-cols-4 gap-0.5 rounded-xl bg-[#F3EDE4] p-[3px]">
+            <div role="group" aria-label="Unidad" className="grid w-[200px] grid-cols-4 gap-0.5 rounded-xl bg-rail p-[3px]">
               {UNIT_CHOICES.map((u) => {
                 const on = unit === u.value
                 return (
@@ -208,8 +208,8 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
                     type="button"
                     aria-pressed={on}
                     onClick={() => setUnit(u.value)}
-                    className={`h-[42px] rounded-[9px] p-0 ${u.value ? 'text-[13px]' : 'text-[11.5px]'} ${
-                      on ? 'bg-surface font-bold text-ink shadow-sm' : 'font-semibold text-ink-soft'
+                    className={`h-[42px] rounded-[9px] p-0 ${u.value ? 'text-[13px]' : 'text-[12.5px]'} ${
+                      on ? 'bg-note font-bold text-ink shadow-sm' : 'font-semibold text-ink-soft'
                     }`}
                   >
                     {u.label}
@@ -219,7 +219,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
             </div>
           </div>
           {error && (
-            <p role="alert" className="m-0 text-[13px] font-medium text-[#A3132A]">
+            <p role="alert" className="m-0 text-[13px] font-semibold text-tomato-ink">
               {error}
             </p>
           )}
@@ -227,7 +227,7 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
             type="button"
             disabled={busy}
             onClick={() => void add()}
-            className="h-[52px] rounded-2xl bg-accent text-[15px] font-bold text-white disabled:opacity-60"
+            className="h-[52px] rounded-2xl bg-tomato text-[15px] font-bold text-white disabled:opacity-60"
           >
             {busy ? 'Añadiendo…' : 'Añadir al plato'}
           </button>

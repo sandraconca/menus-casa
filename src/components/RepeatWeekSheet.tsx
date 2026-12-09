@@ -62,7 +62,7 @@ export default function RepeatWeekSheet({ source, dishes, onClose }: Props) {
   return (
     <Sheet label="Repetir semana" title="Repetir semana" subtitle={`La del ${weekRange(source.weekStart)}`} onClose={onClose}>
       {error && (
-        <p role="alert" className="m-0 mb-3 rounded-[14px] bg-[#F8E1E1] px-3.5 py-3 text-sm text-[#A3132A]">
+        <p role="alert" className="m-0 mb-3 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-sm text-tomato-ink">
           {error}
         </p>
       )}
@@ -76,7 +76,7 @@ export default function RepeatWeekSheet({ source, dishes, onClose }: Props) {
           <button
             onClick={() => run(() => save(pending))}
             disabled={busy}
-            className="flex h-12 items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-white disabled:opacity-50"
+            className="flex h-12 items-center justify-center rounded-full bg-tomato shadow-tomato px-6 text-[15px] font-extrabold text-white disabled:opacity-50"
           >
             Repetir igualmente
           </button>
@@ -95,7 +95,7 @@ export default function RepeatWeekSheet({ source, dishes, onClose }: Props) {
                 <button
                   onClick={() => pick(t.weekStart)}
                   disabled={busy}
-                  className="flex min-h-14 w-full flex-col justify-center gap-0.5 rounded-[14px] border border-[#EFE7DB] bg-surface px-3.5 py-2.5 text-left disabled:opacity-50"
+                  className="flex min-h-14 w-full flex-col justify-center gap-0.5 rounded-[14px] border border-rule bg-note px-3.5 py-2.5 text-left disabled:opacity-50"
                 >
                   <span className="text-[15px] font-semibold">{t.label}</span>
                   <span className="text-[13px] text-ink-soft">

@@ -33,7 +33,7 @@ type Data = { rules: Rule[]; defaults: DefaultSlot[]; dishes: Dish[] }
 const DAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
 // Amplía la zona táctil a 44 px sin cambiar el tamaño que se ve.
 const hit = "relative after:absolute after:-inset-1.5 after:content-['']"
-const card = 'rounded-2xl border border-[#EFE7DB] bg-surface'
+const card = 'rounded-2xl border border-rule bg-note'
 const h2 = 'm-0 mx-1 text-lg font-bold'
 const hint = 'mx-1 text-[13px] leading-[1.45] text-ink-soft'
 
@@ -117,7 +117,7 @@ export default function Ajustes() {
       <PageHeader title="Ajustes" backTo="/" backLabel="Volver al inicio" />
 
       {error && (
-        <p role="alert" className="mx-4 mt-1 rounded-[14px] bg-[#F8E1E1] px-3.5 py-3 text-sm text-[#A3132A]">
+        <p role="alert" className="mx-4 mt-1 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-sm text-tomato-ink">
           {error}
         </p>
       )}
@@ -136,7 +136,7 @@ export default function Ajustes() {
 
           {groups.map((g) => (
             <section key={g.title} className="mx-4 mt-4 flex flex-col gap-2">
-              <h3 className="m-0 mx-1 text-xs font-bold tracking-[0.7px] text-ink-soft uppercase">{g.title}</h3>
+              <h3 className="m-0 mx-1 text-[12.5px] font-bold tracking-[0.7px] text-ink-soft uppercase">{g.title}</h3>
               <div className={`${card} px-3.5`}>
                 {g.items.map((item, i) => (
                   <RuleRow key={item.rule.id} item={item} first={i === 0} onPatch={(p) => patchRule(item.rule, p)} />
@@ -152,12 +152,12 @@ export default function Ajustes() {
                 se pierden.
               </p>
               <div className="flex gap-2">
-                <button onClick={restore} className="h-11 flex-1 rounded-full bg-accent text-sm font-semibold text-white">
+                <button onClick={restore} className="h-11 flex-1 rounded-full bg-tomato shadow-tomato text-sm font-extrabold text-white">
                   Restaurar
                 </button>
                 <button
                   onClick={() => setConfirmRestore(false)}
-                  className="h-11 flex-1 rounded-full border border-[#E2D8CA] bg-surface text-sm font-semibold"
+                  className="h-11 flex-1 rounded-full border border-chip-line bg-note text-sm font-semibold"
                 >
                   Cancelar
                 </button>
@@ -215,7 +215,7 @@ export default function Ajustes() {
                 </span>
                 <ChevronRightIcon size={18} className="text-ink-soft" />
               </Link>
-              <Link to="/ajustes/importar-recetas" className="flex min-h-14 items-center gap-3 border-t border-[#EFE7DB]">
+              <Link to="/ajustes/importar-recetas" className="flex min-h-14 items-center gap-3 border-t border-rule">
                 <UploadIcon size={20} className="shrink-0 text-ink-soft" />
                 <span className="flex flex-1 flex-col">
                   <span className="text-[15px] font-semibold">Importar recetas desde CSV</span>
@@ -223,7 +223,7 @@ export default function Ajustes() {
                 </span>
                 <ChevronRightIcon size={18} className="text-ink-soft" />
               </Link>
-              <button onClick={exportCsv} className="flex min-h-14 w-full items-center gap-3 border-t border-[#EFE7DB] text-left">
+              <button onClick={exportCsv} className="flex min-h-14 w-full items-center gap-3 border-t border-rule text-left">
                 <UploadIcon size={20} className="shrink-0 rotate-180 text-ink-soft" />
                 <span className="flex flex-1 flex-col">
                   <span className="text-[15px] font-semibold">Exportar platos a CSV</span>
@@ -242,7 +242,7 @@ export default function Ajustes() {
               </div>
               <button
                 onClick={() => void signOut()}
-                className="min-h-12 w-full border-t border-[#EFE7DB] text-left text-[15px] font-bold text-[#A3132A]"
+                className="min-h-12 w-full border-t border-rule text-left text-[15px] font-bold text-tomato-ink"
               >
                 Cerrar sesión
               </button>
@@ -258,7 +258,7 @@ function RuleRow({ item, first, onPatch }: { item: RuleItem; first: boolean; onP
   const { rule, value } = item
   return (
     <div
-      className={`flex flex-col gap-2.5 py-3 ${first ? '' : 'border-t border-[#EFE7DB]'} ${rule.active ? '' : 'opacity-55'}`}
+      className={`flex flex-col gap-2.5 py-3 ${first ? '' : 'border-t border-rule'} ${rule.active ? '' : 'opacity-55'}`}
     >
       <div className="flex items-center gap-2.5">
         <button
@@ -266,7 +266,7 @@ function RuleRow({ item, first, onPatch }: { item: RuleItem; first: boolean; onP
           aria-checked={rule.active}
           aria-label={item.name}
           onClick={() => onPatch({ active: !rule.active })}
-          className={`${hit} flex h-[26px] w-11 shrink-0 rounded-full p-[3px] ${rule.active ? 'justify-end bg-accent' : 'justify-start bg-[#CFC5B8]'}`}
+          className={`${hit} flex h-[26px] w-11 shrink-0 rounded-full p-[3px] ${rule.active ? 'justify-end bg-tomato' : 'justify-start bg-ink-line'}`}
         >
           <span className="block h-5 w-5 rounded-full bg-white" />
         </button>
@@ -278,7 +278,7 @@ function RuleRow({ item, first, onPatch }: { item: RuleItem; first: boolean; onP
             </StepButton>
             <span className="min-w-11 text-center text-sm leading-[1.15] font-bold">
               {value.n}
-              <span className="block text-[10.5px] font-semibold text-ink-soft">{value.unit}</span>
+              <span className="block text-[12.5px] font-semibold text-ink-soft">{value.unit}</span>
             </span>
             <StepButton label={`Subir ${item.name}`} disabled={value.n >= value.max} onClick={() => onPatch({ params: stepValue(item, 1)! })}>
               +
@@ -287,14 +287,14 @@ function RuleRow({ item, first, onPatch }: { item: RuleItem; first: boolean; onP
         )}
       </div>
       {item.hard ? (
-        <div className="ml-[54px] flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
+        <div className="ml-[54px] flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-soft">
           <LockIcon size={14} />
           {rule.code === 'max_main_per_week' ? 'Obligatoria · se ajusta más abajo' : 'Obligatoria'}
         </div>
       ) : (
         <div className="ml-[54px] flex items-center gap-2">
-          <span className="text-xs text-ink-soft">Importancia</span>
-          <div role="group" aria-label={`Importancia de ${item.name}`} className="grid w-[186px] grid-cols-3 gap-0.5 rounded-[10px] bg-[#F3EDE4] p-[3px]">
+          <span className="text-[12.5px] text-ink-soft">Importancia</span>
+          <div role="group" aria-label={`Importancia de ${item.name}`} className="grid w-[186px] grid-cols-3 gap-0.5 rounded-[10px] bg-rail p-[3px]">
             {IMPORTANCE.map((imp) => {
               const on = imp.label === item.importance
               return (
@@ -302,7 +302,7 @@ function RuleRow({ item, first, onPatch }: { item: RuleItem; first: boolean; onP
                   key={imp.label}
                   aria-pressed={on}
                   onClick={() => rule.weight !== imp.weight && onPatch({ weight: imp.weight })}
-                  className={`${hit} h-7 rounded-lg text-xs ${on ? 'bg-white font-bold text-ink' : 'font-semibold text-ink-soft'}`}
+                  className={`${hit} h-7 rounded-lg text-[12.5px] ${on ? 'bg-white font-bold text-ink' : 'font-semibold text-ink-soft'}`}
                 >
                   {imp.label}
                 </button>
@@ -321,7 +321,7 @@ function StepButton({ label, disabled, onClick, children }: { label: string; dis
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`${hit} h-8 w-8 rounded-[10px] border border-[#E2D8CA] bg-surface text-lg font-semibold text-[#4A3F37] disabled:opacity-40`}
+      className={`${hit} h-8 w-8 rounded-[10px] border border-chip-line bg-note text-lg font-semibold text-chip-ink disabled:opacity-40`}
     >
       {children}
     </button>
@@ -335,7 +335,7 @@ function LimitSelect({ value, label, onChange, muted }: { value: number | null; 
       aria-label={label}
       value={value === null ? 'null' : String(value)}
       onChange={(e) => onChange(e.target.value === 'null' ? null : Number(e.target.value))}
-      className={`h-11 rounded-[10px] border border-[#E2D8CA] px-3 text-base font-bold text-ink ${muted ? 'bg-bg' : 'bg-surface'}`}
+      className={`h-11 rounded-[10px] border border-chip-line px-3 text-base font-bold text-ink ${muted ? 'bg-paper' : 'bg-note'}`}
     >
       {options.map((o) => (
         <option key={String(o)} value={o === null ? 'null' : String(o)}>
@@ -382,7 +382,7 @@ function IngredientLimits({ rule, mains, onChange }: { rule: Rule; mains: string
           <span className="w-11" />
         </div>
         {limits.rows.map((row) => (
-          <div key={row.name} className="flex items-center gap-2.5 border-t border-[#EFE7DB] py-1.5">
+          <div key={row.name} className="flex items-center gap-2.5 border-t border-rule py-1.5">
             <span className="min-w-0 flex-1 text-[15px] font-semibold">{capitalize(row.name)}</span>
             <LimitSelect
               label={`Límite de ${row.name}`}
@@ -392,7 +392,7 @@ function IngredientLimits({ rule, mains, onChange }: { rule: Rule; mains: string
             <button
               aria-label={`Quitar ${row.name}`}
               onClick={() => onChange({ ...limits, rows: limits.rows.filter((r) => r.name !== row.name) })}
-              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-[#9A8E85]"
+              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-ink-soft"
             >
               <CloseIcon size={18} />
             </button>
@@ -404,7 +404,7 @@ function IngredientLimits({ rule, mains, onChange }: { rule: Rule; mains: string
               e.preventDefault()
               add()
             }}
-            className="flex flex-col gap-2 border-t border-[#EFE7DB] py-2.5"
+            className="flex flex-col gap-2 border-t border-rule py-2.5"
           >
             <div className="flex gap-2">
               <input
@@ -414,18 +414,18 @@ function IngredientLimits({ rule, mains, onChange }: { rule: Rule; mains: string
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ingrediente principal"
                 aria-label="Ingrediente principal"
-                className="h-11 min-w-0 flex-1 rounded-[10px] border border-[#E2D8CA] bg-surface px-3 text-base outline-none focus:border-accent"
+                className="h-11 min-w-0 flex-1 rounded-[10px] border border-chip-line bg-note px-3 text-base outline-none focus:border-tomato"
               />
               <datalist id={listId}>
                 {suggestions.map((s) => (
                   <option key={s} value={s} />
                 ))}
               </datalist>
-              <button type="submit" className="h-11 rounded-[10px] bg-accent px-4 text-sm font-semibold text-white">
+              <button type="submit" className="h-11 rounded-[10px] bg-tomato px-4 text-sm font-semibold text-white">
                 Añadir
               </button>
             </div>
-            {problem && <span className="text-[13px] text-[#A3132A]">{problem}</span>}
+            {problem && <span className="text-[13px] text-tomato-ink">{problem}</span>}
             <span className="text-[12.5px] text-ink-soft">Empieza con 2 veces por semana; luego lo cambias en su fila.</span>
             <button type="button" onClick={() => setAdding(false)} className="min-h-11 self-start text-sm font-semibold text-ink-soft">
               Cancelar
@@ -434,7 +434,7 @@ function IngredientLimits({ rule, mains, onChange }: { rule: Rule; mains: string
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="mt-1 mb-1.5 flex min-h-11 items-center gap-2 text-sm font-bold text-accent"
+            className="mt-1 mb-1.5 flex min-h-11 items-center gap-2 text-sm font-bold text-tomato"
           >
             <PlusIcon size={18} />
             Añadir ingrediente
@@ -446,9 +446,9 @@ function IngredientLimits({ rule, mains, onChange }: { rule: Rule; mains: string
 }
 
 const CELL: Record<DefaultState, { text: string; cls: string; name: string }> = {
-  casa: { text: '', cls: 'border border-[#E2D8CA] bg-white', name: 'en casa' },
-  fuera: { text: 'Fuera', cls: 'border-[1.5px] border-dashed border-[#CFC5B8] bg-white', name: 'fuera' },
-  libre: { text: '—', cls: 'border border-[#EFE7DB] bg-[#EFE7DB]', name: 'libre' },
+  casa: { text: '', cls: 'border border-chip-line bg-white', name: 'en casa' },
+  fuera: { text: 'Fuera', cls: 'border-[1.5px] border-dashed border-ink-line bg-white', name: 'fuera' },
+  libre: { text: '—', cls: 'border border-rule bg-rail', name: 'libre' },
 }
 
 function DefaultsGrid({ defaults, onChange }: { defaults: DefaultSlot[]; onChange: (weekday: number, meal: Meal, s: DefaultState) => void }) {
@@ -459,7 +459,7 @@ function DefaultsGrid({ defaults, onChange }: { defaults: DefaultSlot[]; onChang
       <div className={cols}>
         <span />
         {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => (
-          <span key={d} className="text-center text-xs font-bold text-ink-soft">
+          <span key={d} className="text-center text-[12.5px] font-bold text-ink-soft">
             {d}
           </span>
         ))}
@@ -468,13 +468,13 @@ function DefaultsGrid({ defaults, onChange }: { defaults: DefaultSlot[]; onChang
         const meal: Meal = r === 0 ? 'comida' : 'cena'
         return (
           <div key={meal} className={cols}>
-            <span className="text-[11px] font-bold tracking-[0.5px] text-ink-soft uppercase">{meal}</span>
+            <span className="text-[12.5px] font-bold tracking-[0.5px] text-ink-soft uppercase">{meal}</span>
             {cells.map((s, i) => (
               <button
                 key={i}
                 aria-label={`${capitalize(meal)} del ${DAYS[i]}: ${CELL[s].name}`}
                 onClick={() => onChange(i + 1, meal, nextDefault(s))}
-                className={`box-border h-11 rounded-[10px] p-0 text-[10.5px] font-bold text-ink-soft ${CELL[s].cls}`}
+                className={`box-border h-11 rounded-[10px] p-0 text-[12.5px] font-bold text-ink-soft ${CELL[s].cls}`}
               >
                 {CELL[s].text}
               </button>
@@ -482,7 +482,7 @@ function DefaultsGrid({ defaults, onChange }: { defaults: DefaultSlot[]; onChang
           </div>
         )
       })}
-      <div className="mt-1.5 flex gap-3.5 text-xs text-[#4A3F37]">
+      <div className="mt-1.5 flex gap-3.5 text-[12.5px] text-chip-ink">
         {(['casa', 'fuera', 'libre'] as const).map((s) => (
           <span key={s} className="flex items-center gap-1.5">
             <span className={`box-border h-3.5 w-3.5 rounded ${CELL[s].cls}`} />

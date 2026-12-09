@@ -84,15 +84,15 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 
 // Clases completas (Tailwind solo genera las que aparecen escritas literalmente).
 export const CATEGORY_CLASS: Record<Category, string> = {
-  pescado: 'bg-tag-pescado text-tag-pescado-ink',
-  carne: 'bg-tag-carne text-tag-carne-ink',
-  ave: 'bg-tag-ave text-tag-ave-ink',
-  embutido: 'bg-tag-embutido text-tag-embutido-ink',
-  huevo: 'bg-tag-huevo text-tag-huevo-ink',
-  legumbre: 'bg-tag-legumbre text-tag-legumbre-ink',
-  queso: 'bg-tag-queso text-tag-queso-ink',
-  verdura: 'bg-tag-verdura text-tag-verdura-ink',
-  otro: 'bg-tag-otro text-tag-otro-ink',
+  pescado: 'bg-wash-pescado text-tag-pescado-ink',
+  carne: 'bg-wash-carne text-tag-carne-ink',
+  ave: 'bg-wash-ave text-tag-ave-ink',
+  embutido: 'bg-wash-embutido text-tag-embutido-ink',
+  huevo: 'bg-wash-huevo text-tag-huevo-ink',
+  legumbre: 'bg-wash-legumbre text-tag-legumbre-ink',
+  queso: 'bg-wash-queso text-tag-queso-ink',
+  verdura: 'bg-wash-verdura text-tag-verdura-ink',
+  otro: 'bg-wash-otro text-tag-otro-ink',
 }
 
 /** Categoría de color de un plato. Verdura = proteína ninguna con verdura protagonista. */
@@ -138,13 +138,13 @@ export function searchKey(text: string): string {
 
 /** Color de relleno de cada categoría (cuadrícula y barras del Historial). */
 export const CATEGORY_FILL: Record<Category, string> = {
-  pescado: 'bg-cat-pescado',
-  carne: 'bg-cat-carne',
-  ave: 'bg-cat-ave',
-  embutido: 'bg-cat-embutido',
-  huevo: 'bg-cat-huevo',
-  legumbre: 'bg-cat-legumbre',
-  queso: 'bg-cat-queso',
-  verdura: 'bg-cat-verdura',
-  otro: 'bg-cat-otro',
+  pescado: 'bg-wash-pescado',
+  carne: 'bg-wash-carne',
+  ave: 'bg-wash-ave',
+  embutido: 'bg-wash-embutido',
+  huevo: 'bg-wash-huevo',
+  legumbre: 'bg-wash-legumbre',
+  queso: 'bg-wash-queso',
+  verdura: 'bg-wash-verdura',
+  otro: 'bg-wash-otro',
 }

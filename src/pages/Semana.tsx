@@ -2,11 +2,11 @@ import { useCallback, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import ChooseDishSheet from '../components/ChooseDishSheet'
 import Icon, { type IconName } from '../components/Icon'
-import { PillNotice, PrimaryButton, ScreenTitle } from '../components/Cuaderno'
-import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, FreeIcon, LockIcon, OutIcon, RefreshIcon } from '../components/icons'
+import { PillNotice, PrimaryButton, ScreenTitle, Washi, primaryButtonClass, secondaryButtonClass } from '../components/Cuaderno'
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, LockIcon } from '../components/icons'
 import { slotKey, suggestAlternatives, type Slot } from '../generator'
 import { balanceBanner, balanceRows } from '../lib/balance'
-import { CATEGORY_LABEL, dishCategory, type Category, type Dish } from '../lib/catalog'
+import { dishCategory, type Dish } from '../lib/catalog'
 import { useWeek } from '../lib/useWeek'
 import { addDays, dayNumberOfMonth, dayShort, isMonday, isoDate, mondayOf, weekRange } from '../lib/week'
 
@@ -64,21 +64,20 @@ export default function Semana() {
         kicker={weekRange(weekStart)}
         title="Semana"
         right={
-          <div className="flex h-9 items-center rounded-full bg-card shadow-[var(--shadow-card)]">
+          <div className="-mr-2.5 flex gap-1">
             <button
               aria-label="Semana anterior"
               onClick={() => setParams({ w: addDays(weekStart, -7) }, { replace: true })}
-              className="flex h-9 w-10 items-center justify-center text-ink-soft"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-note text-ink shadow-soft"
             >
-              <ChevronLeftIcon size={18} />
+              <ChevronLeftIcon size={20} />
             </button>
-            <span className="h-4 w-px bg-[#E6DDD0]" aria-hidden="true" />
             <button
               aria-label="Semana siguiente"
               onClick={() => setParams({ w: addDays(weekStart, 7) }, { replace: true })}
-              className="flex h-9 w-10 items-center justify-center text-ink-soft"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-note text-ink shadow-soft"
             >
-              <ChevronRightIcon size={18} />
+              <ChevronRightIcon size={20} />
             </button>
           </div>
         }
@@ -87,28 +86,28 @@ export default function Semana() {
       {!isCurrent && (
         <button
           onClick={() => setParams({}, { replace: true })}
-          className="mx-auto -mt-2 mb-2 flex min-h-11 items-center px-4 text-[13px] font-semibold text-accent"
+          className="mx-auto mb-1 flex min-h-11 items-center px-4 text-[14px] font-extrabold text-tomato"
         >
           Ir a esta semana
         </button>
       )}
 
       {week.error && (
-        <p role="alert" className="mx-4 mb-3 rounded-full bg-[#F8E1E1] px-3.5 py-2.5 text-[13px] font-semibold text-[#7A1F2A]">
+        <p role="alert" className="mx-4 mb-3 rounded-[14px] bg-tomato-tint px-3.5 py-2.5 text-[13.5px] font-bold text-tomato-ink">
           {week.error}
         </p>
       )}
       {week.notice && (
-        <div role="status" className="mx-4 mb-3 flex items-center gap-2 rounded-full bg-[#EFE7DB] py-1 pr-1 pl-3.5 text-[13px] text-ink-soft">
+        <div role="status" className="mx-4 mb-3 flex items-center gap-2 rounded-[14px] bg-rail py-0.5 pr-0.5 pl-3.5 text-[13.5px] font-bold text-chip-ink">
           <span className="flex-1 py-2">{week.notice}</span>
-          <button onClick={week.dismissNotice} aria-label="Cerrar aviso" className="flex h-9 w-9 shrink-0 items-center justify-center">
+          <button onClick={week.dismissNotice} aria-label="Cerrar aviso" className="flex h-11 w-11 shrink-0 items-center justify-center">
             <CloseIcon size={18} />
           </button>
         </div>
       )}
 
       {week.loading ? (
-        <p className="px-4 py-10 text-center text-sm text-ink-soft">Cargando la semana…</p>
+        <p className="px-4 py-10 text-center font-hand text-[22px] font-semibold text-pencil">Cargando la semana…</p>
       ) : !input ? null : !slots.length ? (
         <EmptyWeek
           weekStart={weekStart}
@@ -125,51 +124,52 @@ export default function Semana() {
             </PillNotice>
           )}
 
-          <div className="flex flex-col gap-2.5 px-4">
-            {days.map(([date, daySlots]) => (
-              <section
-                key={date}
-                aria-label={`${dayShort(date)} ${dayNumberOfMonth(date)}`}
-                className={`flex gap-2 rounded-[18px] bg-card py-1 pr-1.5 pl-2.5 ${
-                  date === today ? 'shadow-[0_0_0_1.5px_#A3132A,var(--shadow-card-lg)]' : 'shadow-[var(--shadow-card)]'
-                } ${date < today ? 'opacity-60' : ''}`}
-              >
-                <div className="flex w-[38px] shrink-0 flex-col items-center pt-3">
-                  <span
-                    className={`text-[10.5px] font-bold tracking-[0.6px] uppercase ${date === today ? 'text-red' : 'text-ink-soft'}`}
-                  >
-                    {date === today ? 'Hoy' : dayShort(date)}
-                  </span>
-                  <span className={`font-display text-[21px] leading-[1.2] font-semibold ${date === today ? 'text-red' : 'text-ink'}`}>
-                    {dayNumberOfMonth(date)}
-                  </span>
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  {daySlots.map((s) => (
-                    <SlotRow
-                      key={s.meal}
-                      slot={s}
-                      dish={s.dishId ? byId.get(s.dishId) : undefined}
-                      side={s.sideDishId ? byId.get(s.sideDishId) : undefined}
-                      busy={week.busy}
-                      onOpen={() => setParam('hueco', slotKey(s))}
-                      onSuggest={() => week.suggest(slotKey(s))}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))}
+          <div className="mt-1.5 flex flex-col gap-3 px-4">
+            {days.map(([date, daySlots]) => {
+              const isToday = date === today
+              return (
+                <section
+                  key={date}
+                  aria-label={`${dayShort(date)} ${dayNumberOfMonth(date)}`}
+                  className={`relative flex gap-1.5 rounded-note bg-note py-1.5 pr-1.5 pl-2 shadow-note ${date < today ? 'opacity-55' : ''}`}
+                >
+                  {isToday && <Washi width={70} rotate={4} right={34} className="-top-[10px] h-[22px]" />}
+                  <div className="flex w-[52px] shrink-0 flex-col items-center pt-2">
+                    <span className={`font-hand text-[19px] leading-none font-bold ${isToday ? 'text-tomato' : 'text-pencil'}`}>
+                      {isToday ? 'hoy' : dayShort(date).slice(0, 3).toLowerCase()}
+                    </span>
+                    <span
+                      className={`relative flex h-10 w-11 items-center justify-center font-display text-[25px] font-semibold ${isToday ? 'text-tomato' : 'text-ink'}`}
+                    >
+                      {isToday && <TodayCircle />}
+                      {dayNumberOfMonth(date)}
+                    </span>
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    {daySlots.map((s) => (
+                      <SlotRow
+                        key={s.meal}
+                        slot={s}
+                        dish={s.dishId ? byId.get(s.dishId) : undefined}
+                        side={s.sideDishId ? byId.get(s.sideDishId) : undefined}
+                        busy={week.busy}
+                        onOpen={() => setParam('hueco', slotKey(s))}
+                        onSuggest={() => week.suggest(slotKey(s))}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )
+            })}
           </div>
 
           {canRegenerate && (
-            <button
-              onClick={week.generate}
-              disabled={week.busy}
-              className="mx-auto mt-1.5 flex min-h-11 items-center gap-2 px-4 text-[13.5px] font-semibold text-ink-soft disabled:opacity-50"
-            >
-              <RefreshIcon size={16} />
-              Regenerar los huecos sin bloquear
-            </button>
+            <div className="mt-3.5 flex justify-center">
+              <button onClick={week.generate} disabled={week.busy} className={`${secondaryButtonClass} pr-[18px] pl-2.5 disabled:opacity-50`}>
+                <Icon name="sugerencia" size={30} />
+                Regenerar los huecos sin bloquear
+              </button>
+            </div>
           )}
         </>
       )}
@@ -193,48 +193,50 @@ export default function Semana() {
 
 type SlotRowProps = { slot: Slot; dish?: Dish; side?: Dish; busy: boolean; onOpen: () => void; onSuggest: () => void }
 
-const WASH: Record<Category, string> = {
-  pescado: '#E5EDF1',
-  carne: '#F4E3E1',
-  ave: '#F6E6CF',
-  embutido: '#F1E1E6',
-  huevo: '#FBF0CF',
-  legumbre: '#E3ECDF',
-  verdura: '#E1EEE7',
-  queso: '#F7EDD2',
-  otro: '#EEE8DF',
+/** Círculo rojo dibujado a mano alrededor del número de hoy. */
+function TodayCircle() {
+  return (
+    <svg width="48" height="42" viewBox="0 0 48 42" fill="none" aria-hidden="true" className="absolute -top-px -left-0.5">
+      <path
+        d="M30 5C18 2 5 9 5 21c0 11 11 17 22 16 12-1 18-9 17-18C43 10 35 4 24 4.5"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        style={{ stroke: 'var(--color-tomato)' }}
+      />
+    </svg>
+  )
 }
 
 function SlotRow({ slot, dish, side, busy, onOpen, onSuggest }: SlotRowProps) {
   const planned = slot.status === 'planificado'
-  const name = dish && (side ? `${dish.name} + ${side.name}` : dish.name)
-  const label = slot.meal === 'comida' ? 'Comida' : 'Cena'
+  const name = dish?.name
   const cat = dish ? dishCategory(dish.protein, dish.veg_level) : 'otro'
-  const detail = dish ? `${label} · ${CATEGORY_LABEL[cat]}${side ? ` · + ${side.name}` : ''}` : label
+  const away = slot.status === 'fuera' ? 'comemos fuera' : slot.status === 'libre' ? 'libre' : 'sin plato'
+  const aria = `${slot.meal === 'comida' ? 'Comida' : 'Cena'}: ${name && planned ? `${name}${side ? ` + ${side.name}` : ''}` : away}. Elegir plato`
   return (
-    <div className="flex min-h-[52px] items-center gap-2 border-t border-hairline first:border-t-0">
-      <button
-        onClick={onOpen}
-        aria-label={`${label}: ${name && planned ? name : slot.status === 'fuera' ? 'comemos fuera' : slot.status === 'libre' ? 'libre' : 'sin plato'}. Elegir plato`}
-        className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 text-left"
-      >
-        {planned && dish ? (
-          <Icon name={cat as IconName} size={30} washColor={WASH[cat]} />
-        ) : (
-          <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[#F3EDE4] text-ink-muted">
-            {slot.status === 'fuera' ? <OutIcon size={17} /> : <FreeIcon size={17} />}
+    <div className="flex min-h-[62px] items-center gap-1 border-t-[1.5px] border-dashed border-rule first:border-t-0">
+      {planned && dish ? (
+        <button onClick={onOpen} aria-label={aria} className="flex min-w-0 flex-1 items-center gap-2.5 py-1.5 text-left">
+          <Icon name={cat as IconName} size={38} />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-hand text-[17px] leading-none font-bold text-pencil">{slot.meal}</span>
+            <span className="text-[15px] leading-[1.25] font-extrabold">{name}</span>
+            {side && <span className="truncate text-[12.5px] font-semibold text-ink-soft">+ {side.name}</span>}
           </span>
-        )}
-        <span className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className={`truncate text-[14.5px] leading-tight font-semibold ${planned && dish ? '' : 'text-ink-muted'}`}>
-            {planned && dish ? name : planned ? 'Sin plato' : slot.status === 'fuera' ? 'Comemos fuera' : 'Libre'}
-          </span>
-          <span className="truncate text-[12px] text-ink-soft">{detail}</span>
-        </span>
-      </button>
+        </button>
+      ) : (
+        <button
+          onClick={onOpen}
+          aria-label={aria}
+          className="my-1.5 mr-1.5 flex min-h-[46px] min-w-0 flex-1 items-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-chip-line px-3 text-left"
+        >
+          <span className="font-hand text-[17px] font-bold text-pencil">{slot.meal}</span>
+          <span className="text-[14px] font-bold text-ink-soft">{away}</span>
+        </button>
+      )}
       {planned && slot.locked && (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center text-ink-muted" title="Bloqueado">
-          <LockIcon size={16} />
+        <span role="img" aria-label="Elegido a mano" className="flex h-11 w-11 shrink-0 items-center justify-center text-pencil">
+          <LockIcon size={18} />
         </span>
       )}
       {planned && !slot.locked && (
@@ -243,11 +245,9 @@ function SlotRow({ slot, dish, side, busy, onOpen, onSuggest }: SlotRowProps) {
           disabled={busy}
           aria-label={`Otra sugerencia para la ${slot.meal}`}
           title="Otra sugerencia"
-          className="flex h-11 w-9 shrink-0 items-center justify-center disabled:opacity-50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pencil disabled:opacity-50"
         >
-          <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#F3EDE4]">
-            <Icon name="sugerencia" size={22} wash={false} />
-          </span>
+          <Icon name="sugerencia" size={26} wash={false} />
         </button>
       )}
     </div>
@@ -260,19 +260,20 @@ function EmptyWeek({ weekStart, today, hasDishes, busy, onGenerate }: EmptyProps
   const past = addDays(weekStart, 6) < today
   const midWeek = !past && weekStart < today
   return (
-    <section className="mx-4 flex flex-col items-center gap-3 rounded-[18px] bg-card px-5 py-7 text-center shadow-[var(--shadow-card)]">
-      <Icon name="semana" size={56} washColor="#F4E3E1" />
-      <h2 className="m-0 font-display text-[22px] font-semibold text-red">Aún no hay menú para esta semana</h2>
+    <section className="relative mx-4 mt-3 flex flex-col items-center gap-3 rounded-note bg-note px-5 pt-8 pb-7 text-center shadow-note">
+      <Washi />
+      <Icon name="semana" size={64} />
+      <h2 className="m-0 font-display text-[22px] font-semibold text-ink">Aún no hay menú para esta semana</h2>
       {!hasDishes ? (
         <>
-          <p className="m-0 text-sm text-ink-soft">Para generar el menú primero hacen falta platos.</p>
-          <Link to="/platos" className="flex h-11 items-center rounded-full bg-red px-6 text-[14.5px] font-semibold text-white">
+          <p className="m-0 text-[14px] font-semibold text-ink-soft">Para generar el menú primero hacen falta platos.</p>
+          <Link to="/platos" className={primaryButtonClass}>
             Ir a Platos
           </Link>
         </>
       ) : (
         <>
-          <p className="m-0 text-[13px] leading-[1.45] text-ink-soft">
+          <p className="m-0 text-[14px] leading-[1.45] font-semibold text-ink-soft">
             {past
               ? 'Esta semana ya ha pasado: se crea con todos los huecos libres para que apuntéis lo que comisteis.'
               : midWeek

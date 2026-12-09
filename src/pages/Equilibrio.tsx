@@ -30,19 +30,19 @@ export default function Equilibrio() {
           <ChevronLeftIcon size={22} />
         </Link>
         <div className="flex flex-col">
-          <h1 className="m-0 font-display text-[31px] font-semibold tracking-[0.2px] text-red">Equilibrio</h1>
-          <span className="text-xs font-medium text-ink-soft">Semana del {weekRange(weekStart)}</span>
+          <h1 className="m-0 font-display text-[31px] font-semibold tracking-[0.2px] text-tomato">Equilibrio</h1>
+          <span className="text-[12.5px] font-semibold text-ink-soft">Semana del {weekRange(weekStart)}</span>
         </div>
       </header>
 
       {week.error && (
-        <p role="alert" className="mx-4 mt-2 rounded-[14px] bg-[#F8E1E1] px-3.5 py-3 text-sm text-[#A3132A]">
+        <p role="alert" className="mx-4 mt-2 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-sm text-tomato-ink">
           {week.error}
         </p>
       )}
 
       {change && (
-        <p role="status" className="mx-4 mt-2 rounded-[14px] bg-[#E3E9F8] px-3.5 py-3 text-sm leading-[1.45] text-[#2448B8]">
+        <p role="status" className="mx-4 mt-2 rounded-[14px] bg-ok-tint px-3.5 py-3 text-sm leading-[1.45] text-ok">
           {change}
         </p>
       )}
@@ -50,15 +50,15 @@ export default function Equilibrio() {
       {week.loading ? (
         <p className="px-4 py-10 text-center text-sm text-ink-soft">Cargando…</p>
       ) : !score ? (
-        <div className="mx-4 mt-2 flex flex-col items-center gap-3 rounded-2xl border border-[#EFE7DB] bg-surface p-6 text-center">
+        <div className="mx-4 mt-2 flex flex-col items-center gap-3 rounded-2xl border border-rule bg-note p-6 text-center">
           <p className="m-0 text-sm text-ink-soft">Esta semana aún no tiene platos.</p>
-          <Link to={back} className="flex h-12 items-center rounded-full bg-accent px-6 text-[15px] font-semibold text-white">
+          <Link to={back} className="flex h-12 items-center rounded-full bg-tomato shadow-tomato px-6 text-[15px] font-extrabold text-white">
             Ir a la semana
           </Link>
         </div>
       ) : (
         <>
-          <div className="mx-4 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-[#EFE7DB] bg-surface p-4">
+          <div className="mx-4 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-rule bg-note p-4">
             <div className="flex flex-col gap-0.5">
               <span className="text-[28px] font-bold tracking-[-0.4px]">
                 {okCount} de {rows.length}
@@ -67,13 +67,13 @@ export default function Equilibrio() {
             </div>
             <div aria-hidden="true" className="flex flex-wrap justify-end gap-[5px]">
               {rows.map((r) => (
-                <span key={r.key} className={`h-7 w-2.5 rounded-[5px] ${r.ok ? 'bg-[#2448B8]' : 'bg-[#E4BE1A]'}`} />
+                <span key={r.key} className={`h-7 w-2.5 rounded-[5px] ${r.ok ? 'bg-ok' : 'bg-notice-dot'}`} />
               ))}
             </div>
           </div>
 
           {hard.length > 0 && (
-            <div className="mx-4 mt-3 flex gap-2.5 rounded-2xl bg-[#F8E1E1] p-3.5 text-[#A3132A]">
+            <div className="mx-4 mt-3 flex gap-2.5 rounded-2xl bg-tomato-tint p-3.5 text-tomato-ink">
               <AlertIcon size={20} className="mt-px shrink-0" />
               <div className="flex flex-col gap-1.5 text-sm leading-[1.45]">
                 <strong>Reglas obligatorias que no se cumplen</strong>
@@ -88,7 +88,7 @@ export default function Equilibrio() {
           )}
 
           {issue && (
-            <div className="mx-4 mt-3 flex flex-col gap-2.5 rounded-2xl bg-[#FCF2CC] p-3.5 text-[#6B5210]">
+            <div className="mx-4 mt-3 flex flex-col gap-2.5 rounded-2xl bg-notice p-3.5 text-notice-ink">
               <div className="flex gap-2.5">
                 <AlertIcon size={20} className="mt-px shrink-0" />
                 <span className="text-sm leading-[1.45]">
@@ -101,7 +101,7 @@ export default function Equilibrio() {
               {fix && (
                 <Link
                   to={`/semana?w=${weekStart}&hueco=${encodeURIComponent(fix.slotKey)}`}
-                  className="flex h-10 items-center self-start rounded-full bg-surface px-3.5 text-[13px] font-bold text-[#6B5210]"
+                  className="flex h-10 items-center self-start rounded-full bg-note px-3.5 text-[13px] font-bold text-notice-ink"
                 >
                   Ver sugerencias
                 </Link>
@@ -109,22 +109,22 @@ export default function Equilibrio() {
             </div>
           )}
 
-          <ul className="mx-4 mt-3 list-none rounded-2xl border border-[#EFE7DB] bg-surface px-4 py-1">
+          <ul className="mx-4 mt-3 list-none rounded-2xl border border-rule bg-note px-4 py-1">
             {rows.map((r) => (
-              <li key={r.key} className="flex flex-col gap-2 border-t border-[#EFE7DB] py-3 first:border-t-0">
+              <li key={r.key} className="flex flex-col gap-2 border-t border-rule py-3 first:border-t-0">
                 <div className="flex items-center gap-2.5">
                   {r.ok ? (
-                    <CheckCircleIcon size={20} strokeWidth={2.2} className="shrink-0 text-[#2448B8]" />
+                    <CheckCircleIcon size={20} strokeWidth={2.2} className="shrink-0 text-ok" />
                   ) : (
-                    <AlertIcon size={20} strokeWidth={2.2} className="shrink-0 text-[#6B5210]" />
+                    <AlertIcon size={20} strokeWidth={2.2} className="shrink-0 text-notice-ink" />
                   )}
                   <span className="sr-only">{r.ok ? 'Cumple:' : 'No cumple:'}</span>
                   <span className="flex-1 text-[15px] font-semibold">{r.name}</span>
-                  <span className="shrink-0 text-sm font-semibold text-[#4A3F37]">{r.value}</span>
+                  <span className="shrink-0 text-sm font-semibold text-chip-ink">{r.value}</span>
                 </div>
-                <div aria-hidden="true" className="ml-[30px] h-1.5 overflow-hidden rounded-[3px] bg-[#EFE7DB]">
+                <div aria-hidden="true" className="ml-[30px] h-1.5 overflow-hidden rounded-[3px] bg-rail">
                   <div
-                    className={`h-1.5 rounded-[3px] ${r.ok ? 'bg-[#2448B8]' : 'bg-[#E4BE1A]'}`}
+                    className={`h-1.5 rounded-[3px] ${r.ok ? 'bg-ok' : 'bg-notice-dot'}`}
                     style={{ width: `${Math.round(r.pct * 100)}%` }}
                   />
                 </div>
@@ -133,7 +133,7 @@ export default function Equilibrio() {
             ))}
           </ul>
 
-          <Link to="/ajustes" className="mx-4 mt-2 flex min-h-11 items-center gap-2 text-sm font-semibold text-accent">
+          <Link to="/ajustes" className="mx-4 mt-2 flex min-h-11 items-center gap-2 text-sm font-semibold text-tomato">
             <SlidersIcon size={18} />
             Ajustar reglas
           </Link>

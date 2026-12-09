@@ -146,7 +146,7 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
   const footer =
     phase === 'ready' || phase === 'applying' ? (
       <div className="flex flex-col gap-2">
-        <p className="m-0 text-[12px] leading-snug text-ink-soft">
+        <p className="m-0 text-[12.5px] leading-snug text-ink-soft">
           {selected.size === 0 ? (
             'No hay productos seleccionados.'
           ) : (
@@ -178,20 +178,20 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
             Conecta tu cuenta una vez. El token se envía al servidor de Gordi’s y se guarda cifrado;
             no se queda en este navegador.
           </p>
-          <label className="flex flex-col gap-1 text-[12px] font-semibold text-ink-soft">
+          <label className="flex flex-col gap-1 text-[12.5px] font-semibold text-ink-soft">
             Refresh token de Mercadona
             <input
               type="password"
               autoComplete="off"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              className="h-11 rounded-xl border border-[#E2D8CA] bg-card px-3 text-base outline-none focus:border-accent"
+              className="h-11 rounded-xl border border-chip-line bg-note px-3 text-base outline-none focus:border-tomato"
             />
           </label>
           <PrimaryButton type="button" onClick={connect} disabled={saving || !token.trim()}>
             {saving ? 'Conectando…' : 'Conectar Mercadona'}
           </PrimaryButton>
-          <p className="m-0 text-[11.5px] leading-snug text-ink-soft">
+          <p className="m-0 text-[12.5px] leading-snug text-ink-soft">
             No pegues este token en el chat. Se obtiene una vez desde la web oficial de Mercadona.
           </p>
         </div>
@@ -201,7 +201,7 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
 
       {phase === 'ready' && !proposal && (
         <div className="flex flex-col gap-3 py-2">
-          <p role="alert" className="m-0 rounded-[10px] bg-red-tint px-3 py-2 text-[12.5px] text-red">
+          <p role="alert" className="m-0 rounded-[10px] bg-tomato-tint px-3 py-2 text-[12.5px] text-tomato">
             {error ?? 'No se pudo cargar la propuesta de Mercadona.'}
           </p>
           <SecondaryButton type="button" onClick={onClose}>Cerrar</SecondaryButton>
@@ -210,18 +210,18 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
 
       {phase === 'done' && sent && (
         <div className="flex flex-col gap-3 py-2">
-          <p className="m-0 rounded-[12px] bg-blue-tint px-3.5 py-3 text-[13px] font-semibold text-blue">
+          <p className="m-0 rounded-[12px] bg-ok-tint px-3.5 py-3 text-[13px] font-semibold text-ok">
             {`Añadidos ${sent.selectedIds.length} ${sent.selectedIds.length === 1 ? 'producto' : 'productos'} a tu carrito de Mercadona.`}
           </p>
           <a
             href="https://tienda.mercadona.es/"
             target="_blank"
             rel="noreferrer"
-            className="min-h-11 text-center text-[13px] font-bold text-red underline"
+            className="min-h-11 text-center text-[13px] font-bold text-tomato underline"
           >
             Abrir la tienda de Mercadona
           </a>
-          <p className="m-0 text-[11.5px] leading-snug text-ink-soft">
+          <p className="m-0 text-[12.5px] leading-snug text-ink-soft">
             Enviado no es comprado: los productos siguen sin marcarse como comprados en Gordi’s.
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
       {(phase === 'ready' || phase === 'applying') && proposal && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold text-ink-soft">
+            <span className="text-[12.5px] font-semibold text-ink-soft">
               {addable.length} disponible{addable.length === 1 ? '' : 's'} · {pending.length} pendiente{pending.length === 1 ? '' : 's'}
             </span>
             <button
@@ -240,7 +240,7 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
                 setError(null)
               }}
               disabled={phase === 'applying'}
-              className="min-h-11 text-[12px] font-bold text-red disabled:opacity-50"
+              className="min-h-11 text-[12.5px] font-bold text-tomato disabled:opacity-50"
             >
               {allSelected ? 'Quitar selección' : 'Seleccionar todos los disponibles'}
             </button>
@@ -250,7 +250,7 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
             {rows.map((item) => {
               const isCovered = item.state === 'covered'
               return (
-                <div key={item.productId} className="flex min-h-[64px] items-center gap-2 border-t border-hairline first:border-t-0">
+                <div key={item.productId} className="flex min-h-[64px] items-center gap-2 border-t border-rule first:border-t-0">
                   <RoundCheck
                     checked={!isCovered && selected.has(item.productId)}
                     onChange={() => toggle(item.productId)}
@@ -260,10 +260,10 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
                   <ProductPhoto url={item.thumbnailUrl} alt={item.name} size={42} />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-[14px] font-semibold">{item.name}</span>
-                    <span className="truncate text-[11.5px] text-ink-soft">
+                    <span className="truncate text-[12.5px] text-ink-soft">
                       {item.format} · {item.priceTo === null ? 'precio pendiente' : euro(item.priceTo)}
                     </span>
-                    {isCovered && <span className="text-[11px] font-semibold text-ink-soft">Ya en el carrito</span>}
+                    {isCovered && <span className="text-[12.5px] font-semibold text-ink-soft">Ya en el carrito</span>}
                   </div>
                 </div>
               )
@@ -272,15 +272,15 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
 
           {pending.length > 0 && (
             <div className="mt-3 flex flex-col gap-1.5">
-              <h2 className="m-0 text-[12px] font-bold tracking-[0.5px] text-ink-soft uppercase">Pendientes</h2>
+              <h2 className="m-0 text-[12.5px] font-bold tracking-[0.5px] text-ink-soft uppercase">Pendientes</h2>
               {pending.map((item) => (
                 <div key={`${item.ingredientId}-${item.name}`} className="flex min-h-[44px] items-center gap-2">
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-[13px] font-semibold">{item.name}</span>
-                    <span className="truncate text-[11.5px] text-yellow-ink">{item.reason}</span>
+                    <span className="truncate text-[12.5px] text-notice-ink">{item.reason}</span>
                   </div>
                   {!item.ingredientId.startsWith('extra:') && (
-                    <button type="button" onClick={() => onResolveProduct(item.ingredientId)} className="h-11 shrink-0 px-2 text-[12px] font-bold text-red">
+                    <button type="button" onClick={() => onResolveProduct(item.ingredientId)} className="h-11 shrink-0 px-2 text-[12.5px] font-bold text-tomato">
                       Elegir
                     </button>
                   )}
@@ -290,12 +290,12 @@ export default function MercadonaSendSheet({ onResolveProduct, onSent, onClose }
           )}
 
           {covered.length > 0 && (
-            <p className="m-0 mt-2 text-[11.5px] text-ink-soft">
+            <p className="m-0 mt-2 text-[12.5px] text-ink-soft">
               Los productos con «Ya en el carrito» no se modifican.
             </p>
           )}
 
-          {error && <p role="alert" className="m-0 rounded-[10px] bg-red-tint px-3 py-2 text-[12.5px] text-red">{error}</p>}
+          {error && <p role="alert" className="m-0 rounded-[10px] bg-tomato-tint px-3 py-2 text-[12.5px] text-tomato">{error}</p>}
         </>
       )}
     </Sheet>

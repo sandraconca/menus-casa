@@ -61,7 +61,7 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
 
   return (
     <Sheet label="Elegir producto" subtitle={ingredientName} title="Elegir producto" onClose={onClose}>
-      <label className="flex h-12 items-center gap-2 rounded-[14px] border-[1.5px] border-accent px-3.5">
+      <label className="flex h-12 items-center gap-2 rounded-[14px] border-[1.5px] border-tomato px-3.5">
         <SearchIcon size={18} className="shrink-0 text-ink-soft" />
         <input
           aria-label="Buscar producto"
@@ -79,7 +79,7 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
         />
       </label>
       {catalog && (
-        <p className="mt-2 mb-0 text-[12px] leading-[1.4] text-ink-soft">
+        <p className="mt-2 mb-0 text-[12.5px] leading-[1.4] text-ink-soft">
           Precios de referencia del {shortDate(catalog.source_date)}
           {catalog.warehouse ? '' : ', almacén sin determinar'}: pueden no coincidir con vuestra tienda.
         </p>
@@ -87,20 +87,20 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
 
       <div aria-live="polite" className="mt-2 flex flex-col">
         {error && (
-          <p className="m-0 rounded-[14px] bg-[#FCF2CC] p-3 text-[13px] text-[#6B5210]">
+          <p className="m-0 rounded-[14px] bg-notice p-3 text-[13px] text-notice-ink">
             No se puede consultar el catálogo ahora. La lista sigue funcionando sin producto.
           </p>
         )}
         {!error && empty && results?.adequate.length === 0 && results?.alternatives.length === 0 && (
-          <p className="m-0 rounded-[14px] bg-[#FCF2CC] p-3 text-[13px] text-[#6B5210]">El catálogo aún no está importado.</p>
+          <p className="m-0 rounded-[14px] bg-notice p-3 text-[13px] text-notice-ink">El catálogo aún no está importado.</p>
         )}
         {!error && !empty && results && results.adequate.length === 0 && results.alternatives.length === 0 && term.trim().length === 0 && (
-          <p className="m-0 rounded-[14px] bg-[#FCF2CC] p-3 text-[13px] text-[#6B5210]">
+          <p className="m-0 rounded-[14px] bg-notice p-3 text-[13px] text-notice-ink">
             Escribe un nombre para buscar en Mercadona.
           </p>
         )}
         {!error && !empty && results && results.adequate.length === 0 && results.alternatives.length === 0 && term.trim().length > 0 && (
-          <p className="m-0 rounded-[14px] bg-[#FCF2CC] p-3 text-[13px] text-[#6B5210]">
+          <p className="m-0 rounded-[14px] bg-notice p-3 text-[13px] text-notice-ink">
             Nada con «{term.trim()}». Prueba con otra palabra o amplía la búsqueda.
           </p>
         )}
@@ -120,7 +120,7 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
         {results && results.alternatives.length > 0 && (
           <section className="mt-3">
             <h2 className="m-0 px-1 pb-1 text-[13px] font-semibold text-ink-soft">Alternativas para revisar</h2>
-            <p className="m-0 px-1 pb-1 text-[12px] leading-[1.4] text-ink-soft">
+            <p className="m-0 px-1 pb-1 text-[12.5px] leading-[1.4] text-ink-soft">
               Pueden no ser el mismo alimento, corte o formato. Revisad antes de elegir.
             </p>
             <ul className="m-0 list-none p-0">
@@ -135,22 +135,22 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
           <button
             type="button"
             onClick={() => setBroadened(true)}
-            className="mt-3 min-h-11 rounded-xl border border-[#E2D8CA] bg-card px-3 text-[13.5px] font-bold text-red"
+            className="mt-3 min-h-11 rounded-xl border border-chip-line bg-note px-3 text-[13.5px] font-bold text-tomato"
           >
             Ver más resultados
           </button>
         )}
         {results?.broadened && (
-          <p className="m-0 px-1 pt-2 text-[12px] text-ink-soft">Resultados ampliados con sinónimos y términos relacionados.</p>
+          <p className="m-0 px-1 pt-2 text-[12.5px] text-ink-soft">Resultados ampliados con sinónimos y términos relacionados.</p>
         )}
       </div>
 
-      <div className="sticky bottom-0 -mx-4 mt-2 flex gap-2.5 bg-card px-4 pt-3">
+      <div className="sticky bottom-0 -mx-4 mt-2 flex gap-2.5 bg-note px-4 pt-3">
         <button
           type="button"
           disabled={!confirmable}
           onClick={() => confirmable && onUse(confirmable, false)}
-          className="h-[52px] flex-1 rounded-2xl border border-[#E2D8CA] bg-card text-[14px] font-bold text-[#4A3F37] disabled:opacity-50"
+          className="h-[52px] flex-1 rounded-2xl border border-chip-line bg-note text-[14px] font-bold text-chip-ink disabled:opacity-50"
         >
           Usar esta semana
         </button>
@@ -158,7 +158,7 @@ export default function ProductPicker({ ingredientName, aliases = [], section = 
           type="button"
           disabled={!confirmable}
           onClick={() => confirmable && onUse(confirmable, true)}
-          className="h-[52px] flex-1 rounded-2xl bg-red px-2 text-[14px] leading-tight font-bold text-white disabled:opacity-50"
+          className="h-[52px] flex-1 rounded-2xl bg-tomato px-2 text-[14px] leading-tight font-bold text-white disabled:opacity-50"
         >
           Usar y guardar como habitual
         </button>
@@ -188,22 +188,22 @@ function HitRow({
         type="button"
         aria-pressed={selected}
         onClick={onChoose}
-        className={`my-1 flex w-full items-center gap-3 rounded-2xl border-[1.5px] p-2 text-left ${selected ? 'border-accent bg-[#FFF5F2]' : 'border-transparent'}`}
+        className={`my-1 flex w-full items-center gap-3 rounded-2xl border-[1.5px] p-2 text-left ${selected ? 'border-tomato bg-tomato-wash' : 'border-transparent'}`}
       >
         <ProductPhoto url={p.thumbnail_url} alt={p.name} size={56} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-start justify-between gap-2">
             <span className="text-[14.5px] leading-tight font-bold">{p.name}</span>
-            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${review ? 'bg-[#FFF3D6] text-[#7A5200]' : 'bg-[#E3E9F8] text-[#2448B8]'}`}>
+            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12.5px] font-bold ${review ? 'bg-notice text-notice-ink' : 'bg-ok-tint text-ok'}`}>
               {review ? 'Revisar' : 'Coincide'}
             </span>
           </span>
-          <span className="text-[12.5px] leading-snug text-[#4A3F37]">{offerText(p)}</span>
-          <span className="truncate text-[11.5px] text-ink-soft">
+          <span className="text-[12.5px] leading-snug text-chip-ink">{offerText(p)}</span>
+          <span className="truncate text-[12.5px] text-ink-soft">
             {p.id === currentId ? 'Elegido esta semana · ' : p.id === habitualId ? 'Vuestro habitual · ' : ''}
             {p.category}
           </span>
-          {hit.reasons.length > 0 && <span className="text-[11.5px] leading-snug text-[#6B5210]">{hit.reasons.join(' · ')}</span>}
+          {hit.reasons.length > 0 && <span className="text-[12.5px] leading-snug text-notice-ink">{hit.reasons.join(' · ')}</span>}
         </span>
       </button>
     </li>
