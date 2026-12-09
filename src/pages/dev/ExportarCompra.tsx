@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import PageHeader from '../../components/PageHeader'
-import { PrimaryButton } from '../../components/Premium'
+import { PrimaryButton } from '../../components/Cuaderno'
 import { useShopping } from '../../lib/useShopping'
 import { isMonday, isoDate, mondayOf, weekRange } from '../../lib/week'
 

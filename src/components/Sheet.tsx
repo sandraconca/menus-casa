@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Washi } from './Cuaderno'
 import { CloseIcon } from './icons'
 
 type Props = { label: string; title: string; subtitle?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }
 
-// Hoja inferior genérica (mismo marco que «Elegir plato»): Proponer y Repetir del Historial.
+// Hoja inferior del cuaderno: papel, radio 28 arriba, cinta washi como asa y la pantalla de detrás atenuada.
 export default function Sheet({ label, title, subtitle, onClose, children, footer }: Props) {
   const [viewport, setViewport] = useState<{ height: number; top: number } | null>(null)
 
@@ -47,18 +48,18 @@ export default function Sheet({ label, title, subtitle, onClose, children, foote
         transform: viewport ? `translateY(${viewport.top}px)` : undefined,
       }}
     >
-      <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-[rgba(17,24,39,0.42)]" />
+      <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88%] max-w-[600px] flex-col rounded-t-3xl bg-card px-4 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-3xl"
+        className="paper absolute inset-x-0 bottom-0 mx-auto flex max-h-[88%] max-w-[600px] flex-col rounded-t-sheet px-4 pt-4 pb-[max(24px,env(safe-area-inset-bottom))] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-sheet"
       >
-        <div className="h-[5px] w-10 self-center rounded-[3px] bg-[#CFC5B8]" />
+        <Washi width={80} rotate={-2} className="-top-[10px] h-[22px]" />
         <div className="mt-2 flex items-start justify-between gap-2">
-          <div className="mt-2 flex min-w-0 flex-col gap-0.5">
-            {subtitle && <span className="text-[13px] font-semibold text-ink-soft">{subtitle}</span>}
-            <h1 className="m-0 font-display text-[24px] leading-[1.1] font-semibold text-red">{title}</h1>
+          <div className="mt-1 flex min-w-0 flex-col px-1">
+            {subtitle && <span className="font-hand text-[22px] leading-[1.05] font-semibold text-pencil">{subtitle}</span>}
+            <h1 className="m-0 font-display text-[30px] leading-[1.15] font-semibold text-tomato">{title}</h1>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-soft">
             <CloseIcon size={22} />
@@ -68,7 +69,7 @@ export default function Sheet({ label, title, subtitle, onClose, children, foote
           {children}
         </div>
         {footer && (
-          <div className="-mx-4 mt-3 shrink-0 border-t border-hairline bg-card px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+          <div className="-mx-4 mt-3 shrink-0 border-t-[1.5px] border-dashed border-rule px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
             {footer}
           </div>
         )}

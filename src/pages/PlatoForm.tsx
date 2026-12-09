@@ -9,7 +9,6 @@ import {
   CARBS,
   CARB_LABEL,
   CATEGORIES,
-  CATEGORY_CLASS,
   CATEGORY_LABEL,
   DISH_ROLES,
   EFFORTS,
@@ -146,7 +145,6 @@ export default function PlatoForm() {
                 <Chip
                   key={c}
                   on={form.category === c}
-                  colorClass={CATEGORY_CLASS[c]}
                   onClick={() => setForm(selectCategory(form, c))}
                 >
                   {CATEGORY_LABEL[c]}
@@ -167,7 +165,6 @@ export default function PlatoForm() {
                 <Chip
                   key={c}
                   on={form.carb === c}
-                  colorClass={c === 'legumbre' ? CATEGORY_CLASS.legumbre : undefined}
                   onClick={() => set({ carb: c })}
                 >
                   {CARB_LABEL[c]}

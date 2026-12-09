@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import Icon, { type IconName } from '../components/Icon'
-import { GroupedList, GroupedRow } from '../components/Premium'
+import { GroupedList, GroupedRow } from '../components/Cuaderno'
 import { balanceRows } from '../lib/balance'
 import { CATEGORY_LABEL, dishCategory, type Category } from '../lib/catalog'
 import { useShopping } from '../lib/useShopping'

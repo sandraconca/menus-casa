@@ -8,24 +8,24 @@ const tabs: { to: string; label: string; icon: IconName }[] = [
   { to: '/platos', label: 'Platos', icon: 'platos' },
 ]
 
-// Barra inferior translúcida del rediseño premium.
+// Barra inferior del cuaderno: fondo nota y borde superior discontinuo. La activa lleva mancha y texto tomate.
 export default function BottomNav() {
   return (
     <nav
       aria-label="Principal"
-      className="sticky bottom-0 z-30 mt-auto grid h-[84px] grid-cols-4 border-t border-[rgba(43,33,27,0.08)] bg-[rgba(255,252,247,0.88)] px-2 pt-1.5 pb-[max(30px,env(safe-area-inset-bottom))] backdrop-blur-[20px]"
+      className="sticky bottom-0 z-30 mt-auto grid grid-cols-4 border-t-2 border-dashed border-nav-line bg-note px-2.5 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))]"
     >
       {tabs.map(({ to, label, icon }) => (
         <NavLink
           key={to}
           to={to}
           end={to === '/'}
-          className="flex flex-col items-center justify-center gap-0"
+          className="flex min-h-14 flex-col items-center justify-center gap-px"
         >
           {({ isActive }) => (
             <>
-              <Icon name={icon} size={28} wash={isActive} washColor="#F8E1E1" />
-              <span className={`text-[10.5px] leading-[1.2] ${isActive ? 'font-bold text-red' : 'font-semibold text-ink-muted'}`}>
+              <Icon name={icon} size={32} wash={isActive} className={isActive ? 'text-ink' : 'text-ink-faint'} />
+              <span className={`text-[12.5px] leading-[1.2] ${isActive ? 'font-extrabold text-tomato' : 'font-bold text-ink-soft'}`}>
                 {label}
               </span>
             </>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import CategoryTag from '../components/CategoryTag'
 import { BulbIcon, ChevronRightIcon, LinkIcon, PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
-import { ScreenTitle } from '../components/Premium'
+import { ScreenTitle } from '../components/Cuaderno'
 import { useHouseholdId } from '../lib/auth'
 import {
   CARB_LABEL,

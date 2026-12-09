@@ -12,7 +12,7 @@ import {
 } from '../lib/mercadona-cloud'
 import ProductPhoto from './ProductPhoto'
 import Sheet from './Sheet'
-import { PrimaryButton, RoundCheck, SecondaryButton } from './Premium'
+import { PrimaryButton, RoundCheck, SecondaryButton } from './Cuaderno'
 
 type Props = {
   onResolveProduct: (ingredientId: string) => void

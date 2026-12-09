@@ -8,7 +8,7 @@
 @import '@fontsource/nunito/latin-800.css';
 
 /* Tokens de docs/diseno-cuaderno.md («cuaderno ilustrado»). Ningún color ni fuente fuera de aquí. */
-@theme {
+@theme static {
   /* Letras: Fredoka para títulos, Caveat para notas a mano, Nunito para leer. */
   --font-sans: 'Nunito', system-ui, sans-serif;
   --font-display: 'Fredoka', 'Nunito', sans-serif;
@@ -22,6 +22,8 @@
   --color-pencil: #8a6a55;
   --color-ink-soft: #7a6656;
   --color-ink-line: #b5a38f;
+  --color-ink-faint: #8c7b6e;
+  --color-nav-line: #eadfcc;
   --color-white: #ffffff;
 
   /* Tomate: títulos, «hoy», pestaña activa y botón principal */
@@ -159,6 +161,29 @@ body {
   textarea {
     font-size: 16px;
   }
+}
+
+/* Papel punteado para cabeceras fijas y hojas: la rejilla queda quieta y casa con la del fondo. */
+.paper {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(circle, var(--color-paper-dot) 1.1px, transparent 1.3px);
+  background-size: 18px 18px;
+  background-attachment: fixed;
+}
+
+/* Textarea rayado como un cuaderno (pasos de la receta): una raya por línea de 28 px. */
+.ruled {
+  line-height: 28px;
+  background-color: var(--color-note);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    var(--color-rule) 27px,
+    var(--color-rule) 28.5px
+  );
+  background-attachment: local;
+  background-position: 0 10px;
 }
 
 /* «Ideas con IA»: espera (docs/mockup/ia/IA_Cargando.dc.html) */

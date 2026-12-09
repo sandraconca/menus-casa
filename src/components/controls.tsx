@@ -1,10 +1,10 @@
-// Controles de formulario de los mockups: selector segmentado y chips de opción.
+// Controles de formulario del cuaderno: control segmentado, chips, etiquetas y campos.
 import type { ReactNode } from 'react'
 import { CheckIcon } from './icons'
 
 type Option<T> = { value: T; label: string }
 
-/** Selector de 3 opciones sobre fondo gris (¿Cuándo?, Verdura, ¿Cuánto llena?…). */
+/** Control segmentado: carril de papel y opción activa en nota con sombra suave. */
 export function Segmented<T extends string | number>({
   options,
   value,
@@ -16,7 +16,7 @@ export function Segmented<T extends string | number>({
 }) {
   return (
     <div
-      className="grid gap-1 rounded-[14px] bg-[#EFE7DB] p-1"
+      className="grid gap-1 rounded-[16px] bg-rail p-1"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => {
@@ -27,8 +27,8 @@ export function Segmented<T extends string | number>({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.value)}
-            className={`h-10 rounded-[10px] text-sm ${
-              on ? 'bg-surface font-bold text-ink shadow-[0_1px_2px_rgba(29,36,51,0.08)]' : 'font-semibold text-ink-muted'
+            className={`min-h-11 rounded-[12px] px-1 text-[14px] ${
+              on ? 'bg-note font-extrabold text-ink shadow-soft' : 'font-bold text-ink-soft'
             }`}
           >
             {o.label}
@@ -39,26 +39,20 @@ export function Segmented<T extends string | number>({
   )
 }
 
-/** Chip de opción: blanco con borde; al elegirlo, con color, borde del color y ✓. */
-export function Chip({
-  on,
-  onClick,
-  colorClass = 'bg-[#EFE7DB] text-ink',
-  children,
-}: {
-  on: boolean
-  onClick: () => void
-  colorClass?: string
-  children: ReactNode
-}) {
+/** Clases de chip: activo en tomate claro con borde tomate; inactivo en nota con borde de papel. */
+export const chipClass = (on: boolean) =>
+  `flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-[14px] font-bold ${
+    on ? 'border-tomato bg-tomato-tint text-tomato-ink' : 'border-chip-line bg-note text-chip-ink'
+  }`
+
+/** Chip de opción (con ✓ al elegirlo). */
+export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ${
-        on ? `${colorClass} border-[1.5px] border-current` : 'border border-[#E2D8CA] bg-surface text-ink'
-      }`}
+      className={chipClass(on)}
     >
       {on && <CheckIcon size={16} />}
       {children}
@@ -67,7 +61,7 @@ export function Chip({
 }
 
 export function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: ReactNode }) {
-  const cls = 'text-[13px] font-semibold text-[#4A3F37]'
+  const cls = 'font-display text-[15px] font-semibold text-ink'
   if (htmlFor) {
     return (
       <div className="flex flex-col gap-2">
@@ -87,4 +81,4 @@ export function Field({ label, htmlFor, children }: { label: string; htmlFor?: s
 }
 
 export const inputClass =
-  'h-12 w-full rounded-[14px] border border-[#E2D8CA] bg-surface px-3.5 text-base text-ink outline-none focus:border-[1.5px] focus:border-accent'
+  'min-h-[50px] w-full rounded-[14px] border-[1.5px] border-chip-line bg-white px-3.5 text-base font-semibold text-ink outline-none placeholder:text-ink-soft focus:border-tomato'
