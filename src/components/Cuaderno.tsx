@@ -234,3 +234,17 @@ export function InfoButton({ label, title, children, className = '' }: { label: 
     </>
   )
 }
+
+/** Interruptor dibujado (solo la pista); el botón con role="switch" lo pone quien lo usa. */
+export function SwitchTrack({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`box-border flex h-7 w-12 shrink-0 items-center rounded-[15px_13px_14px_15px] border-[1.5px] px-[3px] ${
+        on ? 'justify-end border-tomato bg-progress' : 'justify-start border-switch-line bg-switch-off'
+      }`}
+    >
+      <span className="block h-5 w-5 rounded-full bg-note shadow-[0_1px_2px_rgba(58,42,33,0.25)]" />
+    </span>
+  )
+}
