@@ -63,7 +63,7 @@ function load(): Saved {
   return { req: EMPTY_REQUEST, ideas: [], shown: [], step: 'pedir' }
 }
 
-export const sectionLabel = 'px-1 text-[12.5px] font-bold tracking-[0.9px] text-ink-soft uppercase'
+export const sectionLabel = 'pl-1 font-display text-[17px] font-semibold text-ink'
 
 export default function Ideas() {
   const householdId = useHouseholdId()
@@ -153,7 +153,7 @@ export default function Ideas() {
           </section>
           <div aria-hidden="true" className="mt-[18px] flex flex-col gap-2.5">
             {['0s', '0.3s'].map((d) => (
-              <div key={d} className="anim-pulse-soft flex h-[92px] flex-col gap-2.5 rounded-2xl bg-note p-4 shadow-note" style={{ animationDelay: d }}>
+              <div key={d} className="anim-pulse-soft flex h-[92px] flex-col gap-2.5 rounded-note bg-note p-4 shadow-note" style={{ animationDelay: d }}>
                 <span className="h-3.5 w-[62%] rounded-[7px] bg-rule" />
                 <span className="flex gap-1.5">
                   <span className="h-5 w-[58px] rounded-[10px] bg-rail" />
@@ -166,7 +166,7 @@ export default function Ideas() {
           </div>
         </main>
         <footer className="sticky bottom-0 flex justify-center px-4 pt-3 pb-[max(20px,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={cancel} className="h-12 rounded-full border border-chip-line bg-note px-[22px] text-[14.5px] font-semibold text-chip-ink">
+          <button type="button" onClick={cancel} className="h-12 rounded-full border-[1.5px] border-chip-line bg-note px-[22px] text-[14.5px] font-semibold text-chip-ink">
             Cancelar
           </button>
         </footer>
@@ -192,7 +192,7 @@ export default function Ideas() {
         <IdeasHeader title={ideas.length ? title : 'Ideas con IA'} back={() => setStep('pedir')} backLabel="Volver a pedir ideas" />
         <main className="flex flex-1 flex-col gap-3 px-4 pt-4 pb-6">
           {ideas.length === 0 && (
-            <p className="m-0 rounded-2xl bg-note p-4 text-sm leading-relaxed text-chip-ink shadow-note">
+            <p className="m-0 rounded-note bg-note p-4 text-[14px] leading-relaxed text-chip-ink shadow-note">
               No queda ninguna propuesta. Pide otras ideas o cambia lo que pediste.
             </p>
           )}
@@ -202,10 +202,10 @@ export default function Ideas() {
         </main>
         <Footer>
           <div className="flex gap-2.5">
-            <button type="button" onClick={() => setStep('pedir')} className="h-[50px] flex-1 rounded-full border border-chip-line bg-note text-[14.5px] font-semibold">
+            <button type="button" onClick={() => setStep('pedir')} className="h-[50px] flex-1 rounded-full border-[1.5px] border-chip-line bg-note text-[14.5px] font-semibold">
               Cambiar lo que pedí
             </button>
-            <button type="button" onClick={more} className="flex h-[50px] flex-1 items-center justify-center gap-1.5 rounded-full bg-tomato shadow-tomato text-[14.5px] font-bold text-white">
+            <button type="button" onClick={more} className="flex h-[50px] flex-1 items-center justify-center gap-1.5 rounded-full bg-tomato shadow-tomato text-[15px] font-extrabold text-white">
               <SwapIcon size={18} />
               Otras ideas
             </button>
@@ -265,13 +265,18 @@ export function IdeasHeader({
   kicker?: string
 }) {
   return (
-    <header className="sticky top-0 z-20 flex items-end gap-0.5 bg-paper pt-[max(20px,env(safe-area-inset-top))] pr-4 pb-1 pl-2">
-      <button type="button" onClick={back} aria-label={backLabel} className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft">
-        <ChevronLeftIcon size={22} />
+    <header className="paper sticky top-0 z-20 flex items-end gap-2.5 px-4 pt-[max(20px,env(safe-area-inset-top))] pb-1.5">
+      <button
+        type="button"
+        onClick={back}
+        aria-label={backLabel}
+        className="mb-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-note text-ink shadow-soft"
+      >
+        <ChevronLeftIcon size={20} />
       </button>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[13px] font-semibold text-ink-soft">{kicker}</span>
-        <h1 className="m-0 font-display text-[31px] leading-[1.1] font-semibold text-tomato">{title}</h1>
+        <span className="truncate font-hand text-[22px] leading-[1.05] font-semibold text-pencil">{kicker.toLowerCase()}</span>
+        <h1 className="m-0 truncate font-display text-[30px] leading-[1.15] font-semibold text-tomato">{title}</h1>
       </div>
       {right}
     </header>
@@ -280,7 +285,7 @@ export function IdeasHeader({
 
 export function Footer({ children }: { children: ReactNode }) {
   return (
-    <footer className="sticky bottom-0 z-10 mt-auto flex flex-col gap-2 border-t border-rule paper px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
+    <footer className="paper sticky bottom-0 z-10 mt-auto flex flex-col gap-2 border-t-2 border-dashed border-nav-line px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
       {children}
     </footer>
   )
@@ -292,8 +297,8 @@ function ChoiceChip({ on, onClick, children, className = '' }: { on: boolean; on
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`flex h-10 items-center rounded-full border px-3.5 text-[13.5px] font-extrabold ${
-        on ? 'border-tomato bg-tomato shadow-tomato text-white' : 'border-chip-line bg-note text-ink'
+      className={`flex min-h-11 items-center rounded-full border-[1.5px] px-3.5 text-[14px] font-extrabold ${
+        on ? 'border-tomato bg-tomato-tint text-tomato-ink' : 'border-chip-line bg-note text-chip-ink'
       } ${className}`}
     >
       {children}
@@ -390,7 +395,7 @@ function Pedir({
         }
       />
       {info && (
-        <div role="dialog" aria-label="Cómo funciona" className="relative z-30 mx-4 -mb-2 flex items-start gap-1.5 rounded-2xl bg-note py-3.5 pr-2 pl-4 shadow-pop">
+        <div role="dialog" aria-label="Cómo funciona" className="relative z-30 mx-4 -mb-2 flex items-start gap-1.5 rounded-note bg-note py-3.5 pr-2 pl-4 shadow-pop">
           <p className="m-0 flex-1 text-[13.5px] leading-[1.45] text-chip-ink">
             Os propongo 3 o 4 platos nuevos a partir de vuestros {plates.length} platos y de lo que os apetezca hoy. Solo se
             guarda lo que aprobéis.{' '}
@@ -412,7 +417,7 @@ function Pedir({
         }}
       >
         {hasIdeas && (
-          <button type="button" onClick={onShowIdeas} className="mt-3 flex min-h-11 items-center justify-between rounded-2xl bg-ok-tint px-4 text-[13.5px] font-bold text-ok">
+          <button type="button" onClick={onShowIdeas} className="mt-3 flex min-h-11 items-center justify-between rounded-note bg-ok-tint px-4 text-[13.5px] font-bold text-ok">
             Ver las últimas propuestas <span aria-hidden="true">›</span>
           </button>
         )}
@@ -453,7 +458,7 @@ function Pedir({
           <label htmlFor="encasa" className={sectionLabel}>
             Tengo en casa
           </label>
-          <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-[14px] border border-chip-line bg-note px-2 py-1.5">
+          <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-[14px] border-[1.5px] border-chip-line bg-note px-2 py-1.5">
             {req.atHome.map((a) => (
               <span key={a} className="flex h-8 items-center gap-0.5 rounded-full bg-rail pr-1.5 pl-3 text-[13px] font-semibold">
                 {a}
@@ -481,7 +486,7 @@ function Pedir({
               enterKeyHint="done"
               autoComplete="off"
               placeholder="Añadir un ingrediente"
-              className="h-[34px] min-w-[120px] flex-1 bg-transparent text-sm text-ink outline-none"
+              className="h-[34px] min-w-[120px] flex-1 bg-transparent text-[14px] text-ink outline-none"
             />
           </div>
         </div>
@@ -517,7 +522,7 @@ function Pedir({
             value={req.wish}
             onChange={(e) => set({ wish: e.target.value })}
             placeholder="algo tipo bowl, que se pueda llevar en tupper"
-            className="resize-none rounded-[14px] border border-chip-line bg-note px-3.5 py-3 text-[14.5px] leading-[1.45] text-ink outline-none focus:border-tomato"
+            className="resize-none rounded-[14px] border-[1.5px] border-chip-line bg-note px-3.5 py-3 text-[14.5px] leading-[1.45] text-ink outline-none focus:border-tomato"
           />
         </div>
         {prefs && (prefs.dislikes.length > 0 || prefs.allergies.length > 0) && (
@@ -532,7 +537,7 @@ function Pedir({
       </form>
 
       <Footer>
-        <button type="button" onClick={onPropose} className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-tomato shadow-tomato text-[15.5px] font-bold text-white">
+        <button type="button" onClick={onPropose} className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-tomato shadow-tomato text-[15px] font-extrabold text-white">
           <BulbIcon size={20} />
           Proponer platos
         </button>
@@ -572,7 +577,7 @@ function PickDishSheet({ dishes, selected, onPick, onClose }: { dishes: Dish[]; 
             </button>
           </li>
         ))}
-        {visible.length === 0 && <li className="p-3 text-sm text-ink-soft">Ningún plato coincide.</li>}
+        {visible.length === 0 && <li className="p-3 text-[14px] text-ink-soft">Ningún plato coincide.</li>}
       </ul>
     </Sheet>
   )
@@ -600,29 +605,29 @@ export function ideaTags(idea: Idea): { label: string; cls: string }[] {
 export function IdeaCard({ idea, onOpen, onDiscard }: { idea: Idea; onOpen: () => void; onDiscard?: () => void }) {
   const cat = ideaCategory(idea)
   return (
-    <article className="overflow-hidden rounded-2xl bg-note shadow-note">
+    <article className="overflow-hidden rounded-note bg-note shadow-note">
       <button type="button" onClick={onOpen} className="flex w-full gap-3 px-3.5 pt-3.5 pb-2.5 text-left">
         <Icon name={cat as IconName} size={44} washColor={WASH[cat]} />
         <span className="flex min-w-0 flex-1 flex-col gap-[7px]">
-          <span className="text-[15.5px] leading-[1.3] font-semibold">{idea.name}</span>
+          <span className="text-[15.5px] leading-[1.25] font-extrabold">{idea.name}</span>
           <span className="flex flex-wrap gap-[5px]">
             {ideaTags(idea).map((t) => (
-              <span key={t.label} className={`flex h-[22px] items-center rounded-full px-2 text-[12.5px] font-semibold ${t.cls}`}>
+              <span key={t.label} className={`flex h-6 items-center rounded-full px-2.5 text-[12.5px] font-bold ${t.cls}`}>
                 {t.label}
               </span>
             ))}
           </span>
-          {idea.why && <span className="text-[13px] leading-[1.4] text-chip-ink">{idea.why}</span>}
+          {idea.why && <span className="font-hand text-[19px] leading-[1.1] font-bold text-pencil">{idea.why}</span>}
         </span>
       </button>
-      <div className="mx-3.5 flex items-center gap-2 border-t border-rule pt-2 pb-1">
+      <div className="mx-3.5 flex items-center gap-2 border-t-[1.5px] border-dashed border-rule pt-1.5 pb-1.5">
         {idea.source && <span className="min-w-0 truncate text-[12.5px] text-ink-soft">{idea.source.replace(/^https?:\/\//, '')}</span>}
         {onDiscard && (
-          <button type="button" onClick={onDiscard} aria-label={`No nos convence: ${idea.name}`} className="ml-auto flex h-11 w-11 items-center justify-center text-ink-soft">
+          <button type="button" onClick={onDiscard} aria-label={`No nos convence: ${idea.name}`} className="ml-auto flex h-11 w-11 items-center justify-center text-pencil">
             <ThumbDownIcon size={19} />
           </button>
         )}
-        <button type="button" onClick={onOpen} className={`${onDiscard ? '' : 'ml-auto my-1.5'} h-9 shrink-0 rounded-full bg-ok-tint px-3.5 text-[13px] font-bold text-ok`}>
+        <button type="button" onClick={onOpen} className={`${onDiscard ? '' : 'ml-auto my-1.5'} min-h-11 shrink-0 rounded-full border-[1.5px] border-tomato px-4 text-[13.5px] font-extrabold text-tomato`}>
           Ver receta
         </button>
       </div>
@@ -636,13 +641,13 @@ function SavedToast({ onClose, onWeek }: { onClose: () => void; onWeek: () => vo
     return () => clearTimeout(t)
   }, [onClose])
   return (
-    <div role="status" className="fixed inset-x-4 bottom-[max(96px,calc(env(safe-area-inset-bottom)+88px))] z-40 mx-auto flex max-w-[560px] items-center gap-2.5 rounded-2xl bg-ink py-3 pr-2 pl-3.5 text-note shadow-pop">
+    <div role="status" className="fixed inset-x-4 bottom-[max(96px,calc(env(safe-area-inset-bottom)+88px))] z-40 mx-auto flex max-w-[560px] items-center gap-2.5 rounded-note bg-ink py-3 pr-2 pl-3.5 text-note shadow-pop">
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ok text-white">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       </span>
-      <span className="flex-1 text-sm leading-snug">Guardado en Platos</span>
+      <span className="flex-1 text-[14px] leading-snug">Guardado en Platos</span>
       <button type="button" onClick={onWeek} className="flex h-11 items-center px-2.5 text-[13.5px] font-bold whitespace-nowrap text-tomato-tint">
         Ponerlo en la semana
       </button>
@@ -662,10 +667,10 @@ function ErrorCard({ kind, message, onRetry, onBack }: { kind: IdeasErrorKind; m
     no_balance: { icon: <CoinIcon size={22} />, wash: 'bg-notice text-notice-ink', title: 'Sin saldo en DeepSeek', text: '', action: 'Cómo recargar', primary: false },
     other: { icon: <SwapIcon size={22} />, wash: 'bg-tomato-tint text-tomato', title: 'No se han podido pedir ideas', text: message, action: 'Reintentar', primary: true },
   }[kind]
-  const btn = `mt-1.5 flex h-10 items-center self-start rounded-full px-4 text-[13.5px] font-bold ${spec.primary ? 'bg-tomato text-white' : 'bg-ok-tint text-ok'}`
+  const btn = `mt-1.5 flex h-10 items-center self-start rounded-full px-4 text-[13.5px] font-bold ${spec.primary ? 'bg-tomato shadow-tomato text-white' : 'bg-ok-tint text-ok'}`
   return (
     <div className="flex flex-col gap-3">
-      <article role="alert" className="flex items-center gap-3 rounded-2xl bg-note px-4 py-3.5 shadow-note">
+      <article role="alert" className="flex items-center gap-3 rounded-note bg-note px-4 py-3.5 shadow-note">
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${spec.wash}`}>{spec.icon}</span>
         <div className="flex flex-1 flex-col gap-1">
           <h2 className="m-0 text-[15px] font-semibold">{spec.title}</h2>
@@ -683,7 +688,7 @@ function ErrorCard({ kind, message, onRetry, onBack }: { kind: IdeasErrorKind; m
           )}
         </div>
       </article>
-      <button type="button" onClick={onBack} className="min-h-11 self-center text-sm font-semibold text-ink-soft">
+      <button type="button" onClick={onBack} className="min-h-11 self-center text-[14px] font-semibold text-ink-soft">
         Volver a lo que pedí
       </button>
     </div>

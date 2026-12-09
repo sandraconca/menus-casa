@@ -17,8 +17,8 @@ const HAVE_OPTIONS: { value: Exclude<HaveMode, 'parte'>; label: string }[] = [
   { value: 'todo', label: 'Sí, ya lo tengo' },
 ]
 
-const secondary = 'h-11 flex-1 rounded-full border border-chip-line bg-note text-[14.5px] font-semibold text-ink'
-const primary = 'h-11 flex-1 rounded-full bg-tomato text-[14.5px] font-semibold text-white disabled:opacity-60'
+const secondary = 'h-11 flex-1 rounded-full border-[1.5px] border-chip-line bg-note text-[14.5px] font-semibold text-ink'
+const primary = 'min-h-12 flex-1 rounded-full bg-tomato shadow-tomato text-[15px] font-extrabold text-white disabled:opacity-60'
 
 export type ItemProduct = {
   product: CatalogRow | null
@@ -44,7 +44,7 @@ export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
       <h2 className="mt-1 mb-1 text-[13px] font-semibold text-ink-soft">De dónde sale</h2>
       <ul className="m-0 list-none p-0">
         {need.sources.map((s, i) => (
-          <li key={i} className="flex items-center gap-2.5 border-t border-rule py-2 text-sm first:border-t-0">
+          <li key={i} className="flex items-center gap-2.5 border-t border-rule py-2 text-[14px] first:border-t-0">
             <span className="w-[34px] shrink-0 text-[12.5px] font-bold text-ink-soft uppercase">{dayShort(s.date)}</span>
             <span className="min-w-0 flex-1 font-semibold">{s.dishName}</span>
           </li>
@@ -59,7 +59,7 @@ export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
             type="button"
             aria-pressed={line.have === o.value}
             onClick={() => onDecide(haveDecision(line, o.value))}
-            className={`h-[42px] rounded-[10px] text-sm ${line.have === o.value ? 'bg-note font-bold text-ink' : 'font-semibold text-ink-soft'}`}
+            className={`h-[42px] rounded-[10px] text-[14px] ${line.have === o.value ? 'bg-note font-bold text-ink' : 'font-semibold text-ink-soft'}`}
           >
             {o.label}
           </button>
@@ -73,7 +73,7 @@ export function ItemSheet({ line, product, onDecide, onClose }: ItemProps) {
         aria-pressed={line.decision.bought}
         onClick={() => onDecide(boughtDecision(line, !line.decision.bought))}
         className={`mt-4 flex min-h-[52px] w-full items-center justify-between rounded-[14px] px-3.5 text-left ${
-          line.decision.bought ? 'bg-ok-tint text-ok' : 'border border-chip-line bg-note text-ink'
+          line.decision.bought ? 'bg-ok-tint text-ok' : 'border-[1.5px] border-chip-line bg-note text-ink'
         }`}
       >
         <span className="text-[14.5px] font-semibold">En el carro</span>
@@ -118,7 +118,7 @@ function ProductBox({ product, missing, isHabitual, catalog, catalogError, remov
           disabled={catalogError}
           className="flex min-h-[52px] items-center gap-3 rounded-[14px] border-[1.5px] border-dashed border-ink-line px-3.5 py-2 text-left disabled:opacity-60"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rail text-ink-soft">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rail text-pencil">
             <Icon name="compra" size={22} wash={false} />
           </span>
           <span className="flex-1 text-[14.5px] font-bold text-tomato">Elegir producto</span>
@@ -151,10 +151,10 @@ function ProductBox({ product, missing, isHabitual, catalog, catalogError, remov
         </p>
       ))}
       <div className="flex gap-2">
-        <button type="button" onClick={onPick} className="h-11 flex-1 rounded-xl border border-chip-line text-sm font-bold text-chip-ink">
+        <button type="button" onClick={onPick} className="min-h-11 flex-1 rounded-full bg-note text-[14px] font-extrabold text-ink shadow-soft">
           Cambiar
         </button>
-        <button type="button" onClick={onRemove} className="h-11 flex-1 rounded-xl border border-chip-line text-sm font-bold text-chip-ink">
+        <button type="button" onClick={onRemove} className="min-h-11 flex-1 rounded-full bg-note text-[14px] font-extrabold text-ink shadow-soft">
           Quitar producto
         </button>
       </div>
@@ -165,7 +165,7 @@ function ProductBox({ product, missing, isHabitual, catalog, catalogError, remov
 function SectionPicker({ section, onChange }: { section: Section; onChange: (s: Section) => void }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-semibold text-chip-ink">Sección</span>
+      <span className="pl-1 font-display text-[17px] font-semibold">Sección</span>
       <div className="flex flex-wrap gap-2">
         {SECTIONS.map((s) => (
           <button
@@ -173,7 +173,7 @@ function SectionPicker({ section, onChange }: { section: Section; onChange: (s: 
             type="button"
             aria-pressed={section === s}
             onClick={() => onChange(s)}
-            className={`h-11 rounded-full px-3.5 text-[13px] font-extrabold ${section === s ? 'bg-tomato shadow-tomato text-white' : 'border border-chip-line bg-note text-ink'}`}
+            className={`h-11 rounded-full px-3.5 text-[13px] font-extrabold ${section === s ? 'bg-tomato-tint text-tomato-ink ring-[1.5px] ring-tomato ring-inset' : 'border-[1.5px] border-chip-line bg-note text-chip-ink'}`}
           >
             {s}
           </button>
@@ -210,7 +210,7 @@ export function ExtraSheet({ extra, product, onRemove, onSection, onPickProduct,
         </>
       ) : (
         <>
-          <p className="m-0 text-sm text-ink-soft">Añadido a mano a la lista de esta semana. Elige un producto si quieres foto y precio.</p>
+          <p className="m-0 text-[14px] text-ink-soft">Añadido a mano a la lista de esta semana. Elige un producto si quieres foto y precio.</p>
           <button
             type="button"
             onClick={onPickProduct}
@@ -249,18 +249,24 @@ export function AddChoiceSheet({ onSearch, onText, onClose }: { onSearch: () => 
         <button
           type="button"
           onClick={onSearch}
-          className="flex min-h-[64px] flex-col items-start justify-center rounded-[14px] border-[1.5px] border-tomato px-4 text-left"
+          className="flex min-h-[68px] items-center gap-3 rounded-note bg-note pr-4 pl-3 text-left shadow-note"
         >
-          <span className="text-[15px] font-bold text-tomato">Buscar en Mercadona</span>
-          <span className="text-[12.5px] text-ink-soft">Foto y precio del producto</span>
+          <Icon name="compra" size={44} />
+          <span className="flex flex-1 flex-col">
+            <span className="text-[15.5px] font-extrabold text-tomato">Buscar en Mercadona</span>
+            <span className="font-hand text-[18px] leading-none font-bold text-pencil">con foto y precio</span>
+          </span>
         </button>
         <button
           type="button"
           onClick={onText}
-          className="flex min-h-[64px] flex-col items-start justify-center rounded-[14px] border border-chip-line px-4 text-left"
+          className="flex min-h-[68px] items-center gap-3 rounded-note bg-note pr-4 pl-3 text-left shadow-note"
         >
-          <span className="text-[15px] font-bold text-ink">Añadir texto libre</span>
-          <span className="text-[12.5px] text-ink-soft">Para lo que no está en el catálogo o no es comida</span>
+          <Icon name="nuevo" size={44} />
+          <span className="flex flex-1 flex-col">
+            <span className="text-[15.5px] font-extrabold">Añadir texto libre</span>
+            <span className="font-hand text-[18px] leading-none font-bold text-pencil">lo que no está en el catálogo</span>
+          </span>
         </button>
       </div>
     </Sheet>
@@ -315,10 +321,10 @@ export function AddExtraSheet({ onAdd, onClose }: { onAdd: (name: string, sectio
           onChange={(e) => setName(e.target.value)}
           placeholder="Papel de cocina, plátanos…"
           autoComplete="off"
-          className="h-12 rounded-[14px] border-[1.5px] border-tomato px-3.5 text-base outline-none"
+          className="min-h-[50px] rounded-[14px] border-[1.5px] border-chip-line bg-white px-3.5 text-base font-bold text-ink outline-none focus:border-tomato"
         />
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold text-chip-ink">Sección</span>
+          <span className="pl-1 font-display text-[17px] font-semibold">Sección</span>
           <div className="flex flex-wrap gap-2">
             {SECTIONS.map((s) => (
               <button
@@ -327,7 +333,7 @@ export function AddExtraSheet({ onAdd, onClose }: { onAdd: (name: string, sectio
                 aria-pressed={section === s}
                 onClick={() => setSection(s)}
                 className={`h-11 rounded-full px-3.5 text-[13.5px] font-extrabold ${
-                  section === s ? 'bg-tomato shadow-tomato text-white' : 'border border-chip-line bg-note text-ink'
+                  section === s ? 'bg-tomato-tint text-tomato-ink ring-[1.5px] ring-tomato ring-inset' : 'border-[1.5px] border-chip-line bg-note text-chip-ink'
                 }`}
               >
                 {s}

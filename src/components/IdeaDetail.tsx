@@ -44,7 +44,7 @@ const PROTEIN_TEXT: Record<Protein, string> = {
 type Row = { name: string; qty: string; unit: Unit | null; known: boolean }
 
 const label = 'mx-5 mt-[18px] mb-1.5 text-[12.5px] font-bold tracking-[0.9px] text-ink-soft uppercase'
-const box = 'mx-4 list-none rounded-2xl bg-note p-0 pl-3.5 shadow-note'
+const box = 'mx-4 list-none rounded-note bg-note p-0 pl-3.5 shadow-note'
 
 type Props = {
   householdId: string
@@ -192,7 +192,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
           <ul className={box}>
             {classification.map((r, i) => (
               <li key={r.label} className={`flex min-h-[52px] items-center gap-2 py-[7px] pr-2.5 ${i ? 'border-t border-rule' : ''}`}>
-                <span className="w-[92px] shrink-0 text-sm text-chip-ink">{r.label}</span>
+                <span className="w-[92px] shrink-0 text-[14px] text-chip-ink">{r.label}</span>
                 <span className="flex flex-1 flex-wrap justify-end gap-[5px]">
                   {r.more ??
                     r.options.map((o) => (
@@ -220,7 +220,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
                   disabled={r.unit === null}
                   placeholder={r.unit === null ? '—' : ''}
                   onChange={(e) => setRows((list) => list.map((x, k) => (k === i ? { ...x, qty: e.target.value } : x)))}
-                  className="h-[34px] w-[56px] rounded-[10px] border border-chip-line bg-white px-2 text-right text-sm text-ink tabular-nums disabled:bg-transparent"
+                  className="h-[34px] w-[56px] rounded-[10px] border-[1.5px] border-chip-line bg-white px-2 text-right text-[14px] text-ink tabular-nums disabled:bg-transparent"
                 />
                 <select
                   aria-label={`Unidad de ${r.name}`}
@@ -228,7 +228,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
                   onChange={(e) =>
                     setRows((list) => list.map((x, k) => (k === i ? { ...x, unit: (e.target.value || null) as Unit | null } : x)))
                   }
-                  className="h-[34px] w-[72px] rounded-[10px] border border-chip-line bg-white px-1.5 text-[13px] text-chip-ink"
+                  className="h-[34px] w-[72px] rounded-[10px] border-[1.5px] border-chip-line bg-white px-1.5 text-[13px] text-chip-ink"
                 >
                   {UNITS.map((u) => (
                     <option key={u} value={u}>
@@ -243,11 +243,11 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
           <p className="mx-5 mt-1.5 mb-0 text-[12.5px] text-ink-soft">Cantidades para 2 raciones.</p>
 
           <h2 className={label}>Cómo se hace</h2>
-          <ol className="mx-4 my-0 list-none rounded-2xl bg-note px-3.5 py-1 shadow-note">
+          <ol className="mx-4 my-0 list-none rounded-note bg-note px-3.5 py-1 shadow-note">
             {draft.steps.map((s, i) => (
               <li key={i} className={`flex gap-2.5 py-2.5 ${i ? 'border-t border-rule' : ''}`}>
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tomato-tint text-[12.5px] font-bold text-tomato">{i + 1}</span>
-                <span className="text-sm leading-[1.45]">{s}</span>
+                <span className="text-[14px] leading-[1.45]">{s}</span>
               </li>
             ))}
           </ol>
@@ -255,7 +255,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
 
         <footer className="flex shrink-0 flex-col gap-2 border-t border-rule paper px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
           {duplicate && (
-            <div className="flex flex-col gap-2.5 rounded-2xl bg-note p-3.5 shadow-note">
+            <div className="flex flex-col gap-2.5 rounded-note bg-note p-3.5 shadow-note">
               <div className="flex min-h-10 items-center gap-2 rounded-full bg-notice px-3.5 text-notice-ink">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-notice-dot" />
                 <span className="text-[13px] font-semibold">Ya existe «{duplicate.name}»</span>
@@ -268,7 +268,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
                     nameRef.current?.focus()
                     nameRef.current?.select()
                   }}
-                  className="h-11 flex-1 rounded-full border border-chip-line bg-note text-[13.5px] font-semibold"
+                  className="h-11 flex-1 rounded-full border-[1.5px] border-chip-line bg-note text-[13.5px] font-semibold"
                 >
                   Cambiar nombre
                 </button>
@@ -289,7 +289,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
             type="button"
             onClick={save}
             disabled={busy}
-            className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-tomato shadow-tomato text-[15.5px] font-bold text-white disabled:opacity-60"
+            className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-tomato shadow-tomato text-[15px] font-extrabold text-white disabled:opacity-60"
           >
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -297,11 +297,11 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
             {busy ? 'Guardando…' : 'Guardar como plato'}
           </button>
           <div className="flex gap-2">
-            <button type="button" onClick={onDiscard} disabled={busy} className="h-[46px] flex-1 rounded-full border border-chip-line bg-note text-sm font-semibold text-chip-ink">
+            <button type="button" onClick={onDiscard} disabled={busy} className="h-[46px] flex-1 rounded-full border-[1.5px] border-chip-line bg-note text-[14px] font-semibold text-chip-ink">
               Descartar
             </button>
             {onSimilar && (
-              <button type="button" onClick={onSimilar} disabled={busy} className="h-[46px] flex-[1.3] rounded-full bg-ok-tint text-sm font-bold text-ok">
+              <button type="button" onClick={onSimilar} disabled={busy} className="h-[46px] flex-[1.3] rounded-full bg-ok-tint text-[14px] font-bold text-ok">
                 Más ideas parecidas
               </button>
             )}
@@ -318,7 +318,7 @@ function OptionChip({ on, onClick, children }: { on: boolean; onClick: () => voi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`h-8 rounded-2xl border px-2.5 text-[12.5px] font-semibold ${on ? 'border-ok bg-ok text-white' : 'border-chip-line bg-white text-chip-ink'}`}
+      className={`h-8 rounded-note border px-2.5 text-[12.5px] font-semibold ${on ? 'border-ok bg-ok text-white' : 'border-chip-line bg-white text-chip-ink'}`}
     >
       {children}
     </button>
