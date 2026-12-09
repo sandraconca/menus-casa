@@ -196,6 +196,21 @@ var EXAMPLE = { ideas: [{
 	],
 	steps: ["Escurre los garbanzos y ásalos 20 min a 200 °C con aceite y comino.", "Monta el bowl."]
 }] };
+/** Reglas de cada campo del json: las mismas para ideas e importaciones (src/ai/importRecipe.ts). */
+var FIELD_RULES = [
+	"Reglas de los campos:",
+	`- slot_fit: ${SLOT_FITS.join(", ")}. carb (hidrato principal): ${CARBS.join(", ")}.`,
+	`- protein (UNA dominante): ${PROTEINS.join(", ")}. Las legumbres llevan carb y protein "legumbre".`,
+	"- veg_level: 0 sin verdura, 1 guarnición, 2 protagonista. heaviness: 1 ligero, 2 medio, 3 contundente.",
+	`- effort: ${EFFORTS.join(", ")} (rapido = menos de 20 minutos). minutes: tiempo total aproximado.`,
+	"- main_ingredient: el ingrediente principal en minúsculas y singular (\"pollo\", \"lenteja\", \"merluza\").",
+	"- tags: 0 a 3 palabras en minúsculas (\"tupper\", \"horno\", \"invierno\").",
+	"- why: una frase corta (máximo 12 palabras) que diga por qué les puede gustar, citando un plato suyo si encaja.",
+	"- ingredients: cantidades para 2 raciones. unit solo \"g\", \"ml\" o \"ud\"; para sal, aceite o especias al gusto, quantity y unit null.",
+	`- section: ${SECTIONS.join(", ")}.`,
+	"- steps: de 3 a 7 pasos cortos, en imperativo."
+];
+EXAMPLE.ideas[0];
 /** Mensajes para el modelo: instrucciones fijas (system) y lo de hoy (user). */
 function buildMessages(req, dishes, prefs) {
 	const system = [
@@ -204,17 +219,7 @@ function buildMessages(req, dishes, prefs) {
 		"Ingredientes fáciles de encontrar en un supermercado español (Mercadona). Nombres de platos en español de España, sin marcas.",
 		"Responde SOLO con un objeto json con la clave \"ideas\", con este formato exacto:",
 		JSON.stringify(EXAMPLE),
-		"Reglas de los campos:",
-		`- slot_fit: ${SLOT_FITS.join(", ")}. carb (hidrato principal): ${CARBS.join(", ")}.`,
-		`- protein (UNA dominante): ${PROTEINS.join(", ")}. Las legumbres llevan carb y protein "legumbre".`,
-		"- veg_level: 0 sin verdura, 1 guarnición, 2 protagonista. heaviness: 1 ligero, 2 medio, 3 contundente.",
-		`- effort: ${EFFORTS.join(", ")} (rapido = menos de 20 minutos). minutes: tiempo total aproximado.`,
-		"- main_ingredient: el ingrediente principal en minúsculas y singular (\"pollo\", \"lenteja\", \"merluza\").",
-		"- tags: 0 a 3 palabras en minúsculas (\"tupper\", \"horno\", \"invierno\").",
-		"- why: una frase corta (máximo 12 palabras) que diga por qué les puede gustar, citando un plato suyo si encaja.",
-		"- ingredients: cantidades para 2 raciones. unit solo \"g\", \"ml\" o \"ud\"; para sal, aceite o especias al gusto, quantity y unit null.",
-		`- section: ${SECTIONS.join(", ")}.`,
-		"- steps: de 3 a 7 pasos cortos, en imperativo.",
+		...FIELD_RULES,
 		"No repitas platos que ya tienen ni los de la lista de evitar. Nunca uses ingredientes de la lista de alergias ni de lo que no les gusta."
 	].join("\n");
 	const fav = dishes.filter((d) => d.preference >= 2);
@@ -352,6 +357,123 @@ function parseIdeas(content, existingNames) {
 		dropped: raw.length - ideas.length
 	};
 }
+// server/_lib/ai.ts
+/** Peticiones a la IA por hogar y día (ideas e importaciones juntas). */
+var DAILY_LIMIT = 20;
+var env = (name) => process.env[name]?.trim() || void 0;
+var SUPABASE_URL = () => env("SUPABASE_URL") ?? env("VITE_SUPABASE_URL");
+var SUPABASE_ANON = () => env("SUPABASE_ANON_KEY") ?? env("VITE_SUPABASE_ANON_KEY");
+var SUPABASE_SERVICE = () => env("SUPABASE_SERVICE_ROLE_KEY") ?? env("SUPABASE_SERVICE_ROL_KEY") ?? env("SUPABASE_SERVICE_KEY") ?? env("SUPABASE_SERVICE_ROLE");
+var HttpError = class extends Error {
+	status;
+	code;
+	constructor(status, code, message) {
+		super(message);
+		this.status = status;
+		this.code = code;
+	}
+};
+var json = (body, status = 200) => new Response(JSON.stringify(body), {
+	status,
+	headers: {
+		"Content-Type": "application/json; charset=utf-8",
+		"Cache-Control": "no-store"
+	}
+});
+/** Respuesta de error: los HttpError tal cual; el resto, genérico (el detalle solo al registro). */
+function errorResponse(label, error) {
+	if (error instanceof HttpError) return json({
+		error: error.code,
+		message: error.message
+	}, error.status);
+	console.error(`${label}: error`, error instanceof Error ? error.message : error);
+	return json({
+		error: "SERVER_ERROR",
+		message: "No se ha podido completar la petición."
+	}, 500);
+}
+var noSession = {
+	persistSession: false,
+	autoRefreshToken: false
+};
+/** Comprueba el token de Supabase y devuelve un cliente con RLS y el hogar (exactamente uno). */
+async function requireHousehold(request) {
+	const header = request.headers.get("authorization") ?? "";
+	const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+	const url = SUPABASE_URL();
+	const anon = SUPABASE_ANON();
+	if (!url || !anon || !SUPABASE_SERVICE()) throw new HttpError(500, "SERVER_CONFIG", "Falta la configuración de Supabase en el servidor.");
+	if (!token) throw new HttpError(401, "AUTH_REQUIRED", "Inicia sesión en Gordi's.");
+	const db = createClient(url, anon, {
+		global: { headers: { Authorization: `Bearer ${token}` } },
+		auth: noSession
+	});
+	const { data, error } = await db.auth.getUser(token);
+	if (error || !data.user) throw new HttpError(401, "AUTH_INVALID", "La sesión de Gordi's no es válida.");
+	const { data: members, error: memberError } = await db.from("household_members").select("household_id").eq("user_id", data.user.id);
+	if (memberError || members?.length !== 1) throw new HttpError(403, "NO_HOUSEHOLD", "No se pudo verificar el hogar.");
+	return {
+		db,
+		householdId: members[0].household_id
+	};
+}
+/** Descuenta una petición del cupo de hoy (ai_take_quota, 0019); 429 si ya no quedan. */
+async function takeQuota(householdId) {
+	const { data: allowed, error } = await createClient(SUPABASE_URL(), SUPABASE_SERVICE(), { auth: noSession }).rpc("ai_take_quota", {
+		p_household: householdId,
+		p_limit: 20
+	});
+	if (error) throw new HttpError(500, "DB", "No se ha podido comprobar el límite de hoy.");
+	if (!allowed) throw new HttpError(429, "DAILY_LIMIT", `Habéis llegado a las 20 peticiones de hoy.`);
+}
+/** Una llamada a DeepSeek que devuelve json. `label` solo sirve para el registro de Vercel. */
+async function askDeepSeek(label, system, user, signal) {
+	const key = env("DEEPSEEK_API_KEY");
+	if (!key) throw new HttpError(500, "SERVER_CONFIG", "Falta DEEPSEEK_API_KEY en el servidor.");
+	const base = env("DEEPSEEK_BASE_URL") ?? "https://api.deepseek.com";
+	let response;
+	try {
+		response = await fetch(`${base.replace(/\/$/, "")}/chat/completions`, {
+			method: "POST",
+			signal,
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${key}`
+			},
+			body: JSON.stringify({
+				model: env("DEEPSEEK_MODEL") ?? "deepseek-flash",
+				messages: [{
+					role: "system",
+					content: system
+				}, {
+					role: "user",
+					content: user
+				}],
+				thinking: { type: "disabled" },
+				response_format: { type: "json_object" },
+				max_tokens: 6e3,
+				stream: false
+			})
+		});
+	} catch (error) {
+		if (signal.aborted) throw new HttpError(504, "AI_TIMEOUT", "La IA ha tardado demasiado.");
+		console.error(`${label}: DeepSeek no responde`, error instanceof Error ? error.message : error);
+		throw new HttpError(502, "AI_UNREACHABLE", "No se ha podido contactar con la IA.");
+	}
+	if (response.status === 402) throw new HttpError(402, "NO_BALANCE", "No queda saldo en DeepSeek.");
+	if (response.status === 401 || response.status === 403) throw new HttpError(500, "SERVER_CONFIG", "La clave de DeepSeek no es válida.");
+	if (!response.ok) {
+		console.error(`${label}: DeepSeek responde`, response.status);
+		throw new HttpError(503, "AI_BUSY", "La IA está saturada. Prueba en un momento.");
+	}
+	const payload = await response.json().catch(() => null);
+	if (payload?.usage) console.log(`${label}: tokens`, payload.usage.prompt_tokens, payload.usage.completion_tokens);
+	const choice = payload?.choices?.[0];
+	return {
+		content: choice?.message?.content ?? "",
+		finish: choice?.finish_reason ?? null
+	};
+}
 // server/_lib/http.ts
 async function requestFromNode(req) {
 	const url = `${String(req.headers?.["x-forwarded-proto"] ?? "https")}://${String(req.headers?.host ?? "localhost")}${req.url ?? "/"}`;
@@ -384,99 +506,9 @@ function nodeHandler(handler) {
 	};
 }
 // server/ideas.ts
-var DAILY_LIMIT = 20;
 /** Vercel corta la función a los 60 s (vercel.json); DeepSeek debe contestar antes. */
 var CALL_TIMEOUT_MS = 5e4;
 var RETRY_IF_BEFORE_MS = 22e3;
-var env = (name) => process.env[name]?.trim() || void 0;
-var SUPABASE_URL = env("SUPABASE_URL") ?? env("VITE_SUPABASE_URL");
-var SUPABASE_ANON = env("SUPABASE_ANON_KEY") ?? env("VITE_SUPABASE_ANON_KEY");
-var SUPABASE_SERVICE = env("SUPABASE_SERVICE_ROLE_KEY") ?? env("SUPABASE_SERVICE_ROL_KEY") ?? env("SUPABASE_SERVICE_KEY") ?? env("SUPABASE_SERVICE_ROLE");
-var HttpError = class extends Error {
-	status;
-	code;
-	constructor(status, code, message) {
-		super(message);
-		this.status = status;
-		this.code = code;
-	}
-};
-var json = (body, status = 200) => new Response(JSON.stringify(body), {
-	status,
-	headers: {
-		"Content-Type": "application/json; charset=utf-8",
-		"Cache-Control": "no-store"
-	}
-});
-var noSession = {
-	persistSession: false,
-	autoRefreshToken: false
-};
-async function requireHousehold(request) {
-	const header = request.headers.get("authorization") ?? "";
-	const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-	if (!SUPABASE_URL || !SUPABASE_ANON || !SUPABASE_SERVICE) throw new HttpError(500, "SERVER_CONFIG", "Falta la configuración de Supabase en el servidor.");
-	if (!token) throw new HttpError(401, "AUTH_REQUIRED", "Inicia sesión en Gordi's.");
-	const db = createClient(SUPABASE_URL, SUPABASE_ANON, {
-		global: { headers: { Authorization: `Bearer ${token}` } },
-		auth: noSession
-	});
-	const { data, error } = await db.auth.getUser(token);
-	if (error || !data.user) throw new HttpError(401, "AUTH_INVALID", "La sesión de Gordi's no es válida.");
-	const { data: members, error: memberError } = await db.from("household_members").select("household_id").eq("user_id", data.user.id);
-	if (memberError || members?.length !== 1) throw new HttpError(403, "NO_HOUSEHOLD", "No se pudo verificar el hogar.");
-	return {
-		db,
-		householdId: members[0].household_id
-	};
-}
-async function askDeepSeek(system, user, signal) {
-	const key = env("DEEPSEEK_API_KEY");
-	if (!key) throw new HttpError(500, "SERVER_CONFIG", "Falta DEEPSEEK_API_KEY en el servidor.");
-	const base = env("DEEPSEEK_BASE_URL") ?? "https://api.deepseek.com";
-	let response;
-	try {
-		response = await fetch(`${base.replace(/\/$/, "")}/chat/completions`, {
-			method: "POST",
-			signal,
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${key}`
-			},
-			body: JSON.stringify({
-				model: env("DEEPSEEK_MODEL") ?? "deepseek-flash",
-				messages: [{
-					role: "system",
-					content: system
-				}, {
-					role: "user",
-					content: user
-				}],
-				thinking: { type: "disabled" },
-				response_format: { type: "json_object" },
-				max_tokens: 6e3,
-				stream: false
-			})
-		});
-	} catch (error) {
-		if (signal.aborted) throw new HttpError(504, "AI_TIMEOUT", "La IA ha tardado demasiado.");
-		console.error("ideas: DeepSeek no responde", error instanceof Error ? error.message : error);
-		throw new HttpError(502, "AI_UNREACHABLE", "No se ha podido contactar con la IA.");
-	}
-	if (response.status === 402) throw new HttpError(402, "NO_BALANCE", "No queda saldo en DeepSeek.");
-	if (response.status === 401 || response.status === 403) throw new HttpError(500, "SERVER_CONFIG", "La clave de DeepSeek no es válida.");
-	if (!response.ok) {
-		console.error("ideas: DeepSeek responde", response.status);
-		throw new HttpError(503, "AI_BUSY", "La IA está saturada. Prueba en un momento.");
-	}
-	const payload = await response.json().catch(() => null);
-	if (payload?.usage) console.log("ideas: tokens", payload.usage.prompt_tokens, payload.usage.completion_tokens);
-	const choice = payload?.choices?.[0];
-	return {
-		content: choice?.message?.content ?? "",
-		finish: choice?.finish_reason ?? null
-	};
-}
 async function handle(request) {
 	try {
 		if (request.method !== "POST") return json({ error: "METHOD" }, 405);
@@ -491,18 +523,13 @@ async function handle(request) {
 			...DEFAULT_PREFERENCES,
 			...prefsRes.data ?? {}
 		};
-		const { data: allowed, error: quotaError } = await createClient(SUPABASE_URL, SUPABASE_SERVICE, { auth: noSession }).rpc("ai_take_quota", {
-			p_household: householdId,
-			p_limit: 20
-		});
-		if (quotaError) throw new HttpError(500, "DB", "No se ha podido comprobar el límite de hoy.");
-		if (!allowed) throw new HttpError(429, "DAILY_LIMIT", `Habéis llegado a las 20 peticiones de hoy.`);
+		await takeQuota(householdId);
 		const { system, user } = buildMessages(req, dishes, prefs);
 		const names = all.map((d) => d.name);
 		const started = Date.now();
 		const signal = AbortSignal.timeout(CALL_TIMEOUT_MS);
 		for (let attempt = 0;; attempt++) {
-			const { content, finish } = await askDeepSeek(system, user, signal);
+			const { content, finish } = await askDeepSeek("ideas", system, user, signal);
 			try {
 				if (finish === "length") throw new BadIdeasError("Respuesta cortada");
 				return json(parseIdeas(content, names));
@@ -513,15 +540,7 @@ async function handle(request) {
 			}
 		}
 	} catch (error) {
-		if (error instanceof HttpError) return json({
-			error: error.code,
-			message: error.message
-		}, error.status);
-		console.error("ideas: error", error instanceof Error ? error.message : error);
-		return json({
-			error: "SERVER_ERROR",
-			message: "No se ha podido completar la petición."
-		}, 500);
+		return errorResponse("ideas", error);
 	}
 }
 var ideas_default = nodeHandler(handle);

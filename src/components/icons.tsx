@@ -208,3 +208,28 @@ export const ClockIcon = (p: IconProps) => (
     <path d="M12 7.5V12l3 2" />
   </Svg>
 )
+
+// «Importar receta»
+export const LinkIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" />
+    <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" />
+  </Svg>
+)
+
+export const ClipboardIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <rect x="5.5" y="4.5" width="13" height="16" rx="2" />
+    <path d="M9 4.5V3.8A1.3 1.3 0 0 1 10.3 2.5h3.4A1.3 1.3 0 0 1 15 3.8v.7" />
+    <path d="M9 11h6" />
+    <path d="M9 15h4" />
+  </Svg>
+)
+
+export const PhotoIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="M20.5 16l-5-5-8.5 8.5" />
+  </Svg>
+)

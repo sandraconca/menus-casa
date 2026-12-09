@@ -177,6 +177,22 @@ const EXAMPLE = {
 
 export const IDEAS_PER_REQUEST = 4
 
+/** Reglas de cada campo del json: las mismas para ideas e importaciones (src/ai/importRecipe.ts). */
+export const FIELD_RULES = [
+  'Reglas de los campos:',
+  `- slot_fit: ${SLOT_FITS.join(', ')}. carb (hidrato principal): ${CARBS.join(', ')}.`,
+  `- protein (UNA dominante): ${PROTEINS.join(', ')}. Las legumbres llevan carb y protein "legumbre".`,
+  '- veg_level: 0 sin verdura, 1 guarnición, 2 protagonista. heaviness: 1 ligero, 2 medio, 3 contundente.',
+  `- effort: ${EFFORTS.join(', ')} (rapido = menos de 20 minutos). minutes: tiempo total aproximado.`,
+  '- main_ingredient: el ingrediente principal en minúsculas y singular ("pollo", "lenteja", "merluza").',
+  '- tags: 0 a 3 palabras en minúsculas ("tupper", "horno", "invierno").',
+  '- why: una frase corta (máximo 12 palabras) que diga por qué les puede gustar, citando un plato suyo si encaja.',
+  '- ingredients: cantidades para 2 raciones. unit solo "g", "ml" o "ud"; para sal, aceite o especias al gusto, quantity y unit null.',
+  `- section: ${SECTIONS.join(', ')}.`,
+  '- steps: de 3 a 7 pasos cortos, en imperativo.',
+]
+export const IDEA_EXAMPLE = EXAMPLE.ideas[0]
+
 /** Mensajes para el modelo: instrucciones fijas (system) y lo de hoy (user). */
 export function buildMessages(req: IdeaRequest, dishes: DishSummary[], prefs: AiPreferences) {
   const system = [
@@ -185,17 +201,7 @@ export function buildMessages(req: IdeaRequest, dishes: DishSummary[], prefs: Ai
     'Ingredientes fáciles de encontrar en un supermercado español (Mercadona). Nombres de platos en español de España, sin marcas.',
     'Responde SOLO con un objeto json con la clave "ideas", con este formato exacto:',
     JSON.stringify(EXAMPLE),
-    'Reglas de los campos:',
-    `- slot_fit: ${SLOT_FITS.join(', ')}. carb (hidrato principal): ${CARBS.join(', ')}.`,
-    `- protein (UNA dominante): ${PROTEINS.join(', ')}. Las legumbres llevan carb y protein "legumbre".`,
-    '- veg_level: 0 sin verdura, 1 guarnición, 2 protagonista. heaviness: 1 ligero, 2 medio, 3 contundente.',
-    `- effort: ${EFFORTS.join(', ')} (rapido = menos de 20 minutos). minutes: tiempo total aproximado.`,
-    '- main_ingredient: el ingrediente principal en minúsculas y singular ("pollo", "lenteja", "merluza").',
-    '- tags: 0 a 3 palabras en minúsculas ("tupper", "horno", "invierno").',
-    '- why: una frase corta (máximo 12 palabras) que diga por qué les puede gustar, citando un plato suyo si encaja.',
-    '- ingredients: cantidades para 2 raciones. unit solo "g", "ml" o "ud"; para sal, aceite o especias al gusto, quantity y unit null.',
-    `- section: ${SECTIONS.join(', ')}.`,
-    '- steps: de 3 a 7 pasos cortos, en imperativo.',
+    ...FIELD_RULES,
     'No repitas platos que ya tienen ni los de la lista de evitar. Nunca uses ingredientes de la lista de alergias ni de lo que no les gusta.',
   ].join('\n')
 
@@ -251,6 +257,8 @@ export type Idea = {
   preference: Preference
   ingredients: IdeaIngredient[]
   steps: string[]
+  /** Solo en recetas importadas: de dónde viene («tiktok.com/@x/video/1»); va a las notas del plato. */
+  source?: string | null
 }
 
 export class BadIdeasError extends Error {}
@@ -395,7 +403,9 @@ export function ideaToSave(idea: Idea, known: KnownIngredient[]) {
       main_ingredient: idea.main_ingredient,
       tags: idea.tags,
       preference: idea.preference,
-      notes: idea.minutes !== null ? `Unos ${idea.minutes} min.` : null,
+      notes: [idea.minutes !== null ? `Unos ${idea.minutes} min.` : '', idea.source ? `Receta de ${idea.source}` : '']
+        .filter(Boolean)
+        .join(' · ') || null,
     },
     steps: idea.steps.join('\n'),
     ingredients: idea.ingredients.map((i) => ({

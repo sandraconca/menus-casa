@@ -251,14 +251,26 @@ export default function Ideas() {
 
 // ── Piezas comunes ─────────────────────────────────────────────────────────────
 
-function IdeasHeader({ title, back, backLabel, right }: { title: string; back: () => void; backLabel: string; right?: ReactNode }) {
+export function IdeasHeader({
+  title,
+  back,
+  backLabel,
+  right,
+  kicker = 'Platos',
+}: {
+  title: string
+  back: () => void
+  backLabel: string
+  right?: ReactNode
+  kicker?: string
+}) {
   return (
     <header className="sticky top-0 z-20 flex items-end gap-0.5 bg-bg pt-[max(20px,env(safe-area-inset-top))] pr-4 pb-1 pl-2">
       <button type="button" onClick={back} aria-label={backLabel} className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft">
         <ChevronLeftIcon size={22} />
       </button>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[13px] font-medium text-ink-soft">Platos</span>
+        <span className="text-[13px] font-medium text-ink-soft">{kicker}</span>
         <h1 className="m-0 font-display text-[31px] leading-[1.1] font-semibold text-red">{title}</h1>
       </div>
       {right}
@@ -266,7 +278,7 @@ function IdeasHeader({ title, back, backLabel, right }: { title: string; back: (
   )
 }
 
-function Footer({ children }: { children: ReactNode }) {
+export function Footer({ children }: { children: ReactNode }) {
   return (
     <footer className="sticky bottom-0 z-10 mt-auto flex flex-col gap-2 border-t border-hairline bg-[rgba(251,244,228,0.94)] px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-[16px]">
       {children}
@@ -585,7 +597,7 @@ export function ideaTags(idea: Idea): { label: string; cls: string }[] {
   return tags
 }
 
-function IdeaCard({ idea, onOpen, onDiscard }: { idea: Idea; onOpen: () => void; onDiscard: () => void }) {
+export function IdeaCard({ idea, onOpen, onDiscard }: { idea: Idea; onOpen: () => void; onDiscard?: () => void }) {
   const cat = ideaCategory(idea)
   return (
     <article className="overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-card)]">
@@ -604,10 +616,13 @@ function IdeaCard({ idea, onOpen, onDiscard }: { idea: Idea; onOpen: () => void;
         </span>
       </button>
       <div className="mx-3.5 flex items-center gap-2 border-t border-hairline pt-2 pb-1">
-        <button type="button" onClick={onDiscard} aria-label={`No nos convence: ${idea.name}`} className="ml-auto flex h-11 w-11 items-center justify-center text-ink-muted">
-          <ThumbDownIcon size={19} />
-        </button>
-        <button type="button" onClick={onOpen} className="h-9 rounded-full bg-blue-tint px-3.5 text-[13px] font-bold text-blue">
+        {idea.source && <span className="min-w-0 truncate text-[12px] text-ink-soft">{idea.source.replace(/^https?:\/\//, '')}</span>}
+        {onDiscard && (
+          <button type="button" onClick={onDiscard} aria-label={`No nos convence: ${idea.name}`} className="ml-auto flex h-11 w-11 items-center justify-center text-ink-muted">
+            <ThumbDownIcon size={19} />
+          </button>
+        )}
+        <button type="button" onClick={onOpen} className={`${onDiscard ? '' : 'ml-auto my-1.5'} h-9 shrink-0 rounded-full bg-blue-tint px-3.5 text-[13px] font-bold text-blue`}>
           Ver receta
         </button>
       </div>

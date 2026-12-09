@@ -13,6 +13,7 @@ import FichaPlato from './pages/FichaPlato'
 import GustosIA from './pages/GustosIA'
 import Historial from './pages/Historial'
 import Ideas from './pages/Ideas'
+import ImportarReceta from './pages/ImportarReceta'
 import ImportarPlatos from './pages/ImportarPlatos'
 import ImportarRecetas from './pages/ImportarRecetas'
 import Inicio from './pages/Inicio'
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="platos/nuevo" element={<PlatoForm />} />
             <Route path="platos/importar" element={<ImportarPlatos />} />
             <Route path="platos/ideas" element={<Ideas />} />
+            <Route path="platos/importar-receta" element={<ImportarReceta />} />
             <Route path="platos/:id" element={<FichaPlato />} />
             <Route path="platos/:id/editar" element={<EditarPlato />} />
             <Route path="platos/:id/clasificacion" element={<PlatoForm />} />

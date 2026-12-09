@@ -8,6 +8,8 @@ const entries = [
   ...['status', 'session', 'proposal', 'apply'].map((name) => ({ name, entry: `server/mercadona/${name}.ts`, dir: outDir })),
   // «Ideas con IA» (server/ideas.ts → api/ideas.mjs).
   { name: 'ideas', entry: 'server/ideas.ts', dir: 'api' },
+  // «Importar receta» (server/import.ts → api/import.mjs).
+  { name: 'import', entry: 'server/import.ts', dir: 'api' },
 ]
 for (const { name, entry, dir } of entries) {
   const file = `${dir}/${name}.mjs`

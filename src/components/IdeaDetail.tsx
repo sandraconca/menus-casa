@@ -54,7 +54,8 @@ type Props = {
   allergies: string[]
   onClose: () => void
   onDiscard: () => void
-  onSimilar: () => void
+  /** Solo en «Ideas con IA»: pide más propuestas parecidas. */
+  onSimilar?: () => void
   onSaved: (dishId: string) => void
 }
 
@@ -299,9 +300,11 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
             <button type="button" onClick={onDiscard} disabled={busy} className="h-[46px] flex-1 rounded-full border border-[#E2D8CA] bg-card text-sm font-semibold text-secondary-ink">
               Descartar
             </button>
-            <button type="button" onClick={onSimilar} disabled={busy} className="h-[46px] flex-[1.3] rounded-full bg-blue-tint text-sm font-bold text-blue">
-              Más ideas parecidas
-            </button>
+            {onSimilar && (
+              <button type="button" onClick={onSimilar} disabled={busy} className="h-[46px] flex-[1.3] rounded-full bg-blue-tint text-sm font-bold text-blue">
+                Más ideas parecidas
+              </button>
+            )}
           </div>
         </footer>
       </section>

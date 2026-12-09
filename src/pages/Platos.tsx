@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import CategoryTag from '../components/CategoryTag'
-import { BulbIcon, ChevronRightIcon, PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
+import { BulbIcon, ChevronRightIcon, LinkIcon, PlusIcon, SearchIcon, UploadIcon } from '../components/icons'
 import { ScreenTitle } from '../components/Premium'
 import { useHouseholdId } from '../lib/auth'
 import {
@@ -90,16 +90,25 @@ export default function Platos() {
         />
       </div>
 
-      <Link
-        to="/platos/ideas"
-        className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-card py-3 pr-3 pl-3.5 shadow-[var(--shadow-card)] active:opacity-80"
-      >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-tint text-red">
-          <BulbIcon size={22} />
-        </span>
-        <span className="flex-1 text-[15px] font-semibold">Ideas con IA</span>
-        <ChevronRightIcon size={16} className="text-ink-muted" />
-      </Link>
+      <div className="mx-4 mt-3 rounded-2xl bg-card pl-3.5 shadow-[var(--shadow-card)]">
+        <Link to="/platos/ideas" className="flex items-center gap-3 py-3 pr-3 active:opacity-80">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-tint text-red">
+            <BulbIcon size={22} />
+          </span>
+          <span className="flex-1 text-[15px] font-semibold">Ideas con IA</span>
+          <ChevronRightIcon size={16} className="text-ink-muted" />
+        </Link>
+        <Link to="/platos/importar-receta" className="flex items-center gap-3 border-t border-hairline py-3 pr-3 active:opacity-80">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-tint text-blue">
+            <LinkIcon size={21} />
+          </span>
+          <span className="flex flex-1 flex-col">
+            <span className="text-[15px] font-semibold">Importar receta</span>
+            <span className="text-[12.5px] text-ink-soft">De TikTok, una web o un texto</span>
+          </span>
+          <ChevronRightIcon size={16} className="text-ink-muted" />
+        </Link>
+      </div>
 
       <div
         role="group"
