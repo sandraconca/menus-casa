@@ -2,8 +2,8 @@
 // llamada a DeepSeek. La clave de DeepSeek y la de servicio de Supabase viven solo en Vercel.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-/** Peticiones a la IA por hogar y día (ideas e importaciones juntas). */
-export const DAILY_LIMIT = 20
+/** Peticiones a la IA por hogar y día (ideas, importaciones y recetas completadas, juntas). */
+export const DAILY_LIMIT = 40
 
 export const env = (name: string) => process.env[name]?.trim() || undefined
 const SUPABASE_URL = () => env('SUPABASE_URL') ?? env('VITE_SUPABASE_URL')

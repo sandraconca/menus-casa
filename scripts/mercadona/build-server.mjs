@@ -10,6 +10,8 @@ const entries = [
   { name: 'ideas', entry: 'server/ideas.ts', dir: 'api' },
   // «Importar receta» (server/import.ts → api/import.mjs).
   { name: 'import', entry: 'server/import.ts', dir: 'api' },
+  // «Completar con IA» en Editar plato (server/complete.ts → api/complete.mjs).
+  { name: 'complete', entry: 'server/complete.ts', dir: 'api' },
 ]
 for (const { name, entry, dir } of entries) {
   const file = `${dir}/${name}.mjs`

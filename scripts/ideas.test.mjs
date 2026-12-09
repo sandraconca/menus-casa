@@ -82,7 +82,7 @@ it('devuelve ideas comprobadas y cuenta la petición', async () => {
   const { status, body } = await call({ slot: 'comida', wish: 'algo tipo bowl' })
   expect(status).toBe(200)
   expect(body.ideas.map((i) => i.name)).toEqual(['Bowl nuevo'])
-  expect(state.quotaCalls).toEqual([{ p_household: 'h1', p_limit: 20 }])
+  expect(state.quotaCalls).toEqual([{ p_household: 'h1', p_limit: 40 }])
   const sent = state.deepseek[0]
   expect(sent.model).toBe('deepseek-flash')
   expect(sent.response_format).toEqual({ type: 'json_object' })

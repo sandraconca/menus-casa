@@ -275,7 +275,7 @@ export function effortFromMinutes(minutes: number | null, fallback: Effort): Eff
   return minutes <= 45 ? 'normal' : 'elaborado'
 }
 
-function parseIngredient(raw: unknown): IdeaIngredient | null {
+export function parseIngredient(raw: unknown): IdeaIngredient | null {
   if (!raw || typeof raw !== 'object') return null
   const r = raw as Record<string, unknown>
   const name = text(r.name, 60)

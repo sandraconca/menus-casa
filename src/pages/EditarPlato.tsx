@@ -1,14 +1,19 @@
 // Editor del plato (docs/mockup/EditarPlato.dc.html): /platos/:id/editar. Nombre, ingredientes y pasos;
 // nada se guarda hasta pulsar «Guardar». Con ?foco=pasos se abre con el cursor en «Cómo se hace».
+// «Completar con IA» rellena el borrador (pasos e ingredientes que faltan) para revisarlo antes de guardar.
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import AddIngredientSheet from '../components/AddIngredientSheet'
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, PlusIcon } from '../components/icons'
+import { matchIngredient } from '../ai/ideas'
+import type { Completion } from '../ai/completeRecipe'
+import { BulbIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, PlusIcon } from '../components/icons'
 import { useHouseholdId } from '../lib/auth'
 import { CARB_LABEL, CATEGORY_LABEL, HEAVINESS_LABEL, SLOT_FIT_LABEL, dishCategory, normalizeName, type Dish } from '../lib/catalog'
+import { requestCompletion } from '../lib/completeRecipe'
 import { getDish, listDishes, updateDishRecipe } from '../lib/dishes'
 import {
   addDishIngredient,
+  createIngredient,
   listDishIngredients,
   listIngredientUses,
   listIngredients,
@@ -18,6 +23,7 @@ import {
 import {
   UNITS,
   draftRow,
+  parseQuantity,
   recipeChanges,
   usageCounts,
   type DishIngredient,
@@ -27,6 +33,8 @@ import {
 } from '../lib/recipes'
 
 const box = 'h-11 rounded-xl border border-[#E2D8CA]'
+
+type AiResult = { added: string[]; checks: Completion['check']; before: { rows: DraftRow[]; steps: string } }
 
 /** Desplegable de unidad con «al gusto» (valor vacío). */
 function UnitSelect({ name, value, onChange, className }: { name: string; value: Unit | null; onChange: (u: Unit | null) => void; className: string }) {
@@ -71,9 +79,27 @@ export default function EditarPlato() {
   const [invalid, setInvalid] = useState<Set<string>>(new Set())
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [next, setNext] = useState<Dish | null>(null)
+  const [ai, setAi] = useState<{ busy: boolean; error: string | null; result: AiResult | null }>({ busy: false, error: null, result: null })
 
   useEffect(() => {
     if (!id) return
+    // Al pasar al siguiente pendiente se reutiliza la pantalla: se empieza de cero.
+    setDish(null)
+    setDirty(false)
+    setInvalid(new Set())
+    setError(null)
+    setBusy(false)
+    setAi({ busy: false, error: null, result: null })
+    listDishes(householdId).then(
+      (all) =>
+        setNext(
+          all
+            .filter((d) => d.id !== id && d.active && d.ingredients_status === 'pendiente')
+            .sort((a, b) => a.name.localeCompare(b.name, 'es'))[0] ?? null,
+        ),
+      () => setNext(null),
+    )
     Promise.all([getDish(id), listDishIngredients(id), listIngredients(householdId), listIngredientUses(householdId)]).then(
       ([d, links, all, used]) => {
         if (!d) return setError('Este plato no existe.')
@@ -157,6 +183,69 @@ export default function EditarPlato() {
     if (await save()) navigate(`/platos/${id}`)
   }
 
+  async function saveAndNext() {
+    if (next && (await save())) {
+      navigate(`/platos/${next.id}/editar`)
+      window.scrollTo(0, 0)
+    }
+  }
+
+  async function complete() {
+    if (!dish) return
+    setAi({ busy: true, error: null, result: null })
+    try {
+      const got = await requestCompletion({
+        name: name.trim() || dish.name,
+        notes: dish.notes,
+        servings: dish.servings_base,
+        ingredients: rows.map((r) => {
+          const quantity = r.unit === null ? null : parseQuantity(r.qty)
+          return { name: byId.get(r.ingredientId)?.name ?? '', quantity, unit: quantity === null ? null : r.unit, note: r.note }
+        }),
+        steps,
+      })
+      await applyCompletion(got)
+    } catch (e) {
+      setAi({ busy: false, error: (e as Error).message, result: null })
+    }
+  }
+
+  /** Pone la propuesta en el borrador: pasos y filas nuevas (creando el ingrediente si no existe). */
+  async function applyCompletion(got: Completion) {
+    const before = { rows, steps }
+    const added: string[] = []
+    const newRows: DraftRow[] = []
+    let known = catalog
+    for (const a of got.add) {
+      let ingredientId = matchIngredient(a.name, known)
+      if (!ingredientId) {
+        const created = await createIngredient(householdId, { name: a.name, section: a.section, is_basic: false })
+        known = [...known, created]
+        ingredientId = created.id
+      }
+      if (rows.some((r) => r.ingredientId === ingredientId) || newRows.some((r) => r.ingredientId === ingredientId)) continue
+      newRows.push({
+        ingredientId,
+        qty: a.quantity === null ? '' : a.quantity.toLocaleString('es-ES', { maximumFractionDigits: 3, useGrouping: false }),
+        unit: a.quantity === null ? null : a.unit,
+        note: null,
+      })
+      added.push(ingredientId)
+    }
+    setCatalog(known)
+    setRows((rs) => [...rs, ...newRows])
+    setSteps(got.steps.join('\n'))
+    setDirty(true)
+    setAi({ busy: false, error: null, result: { added, checks: got.check, before } })
+  }
+
+  function undoCompletion() {
+    if (!ai.result) return
+    setRows(ai.result.before.rows)
+    setSteps(ai.result.before.steps)
+    setAi({ busy: false, error: null, result: null })
+  }
+
   async function toClassification() {
     if (!dirty || (await save())) navigate(`/platos/${id}/clasificacion`)
   }
@@ -213,6 +302,49 @@ export default function EditarPlato() {
             <ChevronRightIcon size={18} className="shrink-0 text-ink-soft" />
           </button>
 
+          {ai.result ? (
+            <div role="status" className="flex flex-col gap-2 rounded-[14px] bg-[#E3E9F8] px-3.5 py-3 text-[#1C3A8F]">
+              <p className="m-0 text-[14px] leading-snug font-semibold">
+                He rellenado los pasos
+                {ai.result.added.length > 0 &&
+                  ` y añadido ${ai.result.added.length === 1 ? '1 ingrediente' : `${ai.result.added.length} ingredientes`} (marcados «nuevo»)`}
+                . Revísalo antes de guardar.
+              </p>
+              {ai.result.checks.length > 0 && (
+                <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px] leading-snug">
+                  {ai.result.checks.map((c) => (
+                    <li key={c.name}>
+                      <strong>{c.name}:</strong> {c.reason}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button type="button" onClick={undoCompletion} className="h-9 self-start rounded-full bg-white px-3.5 text-[13px] font-bold text-[#2448B8]">
+                Deshacer
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void complete()}
+              disabled={ai.busy}
+              className="flex min-h-14 items-center gap-3 rounded-[14px] border border-[#E2D8CA] px-3.5 py-2.5 text-left disabled:opacity-70"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-tint text-red">
+                <BulbIcon size={20} />
+              </span>
+              <span className="flex flex-1 flex-col gap-0.5">
+                <span className="text-[15px] font-semibold">{ai.busy ? 'Pensando la receta…' : 'Completar con IA'}</span>
+                <span className="text-[12.5px] text-ink-soft">Propone los pasos y lo que falte. Tú lo revisas.</span>
+              </span>
+            </button>
+          )}
+          {ai.error && (
+            <p role="alert" className="-mt-3 mb-0 rounded-[14px] bg-[#F8E1E1] px-3.5 py-2.5 text-sm text-[#A3132A]">
+              {ai.error}
+            </p>
+          )}
+
           <section className="flex flex-col gap-1">
             <div className="flex items-baseline justify-between">
               <h2 className="m-0 text-[17px] font-bold">Ingredientes</h2>
@@ -227,7 +359,12 @@ export default function EditarPlato() {
                 return (
                   <li key={r.ingredientId} className="flex items-center gap-2 border-t border-[#EFE7DB] py-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-px">
-                      <span className="text-[15px] leading-[1.3] font-semibold">{label}</span>
+                      <span className="text-[15px] leading-[1.3] font-semibold">
+                        {label}
+                        {ai.result?.added.includes(r.ingredientId) && (
+                          <span className="ml-1.5 rounded-md bg-[#E3E9F8] px-1.5 py-px align-middle text-[11px] font-bold text-[#2448B8]">nuevo</span>
+                        )}
+                      </span>
                       <span className="truncate text-xs text-ink-soft">{sub}</span>
                     </div>
                     {r.unit === null ? (
@@ -313,9 +450,22 @@ export default function EditarPlato() {
             </p>
           )}
 
-          <button type="submit" disabled={busy} className="mt-auto h-[54px] rounded-2xl bg-accent text-base font-bold text-white disabled:opacity-60">
-            {busy ? 'Guardando…' : 'Guardar'}
-          </button>
+          <div className="mt-auto flex flex-col gap-2">
+            <button type="submit" disabled={busy} className="h-[54px] rounded-2xl bg-accent text-base font-bold text-white disabled:opacity-60">
+              {busy ? 'Guardando…' : 'Guardar'}
+            </button>
+            {next && (
+              <button
+                type="button"
+                onClick={() => void saveAndNext()}
+                disabled={busy}
+                className="flex min-h-12 flex-col items-center justify-center rounded-2xl border border-[#E2D8CA] px-3 py-1.5 text-[14.5px] font-bold text-ink disabled:opacity-60"
+              >
+                Guardar y siguiente pendiente
+                <span className="max-w-full truncate text-[12px] font-medium text-ink-soft">{next.name}</span>
+              </button>
+            )}
+          </div>
         </form>
       )}
 

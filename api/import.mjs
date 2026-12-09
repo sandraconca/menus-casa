@@ -565,10 +565,10 @@ async function requireHousehold(request) {
 async function takeQuota(householdId) {
 	const { data: allowed, error } = await createClient(SUPABASE_URL(), SUPABASE_SERVICE(), { auth: noSession }).rpc("ai_take_quota", {
 		p_household: householdId,
-		p_limit: 20
+		p_limit: 40
 	});
 	if (error) throw new HttpError(500, "DB", "No se ha podido comprobar el límite de hoy.");
-	if (!allowed) throw new HttpError(429, "DAILY_LIMIT", `Habéis llegado a las 20 peticiones de hoy.`);
+	if (!allowed) throw new HttpError(429, "DAILY_LIMIT", `Habéis llegado a las 40 peticiones de hoy.`);
 }
 /** Una llamada a DeepSeek que devuelve json. `label` solo sirve para el registro de Vercel. */
 async function askDeepSeek(label, system, user, signal) {
