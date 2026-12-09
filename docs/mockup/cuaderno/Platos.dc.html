@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Platos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 2800px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+  <header style="padding: 50px 16px 0 20px; display: flex; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column">
+      <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1.05">37 platos: 21 comidas y 16 cenas</span>
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A">Platos</h1>
+    </div>
+    <a href="NuevoPlato.dc.html" style="min-height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: #C23B2A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 3px 0 #9A2C1F; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 16px 0 12px; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Añadir</a>
+  </header>
+  <label style="position: relative; display: block; margin: 16px 16px 0">
+    <span style="position: absolute; left: 14px; top: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A55" style="stroke-width: 2.2; stroke-linecap: round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span>
+    <input type="search" aria-label="Buscar plato" placeholder="Buscar plato" style="width: 100%; min-height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1.5px solid #E2D4BE; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; color: #3A2A21; padding-left: 44px; font-weight: 600">
+  </label>
+  <div role="group" aria-label="Filtros" style="margin: 12px 0 0; padding: 0 16px; display: flex; gap: 8px; flex-wrap: wrap">
+    <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+      <button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #E2D4BE; background: #FFFDF8; font-family: inherit; font-size: 14px; font-weight: 800; color: #5C4A3E; display: flex; align-items: center; gap: 4px; background: {{f.bg}}; border-color: {{f.bd}}; color: {{f.fg}}">{{f.label}}</button>
+    </sc-for>
+  </div>
+  <ul style="list-style: none; margin: 16px 16px 0; padding: 0; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+    <sc-for list="{{dishes}}" as="p" hint-placeholder-count="12">
+      <li style="border-top: {{p.border}}">
+        <a href="FichaPlato.dc.html" style="min-height: 62px; padding: 8px 14px 8px 10px; display: flex; align-items: center; gap: 10px">
+          <dc-import name="Icono" icon="{{p.icon}}" size="40" hint-size="40px,40px"></dc-import>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 15px; font-weight: 800; line-height: 1.25">{{p.name}}</span>
+            <span style="font-size: 12.5px; font-weight: 700; color: #7A6656">{{p.meta}}<sc-if value="{{p.pending}}" hint-placeholder-val="{{false}}"><span style="margin-left: 8px; font-family: 'Caveat', cursive; font-size: 16px; font-weight: 700; color: #A2611A">por revisar</span></sc-if></span>
+          </div>
+        </a>
+      </li>
+    </sc-for>
+  </ul>
+  <nav aria-label="Principal" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 86px; box-sizing: border-box; padding: 6px 10px 24px; background: #FFFDF8; border-top: 2px dashed #EADFCC; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+      <a href="{{tb.href}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11.5px; font-weight: {{tb.weight}}; color: {{tb.color}}">
+        <dc-import name="Icono" icon="{{tb.icon}}" size="32" wash="{{tb.wash}}" ink="{{tb.ink}}" hint-size="32px,32px"></dc-import>
+        {{tb.label}}
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2800}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { filter: 'todos' }; }
+  renderVals() {
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    const tabs = (active) => [
+      tab('inicio', 'Inicio', 'Main.dc.html', active === 'inicio'),
+      tab('semana', 'Semana', 'Semana.dc.html', active === 'semana'),
+      tab('compra', 'Compra', 'Compra.dc.html', active === 'compra'),
+      tab('platos', 'Platos', 'Platos.dc.html', active === 'platos')
+    ];
+    const list = [
+      ['Albóndigas con verduras y salsa de tomate', 'Comida', 'sin hidrato', 'carne'],
+      ['Alitas de pollo', 'Cena', 'sin hidrato', 'ave'],
+      ['BigMac Bowl', 'Cena', 'sin hidrato', 'carne'],
+      ['Cocido', 'Comida', 'con legumbre', 'legumbre'],
+      ['Crema de guisantes con jamón', 'Comida', 'con legumbre', 'legumbre'],
+      ['Dorada al horno con patatas, cherrys y cebolla', 'Comida', 'con patata', 'pescado'],
+      ['Empanada de pisto y atún', 'Cena', 'con pan', 'pescado'],
+      ['Ensalada de queso de cabra, rúcula, cebolla caramelizada y nueces', 'Comida', 'sin hidrato', 'queso'],
+      ['Espaguetis con gambón, gulas y ajo', 'Comida', 'con pasta', 'pescado'],
+      ['Fajitas / Fajita bowl', 'Cena', 'con pan', 'ave'],
+      ['Fideos de arroz con verduritas y pollo', 'Comida', 'con arroz', 'ave'],
+      ['Filete de carne con espárragos', 'Comida', 'sin hidrato', 'carne'],
+      ['Gnocchis con pesto o tomate seco', 'Comida', 'con pasta', 'otro'],
+      ['Hamburguesa crispy chicken picante', 'Cena', 'con pan', 'ave'],
+      ['Lasaña de carne picada o atún', 'Comida', 'con pasta', 'carne'],
+      ['Lentejas con verduras y chorizo', 'Comida', 'con legumbre', 'legumbre'],
+      ['Macarrones con chorizo y queso gratinado', 'Comida', 'con pasta', 'embutido'],
+      ['Muslitos de pollo con patatas y salsa', 'Comida', 'con patata', 'ave'],
+      ['Pasta con atún y tomate', 'Comida', 'con pasta', 'pescado'],
+      ['Pasta con bacon, nata y cebolla', 'Comida', 'con pasta', 'embutido'],
+      ['Pastina', 'Cena', 'con pasta', 'otro'],
+      ['Pescaditos rebozados', 'Cena', 'sin hidrato', 'pescado'],
+      ['Pizza integral de anchoa, alcaparras y cherrys', 'Cena', 'con pan', 'pescado'],
+      ['Pizza integral de pavo y piña', 'Cena', 'con pan', 'ave'],
+      ['Poke de gambón', 'Comida', 'con arroz', 'pescado'],
+      ['Poke de pollo', 'Comida', 'con arroz', 'ave'],
+      ['Poke de salmón', 'Comida', 'con arroz', 'pescado'],
+      ['Pollo (contramuslos) al curry', 'Comida', 'con arroz', 'ave'],
+      ['Puré de calabaza', 'Cena', 'sin hidrato', 'verdura'],
+      ['Revuelto de gulas / huevos rotos', 'Cena', 'sin hidrato', 'huevo'],
+      ['Salmón al horno con patatas, cebolla y cherrys', 'Comida', 'con patata', 'pescado'],
+      ['Sándwich', 'Cena', 'con pan', 'otro'],
+      ['Solomillo o secreto con champiñones y salsa de queso azul', 'Comida', 'sin hidrato', 'carne'],
+      ['Tortilla de patata con queso de cabra y cebolla caramelizada', 'Cena', 'con patata', 'huevo'],
+      ['Tortilla francesa', 'Cena', 'sin hidrato', 'huevo'],
+      ['Verduritas en tempura', 'Cena', 'sin hidrato', 'verdura']
+    ];
+    const reviewed = ['Poke de salmón', 'Lentejas con verduras y chorizo', 'Cocido', 'Tortilla francesa', 'Pasta con atún y tomate'];
+    const f = this.state.filter;
+    const keep = (d) => f === 'todos' || (f === 'comidas' && d[1] === 'Comida') || (f === 'cenas' && d[1] === 'Cena') ||
+      (f === 'pescado' && d[3] === 'pescado') || (f === 'legumbre' && d[3] === 'legumbre') || (f === 'pendientes' && !reviewed.includes(d[0]));
+    const dishes = list.filter(keep).map((d, i) => ({ name: d[0], meta: d[1] + ', ' + d[2], icon: d[3],
+      pending: !reviewed.includes(d[0]), border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' }));
+    const pend = list.filter(d => !reviewed.includes(d[0])).length;
+    const filters = [['todos', 'Todos'], ['comidas', 'Comidas'], ['cenas', 'Cenas'], ['pescado', 'Pescado'], ['legumbre', 'Legumbre'], ['pendientes', 'Por revisar ' + pend]]
+      .map(([id, label]) => { const on = f === id; return { label, pressed: on ? 'true' : 'false',
+        bg: on ? '#FFE3D9' : '#FFFDF8', bd: on ? '#C23B2A' : '#E2D4BE', fg: on ? '#8E2A1E' : '#5C4A3E',
+        pick: () => this.setState({ filter: id }) }; });
+    return { dishes, filters, tabs: tabs('platos') };
+  }
+}
+</script>
+</body>
+</html>

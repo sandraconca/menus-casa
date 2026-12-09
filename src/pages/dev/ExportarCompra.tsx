@@ -39,7 +39,7 @@ export default function ExportarCompra() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-bg pb-8">
+    <main className="flex min-h-dvh flex-col pb-8">
       <PageHeader title="Exportar compra" backTo={`/compra?w=${weekStart}`} backLabel="Volver a Compra" kicker={weekRange(weekStart)} />
       <section className="mx-4 mt-4 flex flex-col gap-4 rounded-[18px] bg-card p-5 shadow-[var(--shadow-card)]">
         <div className="flex flex-col gap-1">

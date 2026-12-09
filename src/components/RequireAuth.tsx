@@ -5,7 +5,7 @@ import { signOut, useAuth } from '../lib/auth'
 // Rutas protegidas: sin sesión, al login; con sesión pero sin hogar, un aviso.
 export default function RequireAuth() {
   const { loading, session, noHousehold, householdError } = useAuth()
-  if (loading) return <div className="min-h-dvh bg-bg-home" />
+  if (loading) return <div className="min-h-dvh" />
   if (!session) return <Navigate to="/login" replace />
   if (noHousehold) {
     return (
@@ -38,7 +38,7 @@ export default function RequireAuth() {
 
 export function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-bg-home p-4">
+    <div className="flex min-h-dvh items-center justify-center p-4">
       <div className="flex max-w-sm flex-col rounded-[22px] bg-surface p-5 text-sm leading-relaxed text-ink-muted">
         <h1 className="m-0 mb-2 text-lg font-bold text-ink">{title}</h1>
         {children}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Detalle del artículo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 960px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+  <div aria-hidden="true" style="padding: 52px 20px 0; opacity: 0.45">
+    <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1.05">para la semana del 7 al 13</span>
+    <div style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A">Compra</div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 100%; background: rgba(58, 42, 33, 0.28)"></div>
+  <a href="Compra.dc.html" aria-label="Cerrar" style="position: absolute; left: 0; top: 0; width: 390px; height: 96px"></a>
+  <section role="dialog" aria-label="Cebolla" style="position: absolute; left: 0; top: 96px; width: 390px; bottom: 0; box-sizing: border-box; padding: 26px 16px 30px; border-radius: 28px 28px 0 0; background: #FBF4E6; display: flex; flex-direction: column; gap: 14px">
+    <span aria-hidden="true" style="position: absolute; height: 22px; background: rgba(255, 196, 176, 0.8); border-left: 2px dotted rgba(255, 255, 255, 0.7); border-right: 2px dotted rgba(255, 255, 255, 0.7); top: -10px; left: 50%; width: 80px; margin-left: -40px; transform: rotate(-3deg)"></span>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 4px">
+      <dc-import name="Icono" icon="verdura" size="58" hint-size="58px,58px"></dc-import>
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1.05; font-size: 20px">fruta y verdura</span>
+        <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A; font-size: 30px">Cebolla</h1>
+      </div>
+      <span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 12.5px; font-weight: 700; color: #7A6656">Necesitáis</span><span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 30px; line-height: 1; color: #3A2A21">3 ud</span></span>
+    </div>
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 17px; padding: 0 4px">De dónde sale</h2>
+    <div style="border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+      <sc-for list="{{parts}}" as="p" hint-placeholder-count="5">
+        <div style="min-height: 46px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-top: {{p.border}}">
+          <span style="width: 34px; font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 19px">{{p.day}}</span>
+          <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.dish}}</span>
+          <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 19px; color: #3A2A21">{{p.qty}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 17px; padding: 0 4px">¿Tenéis ya en casa?</h2>
+    <div role="group" aria-label="Ya tenéis" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 16px; background: #F3EADB">
+      <button type="button" aria-pressed="false" style="min-height: 44px; border: none; border-radius: 13px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 800; color: #5C4A3E">Nada</button>
+      <button type="button" aria-pressed="true" style="min-height: 44px; border: none; border-radius: 13px; background: #FFFDF8; box-shadow: 0 1px 3px rgba(90, 60, 30, 0.15); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21">Una parte</button>
+      <button type="button" aria-pressed="false" style="min-height: 44px; border: none; border-radius: 13px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 800; color: #5C4A3E">Todo</button>
+    </div>
+    <div style="border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+      <div style="min-height: 56px; padding: 0 8px 0 16px; display: flex; align-items: center">
+        <span style="flex: 1; font-size: 15px; font-weight: 800">Tenemos</span>
+        <button type="button" aria-label="Menos" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 3px 8px rgba(90, 60, 30, 0.07); color: #3A2A21; display: flex; align-items: center; justify-content: center; padding: 0; font-size: 20px; font-weight: 800">−</button>
+        <span style="width: 56px; text-align: center; font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 22px; color: #3A2A21">1 ud</span>
+        <button type="button" aria-label="Más" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 3px 8px rgba(90, 60, 30, 0.07); color: #3A2A21; display: flex; align-items: center; justify-content: center; padding: 0; font-size: 20px; font-weight: 800">+</button>
+      </div>
+      <div style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; border-top: 1.5px dashed #EFE4D2">
+        <span style="flex: 1; font-size: 15px; font-weight: 800">Hay que comprar</span>
+        <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 24px; color: #C23B2A">2 ud</span>
+      </div>
+      <a href="Compra.dc.html" style="min-height: 52px; padding: 0 14px 0 16px; display: flex; align-items: center; gap: 8px; border-top: 1.5px dashed #EFE4D2">
+        <span style="flex: 1; font-size: 15px; font-weight: 800">Producto de Mercadona</span>
+        <span style="font-size: 13.5px; font-weight: 800; color: #8A6A55">Elegir</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8957F" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+    </div>
+    <div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button type="button" style="min-height: 46px; padding: 0 18px; border: none; border-radius: 23px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; justify-content: center; gap: 6px">Quitar de la lista</button>
+      <a href="Compra.dc.html" style="min-height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: #C23B2A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 3px 0 #9A2C1F; display: flex; align-items: center; justify-content: center; gap: 6px; color: #FFFFFF">Hecho</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    const tabs = (active) => [
+      tab('inicio', 'Inicio', 'Main.dc.html', active === 'inicio'),
+      tab('semana', 'Semana', 'Semana.dc.html', active === 'semana'),
+      tab('compra', 'Compra', 'Compra.dc.html', active === 'compra'),
+      tab('platos', 'Platos', 'Platos.dc.html', active === 'platos')
+    ];
+    return {
+      parts: [
+        ['lun', 'Lentejas con verduras y chorizo', '½ ud'],
+        ['lun', 'Puré de calabaza', '1 ud'],
+        ['vie', 'Fideos de arroz con pollo', '½ ud'],
+        ['sáb', 'BigMac Bowl', '½ ud'],
+        ['dom', 'Cocido', '½ ud']
+      ].map((p, i) => ({ day: p[0], dish: p[1], qty: p[2], border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

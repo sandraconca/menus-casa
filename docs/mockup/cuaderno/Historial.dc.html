@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Historial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 2020px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+  <header style="padding: 44px 16px 0; display: flex; flex-direction: column">
+    <a href="Main.dc.html" style="align-self: flex-start; min-height: 44px; margin-left: -6px; padding: 0 8px; display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 800; color: #8A6A55"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Inicio</a>
+    <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1.05; padding-left: 4px">5 semanas guardadas</span>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A; padding-left: 4px">Historial</h1>
+  </header>
+  <section style="position: relative; margin: 20px 16px 0; padding: 18px 16px 14px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07)">
+    <span aria-hidden="true" style="position: absolute; height: 22px; background: rgba(255, 196, 176, 0.8); border-left: 2px dotted rgba(255, 255, 255, 0.7); border-right: 2px dotted rgba(255, 255, 255, 0.7); top: -10px; left: 24px; width: 66px; transform: rotate(-4deg)"></span>
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21">Últimas 5 semanas</h2>
+      <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 19px">{{homeMeals}} en casa</span>
+    </div>
+    <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{bars}}" as="b" hint-placeholder-count="8">
+        <div style="display: flex; align-items: center; gap: 8px; min-height: 34px">
+          <dc-import name="Icono" icon="{{b.icon}}" size="30" hint-size="30px,30px"></dc-import>
+          <span style="width: 74px; font-size: 13.5px; font-weight: 800">{{b.label}}</span>
+          <div style="flex: 1; height: 14px; border-radius: 7px; background: #F5EEE2">
+            <div style="height: 14px; width: {{b.pct}}; border-radius: 7px 9px 6px 8px; background: {{b.color}}"></div>
+          </div>
+          <span style="width: 24px; text-align: right; font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 20px; color: #3A2A21">{{b.n}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+  <section style="margin: 16px 16px 0; padding: 16px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07)">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 18px">Lo que más repetís</h2>
+    <sc-for list="{{top}}" as="t" hint-placeholder-count="3">
+      <div style="min-height: 48px; display: flex; align-items: center; gap: 10px; border-top: {{t.border}}">
+        <dc-import name="Icono" icon="{{t.icon}}" size="34" hint-size="34px,34px"></dc-import>
+        <span style="flex: 1; font-size: 15px; font-weight: 800">{{t.name}}</span>
+        <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 20px">{{t.times}}</span>
+      </div>
+    </sc-for>
+  </section>
+  <section style="margin: 16px 16px 0; padding: 16px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07)">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 18px">Hace tiempo que no los coméis</h2>
+    <sc-for list="{{forgotten}}" as="f" hint-placeholder-count="4">
+      <div style="min-height: 54px; display: flex; align-items: center; gap: 10px; border-top: {{f.border}}">
+        <dc-import name="Icono" icon="{{f.icon}}" size="34" hint-size="34px,34px"></dc-import>
+        <span style="flex: 1; font-size: 15px; font-weight: 800">{{f.name}}</span>
+        <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #C23B2A; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #C23B2A">Proponer</button>
+      </div>
+    </sc-for>
+  </section>
+  <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; margin: 26px 20px 10px">Semana a semana</h2>
+  <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 14px">
+    <sc-for list="{{weeks}}" as="w" hint-placeholder-count="5">
+      <article style="padding: 12px 14px 14px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07)">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <a href="Semana.dc.html" style="min-height: 44px; display: flex; align-items: center; font-family: 'Fredoka', sans-serif; font-size: 17px; font-weight: 600">{{w.title}}</a>
+          <button type="button" style="min-height: 40px; padding: 0 12px 0 6px; border: none; border-radius: 20px; background: #F3EADB; font-family: inherit; font-size: 13px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; gap: 4px"><dc-import name="Icono" icon="sugerencia" size="26" wash="off" hint-size="26px,26px"></dc-import>Repetir</button>
+        </div>
+        <div aria-hidden="true" style="margin-top: 6px; display: grid; grid-template-columns: 48px repeat(7, minmax(0, 1fr)); row-gap: 6px; align-items: center">
+          <span></span>
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7"><span style="text-align: center; font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 17px">{{d}}</span></sc-for>
+          <sc-for list="{{w.cells}}" as="c" hint-placeholder-count="16">
+            <span style="display: flex; justify-content: {{c.justify}}; font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 17px">
+              <sc-if value="{{c.isLabel}}" hint-placeholder-val="{{false}}">{{c.label}}</sc-if>
+              <sc-if value="{{c.isDot}}" hint-placeholder-val="{{true}}">
+                <svg width="22" height="22" viewBox="0 0 16 16" fill="none"><path d="M8.3 1.8c3.4-.2 6 2.4 5.8 5.9-.2 3.4-2.9 6-6.2 5.9C4.6 13.5 2 10.9 2.1 7.6 2.2 4.3 4.9 2 8.3 1.8z" fill="{{c.fill}}" stroke="{{c.stroke}}" style="stroke-width: 1.3; stroke-dasharray: {{c.dash}}"></path></svg>
+              </sc-if>
+            </span>
+          </sc-for>
+        </div>
+        <p style="margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: #7A6656">{{w.summary}}</p>
+      </article>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    const tabs = (active) => [
+      tab('inicio', 'Inicio', 'Main.dc.html', active === 'inicio'),
+      tab('semana', 'Semana', 'Semana.dc.html', active === 'semana'),
+      tab('compra', 'Compra', 'Compra.dc.html', active === 'compra'),
+      tab('platos', 'Platos', 'Platos.dc.html', active === 'platos')
+    ];
+    const CAT = { pescado: ['Pescado', '#94C6EC'], ave: ['Ave', '#FFC27A'], carne: ['Carne', '#F0A2B3'], embutido: ['Embutido', '#E3A6D6'],
+      huevo: ['Huevo', '#F5D64F'], legumbre: ['Legumbre', '#9FD394'], verdura: ['Verdura', '#8FD3B6'], queso: ['Queso', '#B9B3EC'], otro: ['Otro', '#C9C1B5'] };
+    const D = {
+      len: ['Lentejas con verduras y chorizo', 'legumbre'], coc: ['Cocido', 'legumbre'], gui: ['Crema de guisantes con jamón', 'legumbre'],
+      psal: ['Poke de salmón', 'pescado'], pgam: ['Poke de gambón', 'pescado'], ppol: ['Poke de pollo', 'ave'],
+      sal: ['Salmón al horno con patatas', 'pescado'], dor: ['Dorada al horno con patatas', 'pescado'],
+      esp: ['Espaguetis con gambón, gulas y ajo', 'pescado'], atun: ['Pasta con atún y tomate', 'pescado'],
+      mac: ['Macarrones con chorizo y queso', 'embutido'], bac: ['Pasta con bacon, nata y cebolla', 'embutido'],
+      las: ['Lasaña de carne picada', 'carne'], alb: ['Albóndigas con verduras', 'carne'], sol: ['Solomillo con champiñones', 'carne'], fil: ['Filete con espárragos', 'carne'],
+      cur: ['Pollo al curry', 'ave'], mus: ['Muslitos de pollo con patatas', 'ave'], fid: ['Fideos de arroz con verduritas y pollo', 'ave'],
+      ens: ['Ensalada de queso de cabra', 'queso'], gno: ['Gnocchis con pesto o tomate seco', 'otro'],
+      pur: ['Puré de calabaza', 'verdura'], tem: ['Verduritas en tempura', 'verdura'],
+      tfr: ['Tortilla francesa', 'huevo'], tpa: ['Tortilla de patata', 'huevo'], rev: ['Revuelto de gulas / huevos rotos', 'huevo'],
+      piz: ['Pizza integral', 'otro'], pan: ['Pizza de anchoa', 'pescado'], ppi: ['Pizza de pavo y piña', 'ave'],
+      ham: ['Hamburguesa crispy chicken', 'ave'], ali: ['Alitas de pollo', 'ave'], faj: ['Fajitas', 'ave'],
+      big: ['BigMac Bowl', 'carne'], emp: ['Empanada de pisto y atún', 'pescado'], pes: ['Pescaditos rebozados', 'pescado'],
+      san: ['Sándwich', 'otro'], pst: ['Pastina', 'otro']
+    };
+    const W = [
+      ['30 nov – 6 dic', ['sal','tfr','-','faj','alb','pur','-','pan','gui','tem','mus','san','dor','rev']],
+      ['23 – 29 nov', ['coc','tpa','-','big','pgam','ppi','-','emp','cur','pur','las','tfr','esp','san']],
+      ['16 – 22 nov', ['len','tem','-','rev','ppol','pur','-','pes','sol','tfr','mac','piz','gui','ali']],
+      ['9 – 15 nov', ['coc','pur','-','tfr','sal','ham','-','emp','alb','tem','atun','big','ens','rev']],
+      ['2 – 8 nov', ['len','tpa','-','faj','psal','pur','-','pan','bac','tfr','fil','san','dor','rev']]
+    ];
+    const dot = k => k === '-' ? { isDot: true, isLabel: false, justify: 'center', fill: 'transparent', stroke: '#B5A38F', dash: '2.5 2' }
+      : { isDot: true, isLabel: false, justify: 'center', fill: CAT[D[k][1]][1], stroke: 'rgba(58, 42, 33, 0.3)', dash: 'none' };
+    const lab = t => ({ isDot: false, isLabel: true, label: t, justify: 'flex-start' });
+    const total = {}, times = {};
+    let homeMeals = 0;
+    const weeks = W.map(([title, s]) => {
+      const n = {};
+      s.forEach(k => { if (k === '-') return; homeMeals += 1; const c = D[k][1]; n[c] = (n[c] || 0) + 1; total[c] = (total[c] || 0) + 1; times[k] = (times[k] || 0) + 1; });
+      const carne = (n.carne || 0) + (n.ave || 0) + (n.embutido || 0);
+      const cells = [lab('comida')].concat(s.filter((_, i) => i % 2 === 0).map(dot), [lab('cena')], s.filter((_, i) => i % 2 === 1).map(dot));
+      return { title, cells, summary: 'Pescado ' + (n.pescado || 0) + ', legumbre ' + (n.legumbre || 0) + ', carne y ave ' + carne + ', huevo ' + (n.huevo || 0) };
+    });
+    const max = Math.max(...Object.values(total));
+    const bars = Object.keys(total).sort((a, b) => total[b] - total[a])
+      .map(c => ({ icon: c, label: CAT[c][0], color: CAT[c][1], n: total[c], pct: Math.round(total[c] / max * 100) + '%' }));
+    const top = Object.keys(times).sort((a, b) => times[b] - times[a]).slice(0, 3)
+      .map((k, i) => ({ name: D[k][0], icon: D[k][1], times: times[k] + ' veces', border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' }));
+    const forgotten = Object.keys(D).filter(k => !times[k]).map((k, i) => ({ name: D[k][0], icon: D[k][1], border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' }));
+    return { homeMeals, bars, top, forgotten, weeks, days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'] };
+  }
+}
+</script>
+</body>
+</html>

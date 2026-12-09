@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Elegir plato</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#3A2A21;text-decoration:none}a:hover{color:#3A2A21}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 9px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; position: relative; overflow: hidden">
+  <div aria-hidden="true" style="padding: 52px 20px 0; opacity: 0.45">
+    <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1.05">del 7 al 13 de diciembre</span>
+    <div style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A">Semana</div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 100%; background: rgba(58, 42, 33, 0.28)"></div>
+  <a href="Semana.dc.html" aria-label="Cerrar" style="position: absolute; left: 0; top: 0; width: 390px; height: 112px"></a>
+  <section role="dialog" aria-label="Elegir plato" style="position: absolute; left: 0; top: 112px; width: 390px; bottom: 0; box-sizing: border-box; padding: 26px 16px 30px; border-radius: 28px 28px 0 0; background: #FBF4E6; display: flex; flex-direction: column; gap: 14px">
+    <span aria-hidden="true" style="position: absolute; height: 22px; background: rgba(255, 196, 176, 0.8); border-left: 2px dotted rgba(255, 255, 255, 0.7); border-right: 2px dotted rgba(255, 255, 255, 0.7); top: -10px; left: 50%; width: 80px; margin-left: -40px; transform: rotate(-2deg)"></span>
+    <div style="display: flex; flex-direction: column; padding: 0 4px">
+      <span style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; color: #8A6A55; line-height: 1.05">miércoles 9, comida</span>
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; color: #C23B2A; font-size: 30px">Elegir plato</h1>
+    </div>
+    <div style="padding: 10px 14px 10px 10px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); display: flex; align-items: center; gap: 10px">
+      <dc-import name="Icono" icon="pescado" size="42" hint-size="42px,42px"></dc-import>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-family: 'Caveat', cursive; font-weight: 700; color: #8A6A55; font-size: 18px; line-height: 1">ahora</span>
+        <span style="font-size: 16px; font-weight: 800">Poke de salmón</span>
+      </div>
+    </div>
+    <label style="position: relative; display: block">
+      <span style="position: absolute; left: 14px; top: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A55" style="stroke-width: 2.2; stroke-linecap: round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span>
+      <input type="search" aria-label="Buscar cualquier plato" placeholder="Busca cualquier plato" style="width: 100%; min-height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1.5px solid #E2D4BE; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; color: #3A2A21; padding-left: 44px; font-weight: 600">
+    </label>
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; color: #3A2A21; font-size: 18px; padding: 2px 4px 0">O una sugerencia que mantiene el equilibrio</h2>
+    <div style="border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); overflow: hidden">
+      <sc-for list="{{options}}" as="o" hint-placeholder-count="5">
+        <a href="Semana.dc.html" style="min-height: 64px; padding: 8px 14px 8px 10px; display: flex; align-items: center; gap: 10px; border-top: {{o.border}}">
+          <dc-import name="Icono" icon="{{o.icon}}" size="40" hint-size="40px,40px"></dc-import>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 15px; font-weight: 800; line-height: 1.25">{{o.name}}</span>
+            <span style="font-size: 12.5px; font-weight: 700; color: #7A6656">{{o.why}}</span>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <button type="button" style="min-height: 46px; padding: 0 18px; border: none; border-radius: 23px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Bloquear</button>
+      <button type="button" style="min-height: 46px; padding: 0 18px; border: none; border-radius: 23px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M4 21h16"></path><path d="M6 21V8l6-4 6 4v13"></path><path d="M10 21v-5h4v5"></path></svg>Fuera</button>
+      <button type="button" style="min-height: 46px; padding: 0 18px; border: none; border-radius: 23px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.4; stroke-linecap: round" aria-hidden="true"><path d="M6 12h12"></path></svg>Libre</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (icon, label, href, on) => ({ icon, label, href, wash: on ? 'on' : 'off',
+      ink: on ? '#3A2A21' : '#8C7B6E', color: on ? '#C23B2A' : '#7A6656', weight: on ? 800 : 700 });
+    const tabs = (active) => [
+      tab('inicio', 'Inicio', 'Main.dc.html', active === 'inicio'),
+      tab('semana', 'Semana', 'Semana.dc.html', active === 'semana'),
+      tab('compra', 'Compra', 'Compra.dc.html', active === 'compra'),
+      tab('platos', 'Platos', 'Platos.dc.html', active === 'platos')
+    ];
+    const o = (name, why, icon, i) => ({ name, why, icon, border: i === 0 ? 'none' : '1.5px dashed #EFE4D2' });
+    return {
+      options: [
+        ['Crema de guisantes con jamón', 'Legumbres de 2 a 3, pescado de 3 a 2', 'legumbre'],
+        ['Salmón al horno con patatas, cebolla y cherrys', 'Mantiene el pescado en 3', 'pescado'],
+        ['Dorada al horno con patatas y cherrys', 'Mantiene el pescado en 3', 'pescado'],
+        ['Poke de gambón', 'Mantiene el pescado en 3', 'pescado'],
+        ['Pasta con atún y tomate', 'Segunda pasta de la semana', 'pescado']
+      ].map((x, i) => o(x[0], x[1], x[2], i))
+    };
+  }
+}
+</script>
+</body>
+</html>

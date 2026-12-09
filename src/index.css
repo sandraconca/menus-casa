@@ -1,81 +1,144 @@
 @import 'tailwindcss';
 
 @import '@fontsource/fredoka/latin-600.css';
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/caveat/latin-600.css';
+@import '@fontsource/caveat/latin-700.css';
+@import '@fontsource/nunito/latin-600.css';
+@import '@fontsource/nunito/latin-700.css';
+@import '@fontsource/nunito/latin-800.css';
 
-/* Tokens de docs/diseno-premium.md */
+/* Tokens de docs/diseno-cuaderno.md («cuaderno ilustrado»). Ningún color ni fuente fuera de aquí. */
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Fredoka', 'Inter', sans-serif;
+  /* Letras: Fredoka para títulos, Caveat para notas a mano, Nunito para leer. */
+  --font-sans: 'Nunito', system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Nunito', sans-serif;
+  --font-hand: 'Caveat', cursive;
 
-  --color-bg: #fbf4e4;
-  --color-bg-home: #fbf4e4;
-  --color-surface: #fffcf7;
-  --color-card: #fffcf7;
-  --color-line-home: #efe7db;
-  --color-hairline: #efe7db;
+  /* Papel y tinta */
+  --color-paper: #fbf4e6;
+  --color-paper-dot: #e9dcc6;
+  --color-note: #fffdf8;
+  --color-ink: #3a2a21;
+  --color-pencil: #8a6a55;
+  --color-ink-soft: #7a6656;
+  --color-ink-line: #b5a38f;
+  --color-white: #ffffff;
 
-  --color-accent: #a3132a;
-  --color-red: #a3132a;
-  --color-red-tint: #f8e1e1;
-  --color-blue: #2448b8;
-  --color-blue-tint: #e3e9f8;
-  --color-yellow: #e4be1a;
-  --color-yellow-tint: #fcf2cc;
-  --color-yellow-ink: #6b5210;
+  /* Tomate: títulos, «hoy», pestaña activa y botón principal */
+  --color-tomato: #c23b2a;
+  --color-tomato-deep: #9a2c1f;
+  --color-tomato-ink: #8e2a1e;
+  --color-tomato-tint: #ffe3d9;
+  --color-tomato-wash: #fff1ec;
 
-  --color-ink: #2b211b;
-  --color-ink-soft: #7b6d63;
-  --color-ink-muted: #9a8e85;
-  --color-icon-ink: #2b211b;
-  --color-secondary-ink: #4a3f37;
+  /* Cinta washi, separadores y avisos */
+  --color-washi: rgba(255, 196, 176, 0.8);
+  --color-washi-edge: rgba(255, 255, 255, 0.7);
+  --color-rule: #efe4d2;
+  --color-notice: #fff3c4;
+  --color-notice-ink: #6a5212;
+  --color-notice-dot: #d9b44a;
+  --color-ok: #3e7a4e;
+  --color-ok-tint: #e2f1df;
 
-  --color-forest: #a3132a;
-  --color-forest-soft: #7b6d63;
+  /* Chips y control segmentado */
+  --color-chip-line: #e2d4be;
+  --color-chip-ink: #5c4a3e;
+  --color-rail: #f3eadb;
 
-  --shadow-card: 0 1px 2px rgba(60, 40, 20, 0.06);
-  --shadow-card-lg: 0 1px 2px rgba(60, 40, 20, 0.06), 0 6px 20px rgba(60, 40, 20, 0.05);
-  --radius-card: 18px;
-  --radius-row: 16px;
+  /* Fondo de las hojas inferiores */
+  --color-scrim: rgba(58, 42, 33, 0.3);
 
-  /* Etiquetas y manchas por categoría */
-  --color-tag-pescado: #e5edf1;
+  --shadow-note: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07);
+  --shadow-note-lg: 0 1px 1px rgba(90, 60, 30, 0.06), 0 8px 22px rgba(90, 60, 30, 0.08);
+  --shadow-soft: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07);
+  --shadow-tomato: 0 3px 0 #9a2c1f;
+  --shadow-pop: 0 10px 30px rgba(58, 42, 33, 0.18), 0 1px 2px rgba(90, 60, 30, 0.08);
+  --radius-note: 20px;
+  --radius-sheet: 28px;
+
+  /* Acuarela por icono y categoría (docs/mockup/cuaderno/Icono.dc.html) */
+  --color-wash-inicio: #ffc9b8;
+  --color-wash-semana: #ffcfc4;
+  --color-wash-equilibrio: #ffe39a;
+  --color-wash-platos: #bfdbf5;
+  --color-wash-historial: #dcd3f7;
+  --color-wash-ajustes: #cbe6c6;
+  --color-wash-sugerencia: #e2e6ee;
+  --color-wash-compra: #fdd3b0;
+  --color-wash-nuevo: #ffd9c9;
+  --color-wash-pescado: #c4e0f6;
+  --color-wash-carne: #f8c9d3;
+  --color-wash-ave: #ffd9a6;
+  --color-wash-huevo: #ffeb8a;
+  --color-wash-legumbre: #c8e8c2;
+  --color-wash-verdura: #b9e8d4;
+  --color-wash-embutido: #f1cfe6;
+  --color-wash-queso: #dcd9f5;
+  --color-wash-otro: #e6e2db;
+
+  /* Texto de las etiquetas de categoría (sobre su acuarela, contraste 4,5:1) */
   --color-tag-pescado-ink: #2f5866;
-  --color-tag-carne: #f4e3e1;
   --color-tag-carne-ink: #7a2a32;
-  --color-tag-embutido: #f1e1e6;
   --color-tag-embutido-ink: #6e2e4a;
-  --color-tag-ave: #f6e6cf;
-  --color-tag-ave-ink: #7a5320;
-  --color-tag-huevo: #fbf0cf;
-  --color-tag-huevo-ink: #6b5210;
-  --color-tag-legumbre: #e3ecdf;
+  --color-tag-ave-ink: #6e4a1c;
+  --color-tag-huevo-ink: #5e4810;
   --color-tag-legumbre-ink: #3e5d34;
-  --color-tag-verdura: #e1eee7;
   --color-tag-verdura-ink: #2c5c49;
-  --color-tag-queso: #f7edd2;
-  --color-tag-queso-ink: #6b4e1d;
-  --color-tag-otro: #eee8df;
+  --color-tag-queso-ink: #4a3f7a;
   --color-tag-otro-ink: #5a4a3f;
 
-  --color-cat-pescado: #5b8fa8;
-  --color-cat-ave: #c98a45;
-  --color-cat-carne: #b25a62;
-  --color-cat-embutido: #9b5e78;
-  --color-cat-huevo: #d4ae3a;
-  --color-cat-legumbre: #6e9a5b;
-  --color-cat-verdura: #4e9a7e;
-  --color-cat-queso: #b89b4e;
-  --color-cat-otro: #a89c90;
+  /* Nombres anteriores, mientras se pasan las pantallas (se quitan en el repaso final) */
+  --color-bg: var(--color-paper);
+  --color-bg-home: var(--color-paper);
+  --color-surface: var(--color-note);
+  --color-card: var(--color-note);
+  --color-line-home: var(--color-rule);
+  --color-hairline: var(--color-rule);
+  --color-accent: var(--color-tomato);
+  --color-red: var(--color-tomato);
+  --color-red-tint: var(--color-tomato-tint);
+  --color-blue: var(--color-tomato);
+  --color-blue-tint: var(--color-tomato-tint);
+  --color-yellow: var(--color-notice-dot);
+  --color-yellow-tint: var(--color-notice);
+  --color-yellow-ink: var(--color-notice-ink);
+  --color-ink-muted: var(--color-pencil);
+  --color-icon-ink: var(--color-ink);
+  --color-secondary-ink: var(--color-chip-ink);
+  --color-forest: var(--color-tomato);
+  --color-forest-soft: var(--color-ink-soft);
+  --shadow-card: var(--shadow-note);
+  --shadow-card-lg: var(--shadow-note-lg);
+  --radius-card: var(--radius-note);
+  --radius-row: 16px;
+  --color-tag-pescado: var(--color-wash-pescado);
+  --color-tag-carne: var(--color-wash-carne);
+  --color-tag-embutido: var(--color-wash-embutido);
+  --color-tag-ave: var(--color-wash-ave);
+  --color-tag-huevo: var(--color-wash-huevo);
+  --color-tag-legumbre: var(--color-wash-legumbre);
+  --color-tag-verdura: var(--color-wash-verdura);
+  --color-tag-queso: var(--color-wash-queso);
+  --color-tag-otro: var(--color-wash-otro);
+  --color-cat-pescado: var(--color-wash-pescado);
+  --color-cat-ave: var(--color-wash-ave);
+  --color-cat-carne: var(--color-wash-carne);
+  --color-cat-embutido: var(--color-wash-embutido);
+  --color-cat-huevo: var(--color-wash-huevo);
+  --color-cat-legumbre: var(--color-wash-legumbre);
+  --color-cat-verdura: var(--color-wash-verdura);
+  --color-cat-queso: var(--color-wash-queso);
+  --color-cat-otro: var(--color-wash-otro);
 }
 
 html,
 body {
   margin: 0;
-  background: var(--color-bg);
+  /* Papel punteado de cuaderno en todas las pantallas */
+  background-color: var(--color-paper);
+  background-image: radial-gradient(circle, var(--color-paper-dot) 1.1px, transparent 1.3px);
+  background-size: 18px 18px;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
@@ -84,6 +147,7 @@ body {
 
 body {
   font-size: 15px;
+  font-weight: 600;
   line-height: 1.4;
 }
 

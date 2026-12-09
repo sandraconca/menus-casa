@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sistema visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 760px; height: 844px; box-sizing: border-box; padding: 36px 40px; background-color: #FBF4E6; background-image: radial-gradient(circle, #E9DCC6 1.1px, transparent 1.3px); background-size: 18px 18px; font-family: 'Nunito', system-ui, sans-serif; color: #3A2A21; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; row-gap: 26px; align-content: start">
+
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; color: #C23B2A">Papel y tinta</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{base}}" as="c" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="height: 46px; border-radius: 14px; background: {{c.hex}}; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.1), inset 0 0 0 1px rgba(90, 60, 30, 0.08)"></span>
+          <span style="font-size: 13px; font-weight: 800">{{c.name}}</span>
+          <span style="font-size: 12px; font-weight: 600; color: #7A6656">{{c.hex}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; color: #C23B2A">Tres letras, tres papeles</h2>
+    <span style="font-family: 'Fredoka', sans-serif; font-size: 34px; font-weight: 600; line-height: 1.1; color: #C23B2A">Semana</span>
+    <span style="font-family: 'Caveat', cursive; font-size: 24px; font-weight: 700; color: #8A6A55; line-height: 1">comida · hoy · faltan 4</span>
+    <span style="font-size: 16px; font-weight: 800">Fideos de arroz con verduritas y pollo</span>
+    <p style="margin: 2px 0 0; font-size: 13px; font-weight: 600; line-height: 1.5; color: #7A6656">Fredoka para títulos, Caveat para las notas a mano (fechas, comida/cena, cantidades) y Nunito para leer.</p>
+  </section>
+
+  <section style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; color: #C23B2A">Los iconos son los protagonistas</h2>
+    <div style="padding: 14px 16px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 6px 16px rgba(90, 60, 30, 0.07); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); row-gap: 10px">
+      <sc-for list="{{icons}}" as="i" hint-placeholder-count="15">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+          <dc-import name="Icono" icon="{{i.k}}" size="54" hint-size="54px,54px"></dc-import>
+          <span style="font-family: 'Caveat', cursive; font-size: 17px; font-weight: 700; color: #8A6A55">{{i.k}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; color: #C23B2A">Notas y cinta</h2>
+    <div style="position: relative; margin-top: 8px; padding: 18px 16px 14px; border-radius: 20px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.06), 0 8px 22px rgba(90, 60, 30, 0.08); display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="position: absolute; top: -11px; left: 50%; width: 86px; height: 24px; margin-left: -43px; background: rgba(255, 196, 176, 0.78); transform: rotate(-3deg); border-left: 2px dotted rgba(255, 255, 255, 0.7); border-right: 2px dotted rgba(255, 255, 255, 0.7)"></span>
+      <dc-import name="Icono" icon="pescado" size="46" hint-size="46px,46px"></dc-import>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-family: 'Caveat', cursive; font-size: 20px; font-weight: 700; line-height: 1; color: #8A6A55">comida</span>
+        <span style="font-size: 16.5px; font-weight: 800">Poke de salmón</span>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 13px; font-weight: 600; line-height: 1.5; color: #7A6656">La cinta solo marca lo de hoy. Separadores en línea discontinua, como de cuaderno.</p>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; color: #C23B2A">Botones y casillas</h2>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+      <button type="button" style="min-height: 46px; padding: 0 18px; border: none; border-radius: 23px; background: #C23B2A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 3px 0 #9A2C1F">Añadir algo</button>
+      <button type="button" style="min-height: 46px; padding: 0 18px 0 10px; border: none; border-radius: 23px; background: #FFFDF8; box-shadow: 0 1px 1px rgba(90, 60, 30, 0.08), 0 4px 12px rgba(90, 60, 30, 0.07); font-family: inherit; font-size: 14px; font-weight: 800; color: #3A2A21; display: flex; align-items: center; gap: 6px"><dc-import name="Icono" icon="sugerencia" size="28" hint-size="28px,28px"></dc-import>Regenerar</button>
+    </div>
+    <div style="display: flex; gap: 18px; align-items: center">
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M5 4.5c5.5-.6 11-.5 16.4.3.8 5.6.7 11.2-.2 16.8-5.4.7-11 .6-16.4-.2C4 15.8 4.2 10.1 5 4.5z" fill="#FFFFFF" stroke="#B5A38F" style="stroke-width: 1.6"></path></svg>Cebolla</span>
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; opacity: 0.5; text-decoration: line-through; text-decoration-color: #C23B2A; text-decoration-thickness: 2px">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M5 4.5c5.5-.6 11-.5 16.4.3.8 5.6.7 11.2-.2 16.8-5.4.7-11 .6-16.4-.2C4 15.8 4.2 10.1 5 4.5z" fill="#FFF1EC" stroke="#B5A38F" style="stroke-width: 1.6"></path><path d="M7.5 13.5l4 4.2L22 5.5" stroke="#C23B2A" style="stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round"></path></svg>Aguacate</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      base: [
+        { name: 'Papel', hex: '#FBF4E6' }, { name: 'Nota', hex: '#FFFDF8' }, { name: 'Tinta', hex: '#3A2A21' },
+        { name: 'Lápiz', hex: '#8A6A55' }, { name: 'Tomate', hex: '#C23B2A' }, { name: 'Cinta', hex: '#FFC4B0' }
+      ],
+      icons: ['inicio', 'semana', 'compra', 'platos', 'equilibrio', 'historial', 'ajustes', 'sugerencia',
+        'pescado', 'carne', 'ave', 'huevo', 'legumbre', 'verdura', 'otro'].map(k => ({ k }))
+    };
+  }
+}
+</script>
+</body>
+</html>

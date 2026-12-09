@@ -110,7 +110,7 @@ export default function MuestraCatalogo() {
   const counts = items.reduce<Record<string, number>>((acc, i) => ({ ...acc, [i.conversion.mode]: (acc[i.conversion.mode] ?? 0) + 1 }), {})
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg pb-8">
+    <div className="flex min-h-dvh flex-col pb-8">
       <PageHeader title="Muestra del catálogo" backTo="/" />
       <main className="flex flex-col gap-3 px-4">
         {error && <p className="m-0 rounded-xl bg-[#FCE4EA] p-3 text-sm text-[#962744]">{error}</p>}

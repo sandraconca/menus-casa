@@ -28,7 +28,7 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center bg-bg px-4 pt-[max(56px,env(safe-area-inset-top))] pb-8">
+    <div className="flex min-h-dvh flex-col items-center px-4 pt-[max(56px,env(safe-area-inset-top))] pb-8">
       <img src="/img/logo-gordis.png" alt="Gordi's" className="block h-auto w-[300px] max-w-full object-contain" />
       <span className="mt-2 text-[13px] font-medium text-ink-soft">Menú semanal para dos</span>
 
