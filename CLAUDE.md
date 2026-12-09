@@ -45,7 +45,10 @@ supabase/checks/              comprobaciones SQL de cada migración
 public/                       iconos PWA
 ```
 
-## Estado (06/11/2026)
+## Estado (09/12/2026)
+- Rediseño «cuaderno ilustrado» publicado (merge `e7b2239`): tokens en `src/index.css` (`@theme static`),
+  iconos de tinta y acuarela en `src/components/Icon.tsx`, piezas comunes en `src/components/Cuaderno.tsx`.
+  Las explicaciones van detrás de un botón (i) (`InfoButton`); nada de colores ni fuentes fuera de tokens.
 - Publicado en Vercel (`<URL de producción>`, commit `8eedfca`): C2, búsqueda, D1-D4, D5,
   rediseño premium, cabeceras fijas, «Próxima compra» permanente y flujo «Enviar a Mercadona» server-side.
   0017 y 0018 están aplicadas. Falta la prueba autenticada de la nueva lista y la escritura real desde móvil.
