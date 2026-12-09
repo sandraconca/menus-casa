@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router'
 import CategoryTag from '../components/CategoryTag'
 import PageHeader from '../components/PageHeader'
 import RepeatWeekSheet from '../components/RepeatWeekSheet'
-import { CopyIcon } from '../components/icons'
+import Icon from '../components/Icon'
+import { secondaryButtonClass } from '../components/Cuaderno'
 import type { Slot } from '../generator'
 import { useHouseholdId } from '../lib/auth'
 import type { Dish } from '../lib/catalog'
@@ -33,23 +34,23 @@ export default function SemanaPasada() {
 
   return (
     <main className="flex flex-1 flex-col pb-8">
-      <PageHeader title={valid ? `Semana del ${weekRange(weekStart!)}` : 'Semana'} backTo="/historial" backLabel="Volver al historial" />
+      <PageHeader kicker={valid ? 'semana del' : undefined} title={valid ? weekRange(weekStart!) : 'Semana'} backTo="/historial" backLabel="Volver al historial" />
       {(error || !valid) && (
-        <p role="alert" className="mx-4 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-sm text-tomato-ink">
+        <p role="alert" className="mx-4 rounded-[14px] bg-tomato-tint px-3.5 py-3 text-[14px] font-bold text-tomato-ink">
           {error ?? 'Semana no válida.'} <Link to="/historial" className="font-semibold underline">Volver</Link>
         </p>
       )}
-      {valid && !data && !error && <p className="px-4 py-10 text-center text-sm text-ink-soft">Cargando…</p>}
+      {valid && !data && !error && <p className="px-4 py-10 text-center font-hand text-[22px] font-semibold text-pencil">Cargando…</p>}
       {data && (
         <>
-          <div className="flex flex-col gap-2.5 px-4">
+          <div className="flex flex-col gap-3 px-4">
             {days.map((date) => (
-              <section key={date} className="flex gap-3 rounded-2xl border border-rule bg-note py-2.5 pr-3 pl-3.5">
+              <section key={date} className="flex gap-3 rounded-note bg-note py-2.5 pr-3 pl-3 shadow-note">
                 <div className="flex w-10 shrink-0 flex-col items-center pt-1">
-                  <span className="text-[12.5px] font-semibold tracking-[0.4px] text-ink-soft uppercase">{dayShort(date)}</span>
-                  <span className="text-[22px] leading-[1.2] font-bold">{dayNumberOfMonth(date)}</span>
+                  <span className="font-hand text-[19px] leading-none font-bold text-pencil">{dayShort(date).toLowerCase()}</span>
+                  <span className="font-display text-[24px] leading-[1.2] font-semibold">{dayNumberOfMonth(date)}</span>
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col divide-y divide-rule">
+                <div className="flex min-w-0 flex-1 flex-col divide-y-[1.5px] divide-dashed divide-rule">
                   {data.slots
                     .filter((s) => s.date === date)
                     .sort((a, b) => (a.meal === b.meal ? 0 : a.meal === 'comida' ? -1 : 1))
@@ -58,17 +59,17 @@ export default function SemanaPasada() {
                       const side = dish && s.sideDishId ? byId.get(s.sideDishId) : undefined
                       return (
                         <div key={s.meal} className="flex min-h-12 flex-col justify-center gap-0.5 py-1.5">
-                          <span className="text-[12.5px] font-semibold tracking-[0.4px] text-ink-soft uppercase">{s.meal}</span>
+                          <span className="font-hand text-[18px] leading-none font-bold text-pencil">{s.meal}</span>
                           {dish ? (
                             <span className="flex items-center justify-between gap-2">
-                              <span className="text-[15px] font-semibold">
+                              <span className="text-[15px] leading-tight font-extrabold">
                                 {dish.name}
-                                {side && <span className="font-semibold text-ink-soft"> + {side.name}</span>}
+                                {side && <span className="font-bold text-ink-soft"> + {side.name}</span>}
                               </span>
                               <CategoryTag protein={dish.protein} vegLevel={dish.veg_level} small />
                             </span>
                           ) : (
-                            <span className="text-[15px] text-ink-soft">{s.status === 'fuera' ? 'Fuera' : 'Libre'}</span>
+                            <span className="font-hand text-[20px] font-bold text-ink-faint">{s.status === 'fuera' ? 'comemos fuera' : 'libre'}</span>
                           )}
                         </div>
                       )
@@ -77,13 +78,12 @@ export default function SemanaPasada() {
               </section>
             ))}
           </div>
-          <button
-            onClick={() => setRepeating(true)}
-            className="mx-auto mt-4 flex h-12 items-center gap-2 rounded-full border border-chip-line bg-note px-5 text-[15px] font-semibold text-chip-ink"
-          >
-            <CopyIcon size={16} />
-            Repetir esta semana
-          </button>
+          <div className="mt-5 flex justify-center">
+            <button onClick={() => setRepeating(true)} className={`${secondaryButtonClass} pr-[18px] pl-2.5`}>
+              <Icon name="sugerencia" size={30} wash={false} />
+              Repetir esta semana
+            </button>
+          </div>
           {repeating && (
             <RepeatWeekSheet
               source={{ menuId: data.menuId, weekStart: weekStart!, slots: data.slots }}

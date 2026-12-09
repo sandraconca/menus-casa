@@ -138,13 +138,13 @@ export function searchKey(text: string): string {
 
 /** Color de relleno de cada categoría (cuadrícula y barras del Historial). */
 export const CATEGORY_FILL: Record<Category, string> = {
-  pescado: 'bg-wash-pescado',
-  carne: 'bg-wash-carne',
-  ave: 'bg-wash-ave',
-  embutido: 'bg-wash-embutido',
-  huevo: 'bg-wash-huevo',
-  legumbre: 'bg-wash-legumbre',
-  queso: 'bg-wash-queso',
-  verdura: 'bg-wash-verdura',
-  otro: 'bg-wash-otro',
+  pescado: 'bg-dot-pescado',
+  carne: 'bg-dot-carne',
+  ave: 'bg-dot-ave',
+  embutido: 'bg-dot-embutido',
+  huevo: 'bg-dot-huevo',
+  legumbre: 'bg-dot-legumbre',
+  queso: 'bg-dot-queso',
+  verdura: 'bg-dot-verdura',
+  otro: 'bg-dot-otro',
 }

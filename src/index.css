@@ -85,6 +85,19 @@
   --color-wash-queso: #dcd9f5;
   --color-wash-otro: #e6e2db;
 
+  /* Puntos de acuarela del Historial y barras del resumen (más intensos que las manchas) */
+  --color-dot-pescado: #94c6ec;
+  --color-dot-ave: #ffc27a;
+  --color-dot-carne: #f0a2b3;
+  --color-dot-embutido: #e3a6d6;
+  --color-dot-huevo: #f5d64f;
+  --color-dot-legumbre: #9fd394;
+  --color-dot-verdura: #8fd3b6;
+  --color-dot-queso: #b9b3ec;
+  --color-dot-otro: #c9c1b5;
+  --color-dot-line: rgba(58, 42, 33, 0.3);
+  --color-bar-track: #f5eee2;
+
   /* Texto de las etiquetas de categoría (sobre su acuarela, contraste 4,5:1) */
   --color-tag-pescado-ink: #2f5866;
   --color-tag-carne-ink: #7a2a32;
