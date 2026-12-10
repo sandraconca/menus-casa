@@ -21,7 +21,8 @@ Platos iniciales ya clasificados: `datos/platos.csv` (36 platos; recetas en `dat
 - React Router
 - Supabase (Postgres + Auth + RLS) con `@supabase/supabase-js`
 - Vitest para tests
-- Despliegue: GitHub (repo privado) → Vercel (plan Hobby)
+- Despliegue: GitHub (repo **público**, `main` protegida: sin force-push ni borrado) → Vercel (plan Hobby).
+  Dos proyectos: la app real y la demo (`npm run build:demo`, sin variables; ver `docs/demo.md`).
 - Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` en `.env.local` (nunca subirlo a git)
 
 ## Estructura
