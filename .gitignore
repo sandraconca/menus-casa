@@ -24,3 +24,8 @@ Thumbs.db
 
 # Hoja de cálculo original de platos (solo local)
 Comidas.xlsx
+
+# Ficheros locales que no se publican (el repositorio es público)
+*.xlsx
+output/
+*.bundle

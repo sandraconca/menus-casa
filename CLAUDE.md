@@ -74,6 +74,9 @@ public/                       iconos PWA
 - No ejecutar importaciones con escritura, migraciones remotas ni despliegues sin autorización.
 
 ## Principios
+- **El repositorio es público.** Nada de datos personales ni secretos en el código, la documentación,
+  los mensajes de commit ni los datos de ejemplo: ni correos, ni URLs de producción, ni identificadores de
+  Supabase/Vercel/Mercadona, ni importes o contenidos reales de cuentas. Commits con el correo noreply de GitHub.
 - La dueña del proyecto sabe SQL y Python pero NO es desarrolladora web: explica en pasos cortos
   todo lo que tenga que hacer ella fuera del código (Supabase, GitHub, Vercel, variables de entorno).
 - Simplicidad antes que abstracción. Pocas dependencias; pregunta antes de añadir una nueva.
