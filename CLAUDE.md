@@ -1,7 +1,8 @@
 # Menú semanal para dos — contexto para Claude Code
 
 ## Qué es
-PWA (web instalable en el móvil) para que una pareja organice el menú semanal de comidas y cenas.
+PWA (web instalable en el móvil) para que un hogar (una persona, una pareja o una familia; en uso: una pareja)
+organice el menú semanal de comidas y cenas.
 A partir de una base de platos clasificados, genera una semana equilibrada y variada.
 Usuarias/os: 2 personas, cada una desde su móvil (iPhone o Android), datos sincronizados.
 Alcance actual: menú, recetas, lista con catálogo de Mercadona y compra (A, B, C2, D1-D4, D5 y rediseño

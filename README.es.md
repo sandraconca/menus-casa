@@ -4,7 +4,7 @@
 
 # Menú para dos
 
-**App web instalable para que una pareja planifique las comidas y cenas de la semana, haga la lista de la compra y la mande al carrito de Mercadona.**
+**App web instalable para planificar las comidas y cenas de la semana en casa —para una persona, una pareja o toda la familia—, hacer la lista de la compra y mandarla al carrito de Mercadona.**
 
 [**Probar la demo →**](https://menu-para-dos-demo.vercel.app) · [English](README.md)
 
@@ -32,7 +32,7 @@ contundencia y esfuerzo): genera una semana que cumple unas reglas de equilibrio
 - **Historial:** semanas anteriores, lo que más repetís y lo que hace tiempo que no coméis.
 - **Ideas con IA:** propone platos nuevos según vuestros gustos, completa recetas e importa una receta
   desde una web o un vídeo de TikTok.
-- **Para dos móviles:** los datos se sincronizan en tiempo real entre los dos.
+- **Para todo el hogar:** cada persona entra desde su móvil y los datos se sincronizan en tiempo real.
 
 ## Galería
 
@@ -120,8 +120,8 @@ Todo funciona en planes gratuitos excepto la IA, que se paga por uso y tiene un 
   ligado a una huella del carrito y de la lista, así que si algo cambió entre la vista previa y la
   confirmación, no se envía. Nunca se reduce lo que ya estaba en el carrito, y repetir el envío no
   duplica nada.
-- **Dos móviles a la vez:** índices únicos en la base de datos para resolver que los dos creen la misma
-  semana o la misma lista a la vez, y Realtime para refrescar la pantalla del otro.
+- **Varios móviles a la vez:** índices únicos en la base de datos para resolver que dos personas creen
+  la misma semana o la misma lista a la vez, y Realtime para refrescar la pantalla de las demás.
 - **Una demo sin servidor:** el cliente de Supabase recibe un `fetch` propio que imita la API de
   PostgREST en el navegador. Así la demo usa exactamente el mismo código que la app real, y el build
   normal no contiene nada de la demo.

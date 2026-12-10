@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'Menú para dos',
         short_name: 'Menú para dos',
-        description: 'Menú semanal de comidas y cenas para dos',
+        description: 'Menú semanal de comidas y cenas para tu hogar y lista de la compra',
         lang: 'es-ES',
         start_url: '/',
         scope: '/',

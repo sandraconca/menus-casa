@@ -4,7 +4,7 @@
 
 # Menú para dos
 
-**An installable web app that helps a couple plan the week's lunches and dinners, build the shopping list and send it to their Mercadona cart.**
+**An installable web app to plan a household's weekly lunches and dinners —for one person, a couple or a whole family—, build the shopping list and send it to the Mercadona cart.**
 
 [**Try the demo →**](https://menu-para-dos-demo.vercel.app) · [Español](README.es.md)
 
@@ -32,7 +32,7 @@ and effort). It generates a week that follows a set of balance rules and prepare
 - **History:** previous weeks, what you repeat most and what you haven't had for a while.
 - **AI ideas:** suggests new dishes based on your tastes, completes recipes and imports a recipe from a
   website or a TikTok video.
-- **Two phones:** data syncs in real time between both phones.
+- **For the whole household:** everyone signs in from their own phone and data syncs in real time.
 
 ## Gallery
 
@@ -118,8 +118,8 @@ Everything runs on free plans except the AI, which is pay-per-use and has a dail
   fingerprint of the cart and the list, so if anything changed between the preview and the
   confirmation, nothing is sent. It never reduces what was already in the cart, and sending twice
   duplicates nothing.
-- **Two phones at once:** unique indexes in the database resolve both phones creating the same week or
-  list at the same time, and Realtime refreshes the other screen.
+- **Several phones at once:** unique indexes in the database resolve two people creating the same week
+  or list at the same time, and Realtime refreshes everyone else's screen.
 - **A demo with no server:** the Supabase client gets its own `fetch` that mimics the PostgREST API in the
   browser. The demo runs exactly the same code as the real app, and the normal build contains nothing
   from the demo.
