@@ -167,7 +167,8 @@ docs/            specification, design and demo notes (in Spanish)
 ## Licence
 
 Code released under [The Unlicense](LICENSE) (public domain). **The Gordi's logo and icons** are the
-author's original artwork and are not included: they may not be reused without permission.
+author's original artwork and are not included: they may not be reused without permission
+([public/img/LICENSE.md](public/img/LICENSE.md)).
 
 Personal project, not affiliated with Mercadona. The online store integration is experimental and uses
 the user's own account.

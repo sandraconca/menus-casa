@@ -169,7 +169,8 @@ docs/            especificación, diseño y explicación de la demo
 ## Licencia
 
 Código bajo [The Unlicense](LICENSE) (dominio público). **El logo y los iconos de Gordi's** son obra
-original de la autora y no están incluidos: no se pueden reutilizar sin permiso.
+original de la autora y no están incluidos: no se pueden reutilizar sin permiso
+([public/img/LICENSE.md](public/img/LICENSE.md)).
 
 Proyecto personal sin relación con Mercadona. La integración con su tienda online es experimental y usa la
 cuenta del propio usuario.

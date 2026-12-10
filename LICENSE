@@ -21,13 +21,4 @@ OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
-For more information, please refer to <https://unlicense.org>
-
----
-
-Exception: artwork
-
-The logo and app icons in public/img/ (logo-gordis.png and the
-icono-gordis/ folder) are original artwork by the author. They are NOT
-released into the public domain and may not be reused without
-permission. All rights reserved.
+For more information, please refer to <https://unlicense.org/>
