@@ -66,6 +66,10 @@
   --radius-note: 20px;
   --radius-sheet: 28px;
 
+  /* Movimiento: rebote corto al soltar y salida suave */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Acuarela por icono y categoría (docs/mockup/cuaderno/Icono.dc.html) */
   --color-wash-inicio: #ffc9b8;
   --color-wash-semana: #ffcfc4;
@@ -196,5 +200,40 @@ body {
   .anim-pulse-soft,
   .anim-bob {
     animation: none;
+  }
+}
+
+/* ── Movimiento al tocar (docs/diseno-cuaderno.md) ─────────────────────────
+   Todo lo pulsable se encoge un poco y vuelve con un rebote; los botones rojos
+   se hunden como un sello. Fuera de capas para ganar a las utilidades. */
+button,
+a[href],
+[role='button'],
+label:has(> input) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 220ms var(--ease-spring),
+    box-shadow 160ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+:is(button, a[href], [role='button'], label:has(> input)):not(:disabled):not([aria-disabled='true']):not(.no-press):active {
+  transform: scale(0.97);
+  transition-duration: 70ms;
+}
+.shadow-tomato:is(button, a[href]):not(:disabled):not(.no-press):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--color-tomato-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

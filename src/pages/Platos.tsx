@@ -91,11 +91,11 @@ export default function Platos() {
       </label>
 
       <div className="mx-4 mt-3 grid grid-cols-2 gap-2.5">
-        <Link to="/platos/ideas" className="flex min-h-[60px] items-center gap-2 rounded-note bg-note py-2 pr-2 pl-2.5 shadow-note active:opacity-80">
+        <Link to="/platos/ideas" className="flex min-h-[60px] items-center gap-2 rounded-note bg-note py-2 pr-2 pl-2.5 shadow-note">
           <Icon name="sugerencia" size={38} washColor="var(--color-wash-equilibrio)" />
           <span className="flex-1 font-display text-[15px] leading-tight font-semibold">Ideas con IA</span>
         </Link>
-        <Link to="/platos/importar-receta" className="flex min-h-[60px] items-center gap-2 rounded-note bg-note py-2 pr-2 pl-2.5 shadow-note active:opacity-80">
+        <Link to="/platos/importar-receta" className="flex min-h-[60px] items-center gap-2 rounded-note bg-note py-2 pr-2 pl-2.5 shadow-note">
           <Icon name="nuevo" size={38} />
           <span className="flex-1 font-display text-[15px] leading-tight font-semibold">Importar receta</span>
         </Link>

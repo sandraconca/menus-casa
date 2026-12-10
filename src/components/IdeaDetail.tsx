@@ -154,7 +154,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
 
   return (
     <div className="fixed inset-0 z-50">
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-scrim" />
+      <button type="button" aria-label="Cerrar" onClick={onClose} className="no-press absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"

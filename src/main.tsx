@@ -5,6 +5,9 @@ import App from './App'
 import './pwa'
 import './index.css'
 
+// Safari en iOS solo aplica :active si hay algún escuchador de toque.
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

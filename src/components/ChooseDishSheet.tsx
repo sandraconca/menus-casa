@@ -69,7 +69,7 @@ export default function ChooseDishSheet({
 
   return (
     <div className="fixed inset-0 z-50">
-      <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-scrim" />
+      <button aria-label="Cerrar" onClick={onClose} className="no-press absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"

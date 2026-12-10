@@ -12,7 +12,7 @@ function Tile({ to, title, subtitle, icon }: { to: string; title: string; subtit
   return (
     <Link
       to={to}
-      className="flex h-[116px] flex-col justify-between rounded-note bg-note px-3 pt-2.5 pb-3 shadow-note active:opacity-80"
+      className="flex h-[116px] flex-col justify-between rounded-note bg-note px-3 pt-2.5 pb-3 shadow-note"
     >
       <Icon name={icon} size={50} />
       <div className="flex flex-col">
@@ -61,7 +61,7 @@ export default function Inicio() {
       </header>
 
       <main className="mx-auto flex w-full max-w-[600px] flex-col gap-3.5 px-4 pt-[22px] pb-5">
-        <Link to="/semana" className="relative flex flex-col rounded-note bg-note px-4 pt-[18px] pb-2 shadow-note-lg active:opacity-80">
+        <Link to="/semana" className="relative flex flex-col rounded-note bg-note px-4 pt-[18px] pb-2 shadow-note-lg">
           <Washi width={92} />
           <div className="flex items-baseline justify-between">
             <h2 className="m-0 font-display text-[28px] font-semibold text-tomato">Hoy</h2>
@@ -99,7 +99,7 @@ export default function Inicio() {
           <Tile to="/ajustes" title="Ajustes" subtitle="Reglas" icon="ajustes" />
         </div>
 
-        <Link to="/platos/ideas" className="flex min-h-[64px] items-center gap-3 rounded-note bg-note px-3.5 shadow-note active:opacity-80">
+        <Link to="/platos/ideas" className="flex min-h-[64px] items-center gap-3 rounded-note bg-note px-3.5 shadow-note">
           <Icon name="sugerencia" size={42} washColor="var(--color-wash-equilibrio)" />
           <span className="flex-1 font-display text-[16px] font-semibold">Ideas con IA</span>
           <span className="text-[13px] font-extrabold text-pencil">Ver ideas ›</span>

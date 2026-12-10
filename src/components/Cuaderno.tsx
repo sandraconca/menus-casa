@@ -117,7 +117,7 @@ const buttonBase =
 
 /** Botón principal: tomate con sombra inferior. */
 export function PrimaryButton({ className = '', ...rest }: ComponentProps<'button'>) {
-  return <button {...rest} className={`${buttonBase} bg-tomato text-white shadow-tomato active:translate-y-px ${className}`} />
+  return <button {...rest} className={`${buttonBase} bg-tomato text-white shadow-tomato ${className}`} />
 }
 
 /** Botón secundario: nota con sombra suave. */
@@ -206,7 +206,7 @@ export function InfoButton({ label, title, children, className = '' }: { label: 
       </button>
       {open && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
-          <button aria-label="Cerrar" onClick={() => setOpen(false)} className="absolute inset-0 bg-scrim" />
+          <button aria-label="Cerrar" onClick={() => setOpen(false)} className="no-press absolute inset-0 bg-scrim" />
           <div
             role="dialog"
             aria-modal="true"
