@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import Icon, { type IconName } from '../components/Icon'
 import MercadonaSendSheet from '../components/MercadonaSendSheet'
+import { showDemoNote } from '../demo/DemoUi'
+import { IS_DEMO } from '../demo/flag'
 import ProductPhoto from '../components/ProductPhoto'
 import ProductPicker from '../components/ProductPicker'
 import { AddChoiceSheet, AddExtraSheet } from '../components/ShoppingSheets'
@@ -145,7 +147,7 @@ export default function Compra() {
       <div className="mx-4 mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => setMercadonaOpen(true)}
+          onClick={() => (IS_DEMO ? showDemoNote('mercadona') : setMercadonaOpen(true))}
           disabled={pending.length === 0}
           className={`${secondaryButtonClass} px-2 text-[13.5px] text-tomato disabled:opacity-50`}
         >

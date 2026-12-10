@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from 'react-router'
 import PlainLayout from './components/PlainLayout'
 import RequireAuth, { Notice } from './components/RequireAuth'
 import TabLayout from './components/TabLayout'
+import { DemoBanner, DemoNoteHost } from './demo/DemoUi'
+import { IS_DEMO } from './demo/flag'
 import { AuthProvider } from './lib/auth'
 import { supabaseConfigured } from './lib/supabase'
 import Ajustes from './pages/Ajustes'
@@ -38,6 +40,8 @@ export default function App() {
   }
   return (
     <AuthProvider>
+      {IS_DEMO && <DemoBanner />}
+      {IS_DEMO && <DemoNoteHost />}
       <Routes>
         <Route path="login" element={<Login />} />
         {MuestraCatalogo && (

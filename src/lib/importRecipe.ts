@@ -1,5 +1,7 @@
 // «Importar receta» desde el móvil: manda el enlace o el texto a /api/import con la sesión de Supabase.
 import type { Idea } from '../ai/ideas'
+import { demoUnavailable } from '../demo/DemoUi'
+import { IS_DEMO } from '../demo/flag'
 import { supabase } from './supabase'
 
 export type ImportErrorKind = 'offline' | 'bad_input' | 'unreadable' | 'no_recipe' | 'carousel' | 'bad_output' | 'daily_limit' | 'no_balance' | 'other'
@@ -24,6 +26,7 @@ const KIND: Record<string, ImportErrorKind> = {
 }
 
 export async function importRecipe(input: string, signal?: AbortSignal): Promise<Idea> {
+  if (IS_DEMO) throw new ImportError('other', demoUnavailable('importar').message)
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
   if (!token) throw new ImportError('other', 'Inicia sesión otra vez.')

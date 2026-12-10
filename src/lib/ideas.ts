@@ -2,6 +2,8 @@
 // propuesta como plato (save_ai_dish, migración 0019). La clave de DeepSeek nunca pasa por aquí.
 import { DEFAULT_PREFERENCES, ideaToSave, type AiPreferences, type Idea, type IdeaRequest } from '../ai/ideas'
 import type { Ingredient } from './recipes'
+import { demoUnavailable } from '../demo/DemoUi'
+import { IS_DEMO } from '../demo/flag'
 import { supabase } from './supabase'
 
 /** Motivo de un fallo, para elegir el aviso (docs/mockup/ia/IA_Avisos.dc.html). */
@@ -23,6 +25,7 @@ const KIND: Record<string, IdeasErrorKind> = {
 }
 
 export async function requestIdeas(req: IdeaRequest, signal?: AbortSignal): Promise<Idea[]> {
+  if (IS_DEMO) throw new IdeasError('other', demoUnavailable('ia').message)
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
   if (!token) throw new IdeasError('other', 'Inicia sesión otra vez.')

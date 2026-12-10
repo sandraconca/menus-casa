@@ -4,6 +4,7 @@ import { InfoButton, SwitchTrack, primaryButtonClass, secondaryButtonClass } fro
 import Icon, { type IconName } from '../components/Icon'
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, PlusIcon, RefreshIcon, UploadIcon } from '../components/icons'
 import { DEFAULT_RULES, type Meal, type Rule } from '../generator'
+import { IS_DEMO } from '../demo/flag'
 import { signOut, useAuth, useHouseholdId } from '../lib/auth'
 import type { Dish } from '../lib/catalog'
 import { dishesToCsv } from '../lib/csv'
@@ -261,7 +262,7 @@ export default function Ajustes() {
                 onClick={() => void signOut()}
                 className="min-h-11 shrink-0 rounded-full border-[1.5px] border-chip-line px-3.5 text-[13.5px] font-extrabold text-chip-ink"
               >
-                Cerrar sesión
+                {IS_DEMO ? 'Restablecer la demo' : 'Cerrar sesión'}
               </button>
             </div>
           </section>

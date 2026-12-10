@@ -192,15 +192,45 @@ export function RoundCheck({
 }
 
 /** Botón (i): la información extra va en un popup, nunca como texto fijo en pantalla. */
-export function InfoButton({ label, title, children, className = '' }: { label: string; title?: string; children: ReactNode; className?: string }) {
-  const [open, setOpen] = useState(false)
+/** Nota pegada en el centro de la pantalla (popup de InfoButton y avisos de la demo). */
+export function NoteDialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const id = useId()
   useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [onClose])
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
+      <button aria-label="Cerrar" onClick={onClose} className="no-press anim-fade absolute inset-0 bg-scrim" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={id}
+        className="anim-note relative w-full max-w-[340px] rounded-note bg-note px-5 pt-6 pb-4 shadow-pop"
+      >
+        <Washi width={70} rotate={2} />
+        <div className="flex items-start justify-between gap-2">
+          <h2 id={id} className="m-0 font-display text-[19px] leading-tight font-semibold text-ink">
+            {title}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="-mt-2.5 -mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft"
+          >
+            <CloseIcon size={20} />
+          </button>
+        </div>
+        <div className="mt-1 text-[14.5px] leading-normal font-semibold text-chip-ink">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+export function InfoButton({ label, title, children, className = '' }: { label: string; title?: string; children: ReactNode; className?: string }) {
+  const [open, setOpen] = useState(false)
   return (
     <>
       <button
@@ -215,31 +245,9 @@ export function InfoButton({ label, title, children, className = '' }: { label: 
         </span>
       </button>
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
-          <button aria-label="Cerrar" onClick={() => setOpen(false)} className="no-press anim-fade absolute inset-0 bg-scrim" />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={id}
-            className="anim-note relative w-full max-w-[340px] rounded-note bg-note px-5 pt-6 pb-4 shadow-pop"
-          >
-            <Washi width={70} rotate={2} />
-            <div className="flex items-start justify-between gap-2">
-              <h2 id={id} className="m-0 font-display text-[19px] leading-tight font-semibold text-ink">
-                {title ?? label}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Cerrar"
-                className="-mt-2.5 -mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft"
-              >
-                <CloseIcon size={20} />
-              </button>
-            </div>
-            <div className="mt-1 text-[14.5px] leading-normal font-semibold text-chip-ink">{children}</div>
-          </div>
-        </div>
+        <NoteDialog title={title ?? label} onClose={() => setOpen(false)}>
+          {children}
+        </NoteDialog>
       )}
     </>
   )

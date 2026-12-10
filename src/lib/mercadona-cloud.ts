@@ -1,5 +1,7 @@
 // Cliente de la API server-side de Mercadona. El token de Mercadona nunca pasa por aquí:
 // esta capa solo envía el JWT de Supabase y recibe propuestas/resultados.
+import { demoUnavailable } from '../demo/DemoUi'
+import { IS_DEMO } from '../demo/flag'
 import { supabase } from './supabase'
 
 export type CloudItemState = 'add' | 'increase' | 'covered' | 'pending'
@@ -48,6 +50,7 @@ export type CloudResult = {
 }
 
 export async function cloudCall<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (IS_DEMO) throw demoUnavailable('mercadona')
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
   if (!token) throw new Error('Inicia sesión en Gordi\'s.')

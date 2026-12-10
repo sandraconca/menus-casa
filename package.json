@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --mode demo --port 5175 --strictPort",
     "build": "npm run build:server && tsc -b && vite build",
     "build:server": "node scripts/mercadona/build-server.mjs",
+    "build:demo": "tsc -b && vite build --mode demo",
     "preview": "vite preview",
     "mercadona:cart": "node scripts/mercadona/read-cart.mjs",
     "mercadona:set": "node scripts/mercadona/set-cart-item.mjs",

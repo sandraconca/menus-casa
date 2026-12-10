@@ -1,8 +1,11 @@
 // «Completar con IA» desde Editar plato: manda el borrador a /api/complete con la sesión de Supabase.
 import type { CompleteRequest, Completion } from '../ai/completeRecipe'
+import { demoUnavailable } from '../demo/DemoUi'
+import { IS_DEMO } from '../demo/flag'
 import { supabase } from './supabase'
 
 export async function requestCompletion(req: CompleteRequest, signal?: AbortSignal): Promise<Completion> {
+  if (IS_DEMO) throw demoUnavailable('ia')
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
   if (!token) throw new Error('Inicia sesión otra vez.')

@@ -11,6 +11,8 @@ import { HandBox, PrimaryButton, Washi, secondaryButtonClass } from '../componen
 import Icon from '../components/Icon'
 import { useHouseholdId } from '../lib/auth'
 import { CARB_LABEL, CATEGORY_LABEL, HEAVINESS_LABEL, SLOT_FIT_LABEL, dishCategory, normalizeName, type Dish } from '../lib/catalog'
+import { showDemoNote } from '../demo/DemoUi'
+import { IS_DEMO } from '../demo/flag'
 import { requestCompletion } from '../lib/completeRecipe'
 import { getDish, listDishes, updateDishRecipe } from '../lib/dishes'
 import {
@@ -193,6 +195,7 @@ export default function EditarPlato() {
 
   async function complete() {
     if (!dish) return
+    if (IS_DEMO) return showDemoNote('ia')
     setAi({ busy: true, error: null, result: null })
     try {
       const got = await requestCompletion({

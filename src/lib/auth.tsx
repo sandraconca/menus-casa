@@ -1,6 +1,8 @@
 // Sesión del usuario y hogar al que pertenece.
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { resetDemo } from '../demo/db'
+import { DEMO_HOUSEHOLD, DEMO_USER, IS_DEMO } from '../demo/flag'
 import { supabase } from './supabase'
 
 type AuthState = {
@@ -15,10 +17,22 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState>({ loading: true, session: null, householdId: null, noHousehold: false, householdError: null })
 
+/** En la demo se entra sin login, siempre con el mismo hogar de ejemplo. */
+const DEMO_STATE: AuthState = {
+  loading: false,
+  session: { access_token: 'demo', refresh_token: 'demo', token_type: 'bearer', expires_in: 0, user: { id: DEMO_USER, email: 'demo@ejemplo.com' } } as Session,
+  householdId: DEMO_HOUSEHOLD,
+  noHousehold: false,
+  householdError: null,
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ loading: true, session: null, householdId: null, noHousehold: false, householdError: null })
+  const [state, setState] = useState<AuthState>(
+    IS_DEMO ? DEMO_STATE : { loading: true, session: null, householdId: null, noHousehold: false, householdError: null },
+  )
 
   useEffect(() => {
+    if (IS_DEMO) return
     let current: string | null = null
 
     async function load(session: Session | null) {
@@ -71,5 +85,10 @@ export function useHouseholdId(): string {
 }
 
 export function signOut() {
+  if (IS_DEMO) {
+    resetDemo()
+    window.location.assign('/')
+    return Promise.resolve()
+  }
   return supabase.auth.signOut()
 }

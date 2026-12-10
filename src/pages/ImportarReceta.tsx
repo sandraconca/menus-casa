@@ -11,6 +11,8 @@ import { useHouseholdId } from '../lib/auth'
 import type { Dish } from '../lib/catalog'
 import { listDishes } from '../lib/dishes'
 import { getPreferences } from '../lib/ideas'
+import { IS_DEMO } from '../demo/flag'
+import { showDemoNote } from '../demo/DemoUi'
 import { ImportError, importRecipe, type ImportErrorKind } from '../lib/importRecipe'
 import { listIngredients } from '../lib/ingredients'
 import type { Ingredient } from '../lib/recipes'
@@ -40,6 +42,7 @@ export default function ImportarReceta() {
 
   async function read() {
     if (!input.trim()) return
+    if (IS_DEMO) return showDemoNote('importar')
     abort.current?.abort()
     const controller = new AbortController()
     abort.current = controller

@@ -33,6 +33,8 @@ import Sheet from '../components/Sheet'
 import { useHouseholdId } from '../lib/auth'
 import { searchKey, type Category, type Dish } from '../lib/catalog'
 import { listDishes } from '../lib/dishes'
+import { IS_DEMO } from '../demo/flag'
+import { showDemoNote } from '../demo/DemoUi'
 import { IdeasError, getPreferences, requestIdeas, type IdeasErrorKind } from '../lib/ideas'
 import { listIngredients } from '../lib/ingredients'
 import type { Ingredient } from '../lib/recipes'
@@ -99,6 +101,7 @@ export default function Ideas() {
   const dishName = (id: string) => dishes.find((d) => d.id === id)?.name
 
   async function ask(r: IdeaRequest) {
+    if (IS_DEMO) return showDemoNote('ia')
     abort.current?.abort()
     const controller = new AbortController()
     abort.current = controller
