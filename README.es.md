@@ -8,7 +8,7 @@
 
 [**Probar la demo →**](https://menu-para-dos-demo.vercel.app) · [English](README.md)
 
-<a href="https://menu-para-dos-demo.vercel.app"><img src="docs/media/inicio-movil.png" alt="Pantalla de Inicio en el móvil: lo que toca hoy y accesos a Semana, Compra, Platos, Equilibrio, Historial y Ajustes" width="300"></a>
+<a href="https://menu-para-dos-demo.vercel.app"><img src="docs/media/inicio-movil.jpg" alt="Pantalla de Inicio en el móvil: lo que toca hoy y accesos a Semana, Compra, Platos, Equilibrio, Historial y Ajustes" width="300"></a>
 
 </div>
 
@@ -38,9 +38,10 @@ contundencia y esfuerzo): genera una semana que cumple unas reglas de equilibrio
 
 <table>
   <tr>
-    <td><img src="docs/media/semana-movil.png" alt="Semana generada: cada día con comida y cena, icono de la proteína y botón de otra sugerencia" width="240"></td>
-    <td><img src="docs/media/compra-movil.png" alt="Lista de la compra por secciones del súper, con casillas, fotos de productos y botones A Mercadona y Copiar lista" width="240"></td>
-    <td><img src="docs/media/equilibrio-movil.png" alt="Equilibrio de la semana: reglas cumplidas con los platos que cuentan para cada una" width="240"></td>
+    <td><img src="docs/media/semana-movil.jpg" alt="Semana: cada día con comida y cena, icono de la proteína, candado en los platos bloqueados y botón de otra sugerencia" width="200"></td>
+    <td><img src="docs/media/compra-movil.jpg" alt="Lista de la compra por secciones del súper, con casillas, fotos de productos, total estimado y botones A Mercadona y Copiar lista" width="200"></td>
+    <td><img src="docs/media/producto-movil.jpg" alt="Elegir producto: resultados del catálogo de Mercadona con foto, precio por bandeja y por kilo, y alternativas para revisar" width="200"></td>
+    <td><img src="docs/media/equilibrio-movil.jpg" alt="Equilibrio: aviso de proteína repetida y reglas de pescado, carne y huevo con su recuento y los platos que cuentan" width="200"></td>
   </tr>
 </table>
 

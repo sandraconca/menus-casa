@@ -8,7 +8,7 @@
 
 [**Try the demo →**](https://menu-para-dos-demo.vercel.app) · [Español](README.es.md)
 
-<a href="https://menu-para-dos-demo.vercel.app"><img src="docs/media/inicio-movil.png" alt="Home screen on a phone: today's meals and shortcuts to Week, Shopping, Dishes, Balance, History and Settings" width="300"></a>
+<a href="https://menu-para-dos-demo.vercel.app"><img src="docs/media/inicio-movil.jpg" alt="Home screen on a phone: today's meals and shortcuts to Week, Shopping, Dishes, Balance, History and Settings" width="300"></a>
 
 </div>
 
@@ -38,9 +38,10 @@ and effort). It generates a week that follows a set of balance rules and prepare
 
 <table>
   <tr>
-    <td><img src="docs/media/semana-movil.png" alt="Generated week: lunch and dinner for each day, a protein icon and an another-suggestion button" width="240"></td>
-    <td><img src="docs/media/compra-movil.png" alt="Shopping list by supermarket section, with checkboxes, product photos and Send to Mercadona and Copy list buttons" width="240"></td>
-    <td><img src="docs/media/equilibrio-movil.png" alt="Week balance: rules met, with the dishes that count towards each one" width="240"></td>
+    <td><img src="docs/media/semana-movil.jpg" alt="Week: lunch and dinner for each day, a protein icon, a padlock on locked dishes and an another-suggestion button" width="200"></td>
+    <td><img src="docs/media/compra-movil.jpg" alt="Shopping list by supermarket section, with checkboxes, product photos, an estimated total and Send to Mercadona and Copy list buttons" width="200"></td>
+    <td><img src="docs/media/producto-movil.jpg" alt="Choosing a product: Mercadona catalogue results with photo, price per pack and per kilo, and alternatives to review" width="200"></td>
+    <td><img src="docs/media/equilibrio-movil.jpg" alt="Balance: a repeated-protein warning and the fish, meat and egg rules with their counts and the dishes that count" width="200"></td>
   </tr>
 </table>
 
