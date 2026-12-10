@@ -1,5 +1,5 @@
 // Componentes del estilo «cuaderno ilustrado» (docs/diseno-cuaderno.md, docs/mockup/cuaderno/Sistema.dc.html).
-import { useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { CloseIcon } from './icons'
 
@@ -131,8 +131,16 @@ export const secondaryButtonClass = `${buttonBase} bg-note text-ink shadow-soft`
 
 /** Cuadrado dibujado a mano (26 px). Marcado: tic rojo. */
 export function HandBox({ checked }: { checked: boolean }) {
+  // Solo se anima cuando cambia al marcarla, no al aparecer ya marcada.
+  const [animate, setAnimate] = useState(false)
+  const previous = useRef(checked)
+  useEffect(() => {
+    if (checked && !previous.current) setAnimate(true)
+    if (!checked) setAnimate(false)
+    previous.current = checked
+  }, [checked])
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true" className="shrink-0">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true" className={`shrink-0 ${animate ? 'anim-pop' : ''}`}>
       <path
         d="M5 4.5c5.5-.6 11-.5 16.4.3.8 5.6.7 11.2-.2 16.8-5.4.7-11 .6-16.4-.2C4 15.8 4.2 10.1 5 4.5z"
         strokeWidth="1.6"
@@ -141,6 +149,8 @@ export function HandBox({ checked }: { checked: boolean }) {
       {checked && (
         <path
           d="M7.5 13.5l4 4.2L22 5.5"
+          className={animate ? 'anim-draw' : undefined}
+          pathLength={1}
           strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -206,12 +216,12 @@ export function InfoButton({ label, title, children, className = '' }: { label: 
       </button>
       {open && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
-          <button aria-label="Cerrar" onClick={() => setOpen(false)} className="no-press absolute inset-0 bg-scrim" />
+          <button aria-label="Cerrar" onClick={() => setOpen(false)} className="no-press anim-fade absolute inset-0 bg-scrim" />
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={id}
-            className="relative w-full max-w-[340px] rounded-note bg-note px-5 pt-6 pb-4 shadow-pop"
+            className="anim-note relative w-full max-w-[340px] rounded-note bg-note px-5 pt-6 pb-4 shadow-pop"
           >
             <Washi width={70} rotate={2} />
             <div className="flex items-start justify-between gap-2">
@@ -240,11 +250,11 @@ export function SwitchTrack({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`box-border flex h-7 w-12 shrink-0 items-center rounded-[15px_13px_14px_15px] border-[1.5px] px-[3px] ${
-        on ? 'justify-end border-tomato bg-progress' : 'justify-start border-switch-line bg-switch-off'
+      className={`switch-track box-border flex h-7 w-12 shrink-0 items-center rounded-[15px_13px_14px_15px] border-[1.5px] px-[3px] ${
+        on ? 'border-tomato bg-progress' : 'border-switch-line bg-switch-off'
       }`}
     >
-      <span className="block h-5 w-5 rounded-full bg-note shadow-knob" />
+      <span className={`switch-knob block h-5 w-5 rounded-full bg-note shadow-knob ${on ? 'translate-x-[19px]' : ''}`} />
     </span>
   )
 }

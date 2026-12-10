@@ -16,11 +16,18 @@ export function Segmented<T extends string | number>({
   value: T | null
   onChange: (v: T) => void
 }) {
+  const n = options.length
+  const index = options.findIndex((o) => o.value === value)
   return (
-    <div
-      className="grid gap-1 rounded-[16px] bg-rail p-1"
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-    >
+    <div className="relative grid gap-1 rounded-[16px] bg-rail p-1" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+      {/* Pastilla que se desliza hasta la opción elegida. */}
+      {index >= 0 && (
+        <span
+          aria-hidden="true"
+          className="slide-pill absolute top-1 bottom-1 left-1 rounded-[12px] bg-note shadow-soft"
+          style={{ width: `calc((100% - 8px - ${(n - 1) * 4}px) / ${n})`, transform: `translateX(calc(${index} * (100% + 4px)))` }}
+        />
+      )}
       {options.map((o) => {
         const on = o.value === value
         return (
@@ -29,9 +36,7 @@ export function Segmented<T extends string | number>({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.value)}
-            className={`min-h-11 rounded-[12px] px-1 text-[14px] ${
-              on ? 'bg-note font-extrabold text-ink shadow-soft' : 'font-bold text-ink-soft'
-            }`}
+            className={`relative min-h-11 rounded-[12px] px-1 text-[14px] ${on ? 'font-extrabold text-ink' : 'font-bold text-ink-soft'}`}
           >
             {o.label}
           </button>

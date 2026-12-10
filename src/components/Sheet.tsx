@@ -57,12 +57,12 @@ export default function Sheet({ label, title, subtitle, icon, onClose, children,
         transform: viewport ? `translateY(${viewport.top}px)` : undefined,
       }}
     >
-      <button aria-label="Cerrar" onClick={onClose} className="no-press absolute inset-0 bg-scrim" />
+      <button aria-label="Cerrar" onClick={onClose} className="no-press anim-fade absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="paper absolute inset-x-0 bottom-0 mx-auto flex max-h-[88%] max-w-[600px] flex-col rounded-t-sheet px-4 pt-4 pb-[max(24px,env(safe-area-inset-bottom))] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-sheet"
+        className="anim-sheet paper absolute inset-x-0 bottom-0 mx-auto flex max-h-[88%] max-w-[600px] flex-col rounded-t-sheet px-4 pt-4 pb-[max(24px,env(safe-area-inset-bottom))] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-sheet"
       >
         <Washi width={80} rotate={-2} className="-top-[10px] h-[22px]" />
         <div className="flex items-center justify-between gap-2">

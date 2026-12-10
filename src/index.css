@@ -228,6 +228,85 @@ label:has(> input) {
   box-shadow: 0 1px 0 var(--color-tomato-deep);
 }
 
+/* Seleccionar: el tic se dibuja como un trazo, la casilla da un saltito,
+   la pastilla de los selectores se desliza y la bolita del interruptor corre. */
+@keyframes gordi-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gordi-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.anim-draw {
+  stroke-dasharray: 1;
+  animation: gordi-draw 260ms var(--ease-out-soft) both;
+}
+.anim-pop {
+  animation: gordi-pop 320ms var(--ease-spring);
+}
+.slide-pill {
+  transition:
+    transform 280ms var(--ease-spring),
+    width 200ms ease;
+}
+.switch-knob {
+  transition: translate 260ms var(--ease-spring);
+}
+.switch-track {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+/* Abrir: las hojas suben, el fondo se oscurece poco a poco, las notas (i)
+   aparecen con un giro de papel pegado y las secciones se despliegan. */
+@keyframes gordi-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes gordi-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gordi-note {
+  from {
+    opacity: 0;
+    transform: scale(0.9) rotate(-3deg);
+  }
+}
+@keyframes gordi-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.anim-sheet {
+  animation: gordi-sheet 320ms var(--ease-out-soft);
+}
+.anim-fade {
+  animation: gordi-fade 220ms ease-out;
+}
+.anim-note {
+  animation: gordi-note 260ms var(--ease-spring);
+}
+.anim-unfold {
+  animation: gordi-unfold 220ms var(--ease-out-soft);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

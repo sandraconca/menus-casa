@@ -154,12 +154,12 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
 
   return (
     <div className="fixed inset-0 z-50">
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="no-press absolute inset-0 bg-scrim" />
+      <button type="button" aria-label="Cerrar" onClick={onClose} className="no-press anim-fade absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="ideaNombre"
-        className="absolute inset-x-0 top-12 bottom-0 mx-auto flex max-w-[600px] flex-col overflow-hidden rounded-t-[22px] bg-paper"
+        className="anim-sheet absolute inset-x-0 top-12 bottom-0 mx-auto flex max-w-[600px] flex-col overflow-hidden rounded-t-[22px] bg-paper"
       >
         <span aria-hidden="true" className="mt-2 h-[5px] w-10 shrink-0 self-center rounded-[3px] bg-ink-line" />
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">

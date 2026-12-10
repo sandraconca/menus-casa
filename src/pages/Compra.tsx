@@ -204,10 +204,10 @@ export default function Compra() {
                 <Icon name={style.icon} size={36} washColor={style.wash} />
                 <h2 className="m-0 flex-1 font-display text-[18px] font-semibold">{section}</h2>
                 <span className="font-hand text-[19px] font-bold text-pencil">faltan {left}</span>
-                <ChevronDownIcon size={16} className={`text-pencil ${open ? 'rotate-180' : ''}`} />
+                <ChevronDownIcon size={16} className={`text-pencil transition-[rotate] duration-200 ${open ? 'rotate-180' : ''}`} />
               </button>
               {open && (
-                <ul className="m-0 list-none border-t-[1.5px] border-dashed border-rule p-0">
+                <ul className="anim-unfold m-0 list-none border-t-[1.5px] border-dashed border-rule p-0">
                   {items.map((item) => (
                     <PurchaseRow
                       key={item.id}

@@ -71,12 +71,12 @@ export default function AddIngredientSheet({ householdId, ingredients, exclude, 
 
   return (
     <div className="fixed inset-0 z-50">
-      <button aria-label="Cerrar" onClick={onClose} className="no-press absolute inset-0 bg-scrim" />
+      <button aria-label="Cerrar" onClick={onClose} className="no-press anim-fade absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"
         aria-label="Añadir ingrediente"
-        className="paper absolute inset-x-0 bottom-0 mx-auto flex h-[680px] max-h-[92dvh] max-w-[600px] flex-col rounded-t-sheet px-4 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]"
+        className="anim-sheet paper absolute inset-x-0 bottom-0 mx-auto flex h-[680px] max-h-[92dvh] max-w-[600px] flex-col rounded-t-sheet px-4 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]"
       >
         <Washi width={80} rotate={-2} className="-top-[10px] h-[22px]" />
         <div className="flex items-center justify-between">

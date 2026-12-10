@@ -208,7 +208,7 @@ export default function PlatoForm() {
             onClick={() => setMore(!more)}
             className="flex min-h-11 items-center gap-2 self-start text-[14px] font-extrabold text-pencil"
           >
-            <ChevronDownIcon size={18} className={more ? 'rotate-180' : undefined} />
+            <ChevronDownIcon size={18} className={`transition-[rotate] duration-200 ${more ? 'rotate-180' : ''}`} />
             Más opciones
           </button>
 
