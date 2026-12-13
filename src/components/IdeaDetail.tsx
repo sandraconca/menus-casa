@@ -20,7 +20,7 @@ import {
 import { DuplicateNameError, saveIdea } from '../lib/ideas'
 import { UNITS, parseQuantity, type Ingredient, type Unit } from '../lib/recipes'
 import Icon, { type IconName } from './Icon'
-import { CloseIcon } from './icons'
+import { CloseIcon, PlusIcon } from './icons'
 
 const WASH: Record<string, string> = {
   pescado: 'var(--color-wash-pescado)', carne: 'var(--color-wash-carne)', ave: 'var(--color-wash-ave)', embutido: 'var(--color-wash-embutido)', huevo: 'var(--color-wash-huevo)',
@@ -73,6 +73,17 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
   const [duplicate, setDuplicate] = useState<Dish | null>(null)
   const [busy, setBusy] = useState(false)
   const nameRef = useRef<HTMLTextAreaElement>(null)
+  // Tras «Añadir paso», el cursor va al paso nuevo.
+  const focusLast = useRef(false)
+  const grow = (el: HTMLTextAreaElement | null) => {
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+    if (focusLast.current && el.value === '' && el === el.closest('ol')?.querySelector('li:nth-last-child(2) textarea')) {
+      focusLast.current = false
+      el.focus()
+    }
+  }
   const set = (patch: Partial<Idea>) => {
     setDraft((d) => ({ ...d, ...patch }))
     if ('name' in patch) setDuplicate(null)
@@ -243,14 +254,47 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
           <p className="mx-5 mt-1.5 mb-0 text-[12.5px] text-ink-soft">Cantidades para 2 raciones.</p>
 
           <h2 className={label}>Cómo se hace</h2>
-          <ol className="mx-4 my-0 list-none rounded-note bg-note px-3.5 py-1 shadow-note">
+          <ol className="mx-4 my-0 list-none rounded-note bg-note py-1 pr-1 pl-3.5 shadow-note">
             {draft.steps.map((s, i) => (
-              <li key={i} className={`flex gap-2.5 py-2.5 ${i ? 'border-t border-rule' : ''}`}>
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tomato-tint text-[12.5px] font-bold text-tomato">{i + 1}</span>
-                <span className="text-[14px] leading-[1.45]">{s}</span>
+              <li key={i} className={`flex items-start gap-2 py-1.5 ${i ? 'border-t border-rule' : ''}`}>
+                <span className="mt-2.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tomato-tint text-[12.5px] font-bold text-tomato">{i + 1}</span>
+                <textarea
+                  aria-label={`Paso ${i + 1}`}
+                  rows={1}
+                  value={s}
+                  maxLength={1000}
+                  ref={grow}
+                  onChange={(e) => {
+                    grow(e.target)
+                    set({ steps: draft.steps.map((x, k) => (k === i ? e.target.value : x)) })
+                  }}
+                  className="min-h-11 flex-1 resize-none overflow-hidden rounded-[10px] border-[1.5px] border-transparent bg-transparent px-1.5 py-2 text-[14px] leading-[1.45] text-ink outline-none focus:border-chip-line focus:bg-white"
+                />
+                <button
+                  type="button"
+                  aria-label={`Quitar el paso ${i + 1}`}
+                  onClick={() => set({ steps: draft.steps.filter((_, k) => k !== i) })}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-soft"
+                >
+                  <CloseIcon size={16} />
+                </button>
               </li>
             ))}
+            <li className={draft.steps.length ? 'border-t border-rule' : ''}>
+              <button
+                type="button"
+                onClick={() => {
+                  set({ steps: [...draft.steps, ''] })
+                  focusLast.current = true
+                }}
+                className="flex min-h-11 items-center gap-2 py-1.5 text-[14px] font-bold text-ok"
+              >
+                <PlusIcon size={16} />
+                Añadir paso
+              </button>
+            </li>
           </ol>
+          <p className="mx-5 mt-1.5 mb-0 font-hand text-[18px] leading-tight font-bold text-pencil">toca un paso para corregirlo</p>
         </div>
 
         <footer className="flex shrink-0 flex-col gap-2 border-t border-rule paper px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
