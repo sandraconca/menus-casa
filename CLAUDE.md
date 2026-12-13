@@ -96,6 +96,18 @@ public/                       iconos PWA
   necesita su `grant` (0003_grants.sql deja default privileges, pero compruébalo si aparece "42501").
 - Antes de cada tarea grande, propone un plan breve y espera confirmación.
 
+## Skills del proyecto (`.claude/skills/`)
+Copias sin modificar de vercel-labs/agent-skills (MIT, ver `LICENSE.md` de cada carpeta). Solo texto, sin scripts.
+- `vercel-react-best-practices`: al escribir o revisar componentes React. Está pensada para Next.js; aquí
+  **no aplican** las reglas `server-*`, `async-suspense-boundaries` (streaming SSR), `rendering-hydration-*`,
+  `bundle-dynamic-imports` con `next/dynamic` (usar `React.lazy` + `import()`) ni `client-swr-dedup`
+  (no añadir SWR sin preguntar). Sí aplican `async-parallel`, `bundle-*` (resto), `rerender-*`, `rendering-*`
+  (resto), `js-*` y `advanced-*`. Las funciones de `api/` (Vercel Functions) pueden usar `async-api-routes`.
+- `web-design-guidelines`: para revisar accesibilidad y UX de pantallas. Manda sobre ella lo de este
+  documento y `docs/diseno-cuaderno.md`: textos en español de España (no «Title Case» ni reglas de estilo
+  en inglés), colores y fuentes solo desde tokens, mobile-first a 390 px. La sección `Hydration Safety`
+  no aplica (no hay SSR).
+
 ## Comandos
 - `npm run dev` — servidor local
 - `npm run test` — tests (Vitest)
