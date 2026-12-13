@@ -389,6 +389,9 @@ export function matchIngredient(name: string, known: KnownIngredient[]): string 
   return null
 }
 
+/** Pasos tal cual los deja la revisión: cada uno en una línea, sin los que se han quedado vacíos. */
+export const cleanSteps = (steps: string[]): string[] => steps.map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean)
+
 /** Datos para save_ai_dish (migración 0019): plato, pasos e ingredientes con id si ya existen. */
 export function ideaToSave(idea: Idea, known: KnownIngredient[]) {
   return {
@@ -407,7 +410,7 @@ export function ideaToSave(idea: Idea, known: KnownIngredient[]) {
         .filter(Boolean)
         .join(' · ') || null,
     },
-    steps: idea.steps.join('\n'),
+    steps: cleanSteps(idea.steps).join('\n'),
     ingredients: idea.ingredients.map((i) => ({
       ingredient_id: matchIngredient(i.name, known),
       name: cleanName(i.name),

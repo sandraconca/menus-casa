@@ -180,6 +180,12 @@ describe('guardar una idea', () => {
     expect(matchIngredient('Zumaque', known)).toBeNull()
   })
 
+  it('guarda los pasos corregidos: sin vacíos y uno por línea', () => {
+    const [i] = parseIdeas(JSON.stringify({ ideas: [idea()] }), []).ideas
+    const save = ideaToSave({ ...i, steps: ['  Asa los garbanzos\ncon comino. ', '', '   ', 'Monta el bowl.'] }, known)
+    expect(save.steps).toBe('Asa los garbanzos con comino.\nMonta el bowl.')
+  })
+
   it('prepara plato, pasos e ingredientes', () => {
     const [i] = parseIdeas(JSON.stringify({ ideas: [idea()] }), []).ideas
     const save = ideaToSave(i, known)

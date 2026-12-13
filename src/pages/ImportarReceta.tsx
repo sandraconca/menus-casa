@@ -118,7 +118,7 @@ export default function ImportarReceta() {
         <IdeasHeader title="Receta importada" back={() => restart(false)} backLabel="Importar otra" />
         <main className="flex flex-1 flex-col gap-3 px-4 pt-4 pb-6">
           <IdeaCard idea={recipe} onOpen={() => setOpen(true)} />
-          <p className="m-0 px-1 font-hand text-[20px] leading-tight font-bold text-pencil">revísala antes de guardarla: la IA puede equivocarse con las cantidades</p>
+          <p className="m-0 px-1 font-hand text-[20px] leading-tight font-bold text-pencil">revísala antes de guardarla: la IA puede equivocarse con las cantidades o los pasos</p>
         </main>
         <Footer>
           <button type="button" onClick={() => setOpen(true)} className="h-[52px] rounded-full bg-tomato shadow-tomato text-[15px] font-extrabold text-white">
