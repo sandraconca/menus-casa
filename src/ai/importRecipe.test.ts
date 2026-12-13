@@ -157,6 +157,21 @@ describe('IA', () => {
     expect(() => parseImported('nada')).not.toThrow(NoRecipeError)
     expect(() => parseImported('nada')).toThrow()
   })
+  it('pide a la IA que marque los dulces como postre', () => {
+    const { system } = buildImportMessages({ origin: 'texto pegado', page: 'Galletas de avena' }, DEFAULT_PREFERENCES)
+    expect(system).toContain('"role"')
+    expect(system).toContain('galletas')
+  })
+  it('lee el tipo: «postre» si lo dice la IA; si no, o si no es válido, «plato»', () => {
+    expect(parseImported(JSON.stringify({ ideas: [{ ...recipe, role: 'postre' }] })).role).toBe('postre')
+    expect(parseImported(JSON.stringify({ ideas: [recipe] })).role).toBe('plato')
+    expect(parseImported(JSON.stringify({ ideas: [{ ...recipe, role: 'acompanamiento' }] })).role).toBe('plato')
+  })
+  it('guarda el tipo elegido en «Revisar y guardar»', () => {
+    const idea = parseImported(JSON.stringify({ ideas: [recipe] }))
+    expect(ideaToSave(idea, []).dish.role).toBe('plato')
+    expect(ideaToSave({ ...idea, role: 'postre' }, []).dish.role).toBe('postre')
+  })
   it('guarda el origen en las notas del plato', () => {
     const idea = { ...parseImported(JSON.stringify({ ideas: [recipe] })), source: cleanSourceUrl(new URL('https://www.tiktok.com/@diegodoal/video/1?is_from_webapp=1')) }
     expect(ideaToSave(idea, []).dish.notes).toBe('Unos 35 min. · Receta de https://tiktok.com/@diegodoal/video/1')

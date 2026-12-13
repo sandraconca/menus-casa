@@ -49,6 +49,7 @@ export const WASH: Record<Category, string> = {
   verdura: 'var(--color-wash-verdura)',
   queso: 'var(--color-wash-queso)',
   otro: 'var(--color-wash-otro)',
+  postre: 'var(--color-wash-postre)',
 }
 
 const STORE = 'gordi.ideas.v1'
@@ -596,6 +597,7 @@ const TAG = {
 }
 
 export function ideaTags(idea: Idea): { label: string; cls: string }[] {
+  if (idea.role === 'postre') return [{ label: 'Postre', cls: 'bg-wash-postre text-tag-postre-ink' }, { label: minutesLabel(idea), cls: TAG.time }]
   const tags = [
     { label: idea.slot_fit === 'ambas' ? 'Comida o cena' : idea.slot_fit === 'comida' ? 'Comida' : 'Cena', cls: TAG.slot },
     { label: minutesLabel(idea), cls: TAG.time },

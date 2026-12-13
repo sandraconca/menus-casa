@@ -245,10 +245,11 @@ export function buildImportMessages(source: ImportSource, prefs: AiPreferences) 
     'Usa ingredientes como se llaman en un supermercado español, sin marcas.',
     'Si el contenido no tiene ninguna receta (ni ingredientes ni pasos reconocibles), responde {"ideas": []}. Un título o el nombre de un plato sin ingredientes no es una receta: no la inventes.',
     'Responde SOLO con un objeto json con la clave "ideas" y UNA sola receta, con este formato exacto:',
-    JSON.stringify({ ideas: [IDEA_EXAMPLE] }),
+    JSON.stringify({ ideas: [{ ...IDEA_EXAMPLE, role: "plato" }] }),
     ...FIELD_RULES,
     '- Para esta receta, "why" es una frase corta (máximo 14 palabras) que resuma el plato o diga qué has tenido que completar.',
     '- steps: los pasos de la receta, de 3 a 10, cortos y en imperativo.',
+    '- role: "postre" si es un dulce o un postre (galletas, bizcochos, tartas, flanes, helados, magdalenas, brownies, natillas…); si no, "plato". Un postre no entra en el menú semanal: rellena igualmente los demás campos (protein "ninguna" o la que tenga, carb "ninguno" si no aplica).',
   ].join('\n')
 
   const lines = [`Origen: ${source.origin}.`]

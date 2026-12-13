@@ -136,7 +136,7 @@ export function validateDishCsv(text: string): CsvResult {
     if (!effort) msgs.push(`esfuerzo no válido: «${esfuerzo}» (rapido, normal o elaborado)`)
     if (!ingrediente) msgs.push('falta el ingrediente principal')
     if (pref === null) msgs.push(`preferencia no válida: «${preferencia}» (1, 2 o 3)`)
-    if (!role) msgs.push(`tipo no válido: «${tipo}» (plato o acompanamiento)`)
+    if (!role) msgs.push(`tipo no válido: «${tipo}» (plato, acompanamiento o postre)`)
 
     if (name) {
       const prev = seen.get(normalizeName(name))

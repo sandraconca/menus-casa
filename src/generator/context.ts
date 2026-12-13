@@ -68,7 +68,8 @@ export function buildContext(input: Omit<WeekInput, 'slots'>): Ctx {
   }
   return {
     dishes,
-    active: input.dishes.filter((d) => d.active && d.role !== 'acompanamiento'),
+    // Los postres (0020) solo están en el recetario: nunca entran en el menú.
+    active: input.dishes.filter((d) => d.active && d.role === 'plato'),
     sides: input.dishes.filter((d) => d.active && d.role === 'acompanamiento'),
     softRules: active.filter((r) => r.kind === 'blanda'),
     noRepeatDays: noRepeat ? num(noRepeat.params.days, 10) : null,

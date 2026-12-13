@@ -44,7 +44,7 @@ export function summarize(weeks: WeekRecord[], dishes: Dish[]): Summary {
       const dish = byId.get(s.dishId!)
       if (!dish) continue
       homeMeals++
-      const cat = dishCategory(dish.protein, dish.veg_level)
+      const cat = dishCategory(dish.protein, dish.veg_level, dish.role)
       perCategory.set(cat, (perCategory.get(cat) ?? 0) + 1)
       times.set(dish.id, (times.get(dish.id) ?? 0) + 1)
     }
@@ -62,13 +62,13 @@ export function summarize(weeks: WeekRecord[], dishes: Dish[]): Summary {
 }
 
 /**
- * Platos activos (no acompañamientos) que no salen en `weeks` ni en `upcoming` (la semana en curso y las
+ * Platos activos (ni acompañamientos ni postres) que no salen en `weeks` ni en `upcoming` (la semana en curso y las
  * siguientes): candidatos a «Proponer».
  */
 export function forgottenDishes(dishes: Dish[], weeks: WeekRecord[], upcoming: WeekRecord[]): Dish[] {
   const seen = new Set([...weeks, ...upcoming].flatMap((w) => eaten(w.slots).map((s) => s.dishId)))
   return dishes
-    .filter((d) => d.active && d.role !== 'acompanamiento' && !seen.has(d.id))
+    .filter((d) => d.active && d.role === 'plato' && !seen.has(d.id))
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
 }
 
@@ -86,7 +86,7 @@ export function weekGrid(week: WeekRecord, dishes: Dish[]): [Cell[], Cell[]] {
     const s = week.slots.find((x) => x.date === date && x.meal === meal)
     if (s?.status === 'fuera') return { kind: 'fuera' }
     const dish = s?.status === 'planificado' && s.dishId ? byId.get(s.dishId) : undefined
-    return dish ? { kind: 'plato', category: dishCategory(dish.protein, dish.veg_level), name: dish.name } : { kind: 'libre' }
+    return dish ? { kind: 'plato', category: dishCategory(dish.protein, dish.veg_level, dish.role), name: dish.name } : { kind: 'libre' }
   }
   const days = Array.from({ length: 7 }, (_, i) => addDays(week.weekStart, i))
   return [days.map((d) => cell(d, 'comida')), days.map((d) => cell(d, 'cena'))]

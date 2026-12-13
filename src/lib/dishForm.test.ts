@@ -56,6 +56,17 @@ describe('formulario de plato', () => {
     expect(dishFromForm(formFromDish(base))).toEqual({ ok: true, dish: base })
   })
 
+  it('un postre solo necesita el nombre (el resto no se usa en el menú)', () => {
+    const r = dishFromForm({ ...emptyForm(), name: ' Bizcocho  de yogur ', role: 'postre' })
+    expect(r).toMatchObject({ ok: true, dish: { name: 'Bizcocho de yogur', role: 'postre', protein: 'ninguna', carb: 'ninguno', main_ingredient: 'postre' } })
+    expect(dishFromForm({ ...emptyForm(), role: 'postre' })).toEqual({ ok: false, errors: ['Falta el nombre.'] })
+  })
+
+  it('ida y vuelta de un postre', () => {
+    const flan = { ...base, name: 'Flan', protein: 'huevo' as const, main_ingredient: 'huevo', role: 'postre' as const }
+    expect(dishFromForm(formFromDish(flan))).toEqual({ ok: true, dish: flan })
+  })
+
   it('exige nombre, proteína, hidrato e ingrediente', () => {
     const r = dishFromForm(emptyForm())
     expect(r.ok).toBe(false)

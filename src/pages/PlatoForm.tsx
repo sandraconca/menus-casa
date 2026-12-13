@@ -67,7 +67,6 @@ export default function PlatoForm() {
         if (!dish) return setErrors(['Este plato no existe.'])
         setOriginal(dish)
         setForm(formFromDish(dish))
-        if (dish.role === 'acompanamiento') setMore(true)
       },
       (e: Error) => {
         setLoading(false)
@@ -76,6 +75,7 @@ export default function PlatoForm() {
     )
   }, [id])
 
+  const dessert = form.role === 'postre'
   const set = (patch: Partial<DishForm>) => setForm((f) => ({ ...f, ...patch }))
 
   async function save(e: FormEvent) {
@@ -121,7 +121,7 @@ export default function PlatoForm() {
         >
           <CloseIcon size={20} />
         </Link>
-        <h1 className="m-0 font-display text-[30px] leading-[1.15] font-semibold text-tomato">{id ? 'Clasificación' : 'Nuevo plato'}</h1>
+        <h1 className="m-0 font-display text-[30px] leading-[1.15] font-semibold text-tomato">{id ? 'Clasificación' : dessert ? 'Nuevo postre' : 'Nuevo plato'}</h1>
       </header>
 
       {loading ? null : (
@@ -136,71 +136,82 @@ export default function PlatoForm() {
             />
           </Field>
 
-          <Field label="¿Cuándo?">
-            <Segmented options={SLOT_OPTIONS} value={form.slot_fit} onChange={(slot_fit) => set({ slot_fit })} />
-          </Field>
-
-          <Field label="Proteína principal">
-            <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((c) => (
-                <Chip
-                  key={c}
-                  on={form.category === c}
-                  icon={c}
-                  onClick={() => setForm(selectCategory(form, c))}
-                >
-                  {CATEGORY_LABEL[c]}
-                </Chip>
-              ))}
-            </div>
-            {form.category === 'pescado' && (
-              <Segmented options={FISH_OPTIONS} value={form.protein} onChange={(protein) => set({ protein })} />
-            )}
-            {form.category === 'otro' && (
-              <Segmented options={OTHER_OPTIONS} value={form.protein} onChange={(protein) => set({ protein })} />
-            )}
-          </Field>
-
-          <Field label="Hidrato">
-            <div className="flex flex-wrap gap-2">
-              {CARBS.map((c) => (
-                <Chip
-                  key={c}
-                  on={form.carb === c}
-                  onClick={() => set({ carb: c })}
-                >
-                  {CARB_LABEL[c]}
-                </Chip>
-              ))}
-            </div>
-          </Field>
-
-          <Field label="Verdura">
-            <Segmented
-              options={VEG_OPTIONS}
-              value={form.veg_level}
-              onChange={(v) => setForm(selectVegLevel(form, v))}
-            />
-          </Field>
-
-          <Field label="¿Cuánto llena?">
-            <Segmented options={HEAVINESS_OPTIONS} value={form.heaviness} onChange={(heaviness) => set({ heaviness })} />
-          </Field>
-
           <Field
-            label="Ingrediente principal"
-            htmlFor="ingrediente"
-            info="Cada ingrediente sale como mucho una vez por semana (pollo y atún, sin límite)."
+            label="Tipo"
+            info="Un acompañamiento no ocupa una comida solo: se añade a un plato desde «Elegir plato». Un postre solo se guarda en el recetario: nunca entra en el menú."
           >
-            <input
-              id="ingrediente"
-              value={form.main_ingredient}
-              onChange={(e) => set({ main_ingredient: e.target.value })}
-              autoComplete="off"
-              autoCapitalize="none"
-              className={inputClass}
-            />
+            <Segmented options={ROLE_OPTIONS} value={form.role} onChange={(role) => set({ role })} />
           </Field>
+
+          {!dessert && (
+            <>
+              <Field label="¿Cuándo?">
+                <Segmented options={SLOT_OPTIONS} value={form.slot_fit} onChange={(slot_fit) => set({ slot_fit })} />
+              </Field>
+
+              <Field label="Proteína principal">
+                <div className="flex flex-wrap gap-2">
+                  {CATEGORIES.filter((c) => c !== 'postre').map((c) => (
+                    <Chip
+                      key={c}
+                      on={form.category === c}
+                      icon={c}
+                      onClick={() => setForm(selectCategory(form, c))}
+                    >
+                      {CATEGORY_LABEL[c]}
+                    </Chip>
+                  ))}
+                </div>
+                {form.category === 'pescado' && (
+                  <Segmented options={FISH_OPTIONS} value={form.protein} onChange={(protein) => set({ protein })} />
+                )}
+                {form.category === 'otro' && (
+                  <Segmented options={OTHER_OPTIONS} value={form.protein} onChange={(protein) => set({ protein })} />
+                )}
+              </Field>
+
+              <Field label="Hidrato">
+                <div className="flex flex-wrap gap-2">
+                  {CARBS.map((c) => (
+                    <Chip
+                      key={c}
+                      on={form.carb === c}
+                      onClick={() => set({ carb: c })}
+                    >
+                      {CARB_LABEL[c]}
+                    </Chip>
+                  ))}
+                </div>
+              </Field>
+
+              <Field label="Verdura">
+                <Segmented
+                  options={VEG_OPTIONS}
+                  value={form.veg_level}
+                  onChange={(v) => setForm(selectVegLevel(form, v))}
+                />
+              </Field>
+
+              <Field label="¿Cuánto llena?">
+                <Segmented options={HEAVINESS_OPTIONS} value={form.heaviness} onChange={(heaviness) => set({ heaviness })} />
+              </Field>
+
+              <Field
+                label="Ingrediente principal"
+                htmlFor="ingrediente"
+                info="Cada ingrediente sale como mucho una vez por semana (pollo y atún, sin límite)."
+              >
+                <input
+                  id="ingrediente"
+                  value={form.main_ingredient}
+                  onChange={(e) => set({ main_ingredient: e.target.value })}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  className={inputClass}
+                />
+              </Field>
+            </>
+          )}
 
           <button
             type="button"
@@ -214,9 +225,6 @@ export default function PlatoForm() {
 
           {more && (
             <>
-              <Field label="Tipo" info="Un acompañamiento no ocupa una comida solo: se añade a un plato desde «Elegir plato».">
-                <Segmented options={ROLE_OPTIONS} value={form.role} onChange={(role) => set({ role })} />
-              </Field>
               <Field label="Esfuerzo">
                 <Segmented options={EFFORT_OPTIONS} value={form.effort} onChange={(effort) => set({ effort })} />
               </Field>
@@ -260,7 +268,7 @@ export default function PlatoForm() {
 
           <div className="mt-auto flex flex-col gap-2">
             <button type="submit" disabled={busy} className={`${primaryButtonClass} min-h-12 text-[15px] disabled:opacity-60`}>
-              {busy ? 'Guardando…' : 'Guardar plato'}
+              {busy ? 'Guardando…' : dessert ? 'Guardar postre' : 'Guardar plato'}
             </button>
             {original && (
               <button
@@ -271,7 +279,7 @@ export default function PlatoForm() {
                   original.active ? 'text-tomato' : 'text-ink'
                 }`}
               >
-                {original.active ? 'Desactivar plato' : 'Reactivar plato'}
+                {original.active ? 'Desactivar' : 'Reactivar'} {dessert ? 'postre' : 'plato'}
               </button>
             )}
           </div>

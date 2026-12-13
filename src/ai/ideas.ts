@@ -11,6 +11,7 @@ import {
   searchKey,
   type Carb,
   type Category,
+  type DishRole,
   type Effort,
   type Heaviness,
   type Preference,
@@ -257,9 +258,14 @@ export type Idea = {
   preference: Preference
   ingredients: IdeaIngredient[]
   steps: string[]
+  /** «postre» solo en recetas importadas (galletas, bizcochos…): se guarda en el recetario, fuera del menú. */
+  role: IdeaRole
   /** Solo en recetas importadas: de dónde viene («tiktok.com/@x/video/1»); va a las notas del plato. */
   source?: string | null
 }
+
+export const IDEA_ROLES = ['plato', 'postre'] as const
+export type IdeaRole = (typeof IDEA_ROLES)[number]
 
 export class BadIdeasError extends Error {}
 
@@ -330,6 +336,7 @@ function parseIdea(raw: unknown): Idea | null {
     main_ingredient,
     tags: [...new Set(list(r.tags, 6, 20).map((t) => t.toLowerCase()))].slice(0, 3),
     preference: 1,
+    role: oneOf(r.role, IDEA_ROLES) ?? 'plato',
     ingredients: ingredients.slice(0, 20),
     steps,
   }
@@ -406,6 +413,7 @@ export function ideaToSave(idea: Idea, known: KnownIngredient[]) {
       main_ingredient: idea.main_ingredient,
       tags: idea.tags,
       preference: idea.preference,
+      role: idea.role,
       notes: [idea.minutes !== null ? `Unos ${idea.minutes} min.` : '', idea.source ? `Receta de ${idea.source}` : '']
         .filter(Boolean)
         .join(' · ') || null,
@@ -423,7 +431,8 @@ export function ideaToSave(idea: Idea, known: KnownIngredient[]) {
 }
 
 /** Categoría de color de una idea (iconos y etiquetas). */
-export const ideaCategory = (idea: Pick<Idea, 'protein' | 'veg_level'>): Category => dishCategory(idea.protein, idea.veg_level)
+export const ideaCategory = (idea: Pick<Idea, 'protein' | 'veg_level'> & { role?: DishRole }): Category =>
+  dishCategory(idea.protein, idea.veg_level, idea.role)
 
 /** Cuánto tarda, para las etiquetas de la propuesta. */
 export const minutesLabel = (idea: Pick<Idea, 'minutes' | 'effort'>) =>

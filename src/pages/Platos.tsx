@@ -45,8 +45,8 @@ export default function Platos() {
     return active.filter(
       (d) =>
         (!q || searchKey(d.name).includes(q)) &&
-        (!slot || d.slot_fit === slot || d.slot_fit === 'ambas') &&
-        (!category || dishCategory(d.protein, d.veg_level) === category) &&
+        (!slot || (d.role !== 'postre' && (d.slot_fit === slot || d.slot_fit === 'ambas'))) &&
+        (!category || dishCategory(d.protein, d.veg_level, d.role) === category) &&
         (!pending || d.ingredients_status === 'pendiente') &&
         (!fromAi || Boolean(d.ai_created_at)),
     )
@@ -54,10 +54,13 @@ export default function Platos() {
   const pendingCount = active.filter((d) => d.ingredients_status === 'pendiente').length
   const aiCount = active.filter((d) => d.ai_created_at).length
 
+  // Los postres se cuentan aparte: no son ni comidas ni cenas.
+  const meals = active.filter((d) => d.role !== 'postre')
+  const desserts = active.length - meals.length
   const counts = {
-    comida: active.filter((d) => d.slot_fit === 'comida').length,
-    cena: active.filter((d) => d.slot_fit === 'cena').length,
-    ambas: active.filter((d) => d.slot_fit === 'ambas').length,
+    comida: meals.filter((d) => d.slot_fit === 'comida').length,
+    cena: meals.filter((d) => d.slot_fit === 'cena').length,
+    ambas: meals.filter((d) => d.slot_fit === 'ambas').length,
   }
   const filtered = Boolean(query || slot || category || pending || fromAi)
 
@@ -67,7 +70,9 @@ export default function Platos() {
         title="Platos"
         kicker={
           dishes
-            ? `${active.length} platos: ${counts.comida} comidas y ${counts.cena} cenas${counts.ambas > 0 ? ` (+${counts.ambas})` : ''}`
+            ? `${meals.length} platos: ${counts.comida} comidas y ${counts.cena} cenas${counts.ambas > 0 ? ` (+${counts.ambas})` : ''}${
+                desserts > 0 ? ` · ${desserts} ${desserts === 1 ? 'postre' : 'postres'}` : ''
+              }`
             : undefined
         }
         right={
@@ -126,6 +131,9 @@ export default function Platos() {
             {s === 'comida' ? 'Comidas' : 'Cenas'}
           </FilterChip>
         ))}
+        <FilterChip on={category === 'postre'} onClick={() => setCategory(category === 'postre' ? null : 'postre')} icon="postre">
+          Postres
+        </FilterChip>
         {aiCount > 0 && (
           <FilterChip
             on={fromAi}
@@ -144,7 +152,7 @@ export default function Platos() {
             <span className="font-hand text-[18px] leading-none font-bold text-pending">{pendingCount}</span>
           </FilterChip>
         )}
-        {CATEGORIES.map((c) => (
+        {CATEGORIES.filter((c) => c !== 'postre').map((c) => (
           <FilterChip
             key={c}
             on={category === c}
@@ -223,11 +231,11 @@ function DishList({ dishes, muted = false }: { dishes: Dish[]; muted?: boolean }
       {dishes.map((d) => (
         <li key={d.id} className="border-t-[1.5px] border-dashed border-rule first:border-t-0">
           <Link to={`/platos/${d.id}`} className="flex min-h-[62px] items-center gap-2.5 py-2 pr-3.5 pl-2.5">
-            <Icon name={dishCategory(d.protein, d.veg_level)} size={40} />
+            <Icon name={dishCategory(d.protein, d.veg_level, d.role)} size={40} />
             <div className="flex min-w-0 flex-1 flex-col gap-px">
               <span className="text-[15px] leading-[1.25] font-extrabold">{d.name}</span>
               <span className="flex flex-wrap items-baseline gap-x-2 text-[12.5px] font-bold text-ink-soft">
-                {SLOT_FIT_LABEL[d.slot_fit]} · {CARB_LABEL[d.carb]}
+                {d.role === 'postre' ? ROLE_LABEL.postre : `${SLOT_FIT_LABEL[d.slot_fit]} · ${CARB_LABEL[d.carb]}`}
                 {d.role === 'acompanamiento' && ` · ${ROLE_LABEL.acompanamiento}`}
                 {isNewFromAi(d) && <span className="font-hand text-[16px] font-bold text-tomato">nuevo</span>}
                 {d.ingredients_status === 'pendiente' && (

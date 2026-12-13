@@ -47,12 +47,12 @@ export default function ChooseDishSheet({
   const fits = (d: Dish) => d.active && (d.slot_fit === slot.meal || d.slot_fit === 'ambas')
   const sides = dishes.filter((d) => d.role === 'acompanamiento' && fits(d))
 
-  // Buscador: todos los platos activos que encajan en la toma (los acompañamientos no van solos).
+  // Buscador: todos los platos activos que encajan en la toma (los acompañamientos no van solos; los postres no entran en el menú).
   const matches = useMemo(() => {
     const q = searchKey(query)
     if (!q) return []
     return dishes.filter(
-      (d) => fits(d) && d.role !== 'acompanamiento' && searchKey(d.name).includes(q),
+      (d) => fits(d) && d.role === 'plato' && searchKey(d.name).includes(q),
     )
   }, [dishes, query, slot.meal])
 
@@ -94,7 +94,7 @@ export default function ChooseDishSheet({
 
         <div className="mt-3 flex items-center gap-2.5 rounded-note bg-note py-2.5 pr-3.5 pl-2.5 shadow-note">
           {current ? (
-            <Icon name={dishCategory(current.protein, current.veg_level)} size={42} />
+            <Icon name={dishCategory(current.protein, current.veg_level, current.role)} size={42} />
           ) : (
             <span className="h-[42px] w-1" aria-hidden="true" />
           )}
@@ -236,7 +236,7 @@ function Option({ children, dish, onClick }: { children: ReactNode; dish: Dish; 
       onClick={onClick}
       className="flex min-h-16 w-full items-center gap-2.5 border-t-[1.5px] border-dashed border-rule py-2 pr-3.5 pl-2.5 text-left first:border-t-0 active:bg-rail"
     >
-      <Icon name={dishCategory(dish.protein, dish.veg_level)} size={40} />
+      <Icon name={dishCategory(dish.protein, dish.veg_level, dish.role)} size={40} />
       <span className="flex min-w-0 flex-1 flex-col gap-px text-[15px] leading-[1.25] font-extrabold">{children}</span>
     </button>
   )

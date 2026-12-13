@@ -226,7 +226,7 @@ el importador acepta también `,`). Cabecera en español:
 - cuando → slot_fit · hidrato → carb · proteina → protein · verdura → veg_level · contundencia → heaviness
 - esfuerzo → effort · ingrediente_principal → main_ingredient · etiquetas separadas por `|` → tags
 - preferencia vacía = 1. Valores sin tilde, en minúsculas, tal cual en los catálogos.
-- Columna opcional `tipo`: plato (por defecto) o acompanamiento. Si el archivo no la trae, los platos que ya
+- Columna opcional `tipo`: plato (por defecto), acompanamiento o postre. Si el archivo no la trae, los platos que ya
   existen conservan su tipo.
 - El importador valida cada fila y muestra los errores con su número de fila; no importa nada si hay errores
   (o permite importar solo las filas válidas, preguntando). Platos con nombre ya existente: se actualizan.
@@ -264,6 +264,10 @@ Mockup: (documento privado)
   solo; se añade a un plato (`menu_slots.side_dish_id`). Su verdura y contundencia cuentan en las reglas del
   día. El generador puede añadir un acompañamiento de verdura si un día queda sin verdura y no rompe
   heaviness_pair. Primer acompañamiento: Verduritas en tempura.
+- **Postres** (0020): `dishes.role` = 'postre'. Solo recetario: el generador, «Elegir plato», «Proponer»,
+  los olvidados del Historial y las Ideas con IA los ignoran. En Platos tienen su filtro y su categoría de
+  color («Postre», sea cual sea la proteína). Al importar una receta, la IA devuelve `role` («postre» para
+  dulces) y se puede cambiar en «Revisar y guardar»; `save_ai_dish` solo acepta plato o postre.
 - **Ingrediente principal máximo 1 vez por semana** (regla dura `max_main_per_week`, sustituye a
   `no_consecutive_main`): params {"default": 1, "limits": {"pollo": null, "atún": null, "carne picada": 2,
   "huevo": 2}} (null = sin límite). Garbanzo, salmón y gambón: 1 (el valor por defecto). Albóndigas tienen

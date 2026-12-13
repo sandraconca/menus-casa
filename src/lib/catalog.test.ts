@@ -23,6 +23,12 @@ describe('dishCategory', () => {
     expect(dishCategory('ninguna', 1)).toBe('otro')
     expect(dishCategory('vegetal', 2)).toBe('otro')
   })
+
+  it('un postre es Postre, sea cual sea su proteína', () => {
+    expect(dishCategory('huevo', 0, 'postre')).toBe('postre')
+    expect(dishCategory('huevo', 0, 'plato')).toBe('huevo')
+    expect(dishCategory('ninguna', 2, 'acompanamiento')).toBe('verdura')
+  })
 })
 
 describe('nombres', () => {

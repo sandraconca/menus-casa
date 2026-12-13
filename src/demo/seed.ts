@@ -8,7 +8,7 @@ import { DEFAULT_RULES, generateWeek, type HistoryEntry, type Rule, type Slot } 
 import type { Dish } from '../lib/catalog'
 import { validateDishCsv } from '../lib/csv'
 import { textKey } from '../lib/purchaseList'
-import { validateRecipeCsv, type Section } from '../lib/recipes'
+import { ingredientKey, validateRecipeCsv, type Section } from '../lib/recipes'
 import { addDays, isoDate, mondayOf, newWeekSlots, type DefaultSlot } from '../lib/week'
 import { referenceUnit, searchText } from '../mercadona/adapter'
 import { DEMO_HOUSEHOLD as H, DEMO_USER } from './flag'
@@ -149,6 +149,31 @@ export function seedDemo(now: Date): Tables {
   }
   const withRecipe = new Set(dishIngredients.map((l) => l.dish_id))
   for (const d of dishes) if (withRecipe.has(d.id)) d.ingredients_status = 'revisado'
+
+  // Un postre de ejemplo: está en el recetario, pero el generador no lo usa.
+  const cookies: Dish = {
+    id: uuid(), name: 'Galletas de avena y chocolate', slot_fit: 'ambas', carb: 'ninguno', protein: 'ninguna',
+    veg_level: 0, heaviness: 2, effort: 'normal', main_ingredient: 'avena', tags: ['horno'], preference: 2,
+    notes: 'Unos 30 min.', role: 'postre', active: true, ingredients_status: 'revisado', servings_base: 2,
+    recipe_steps: 'Precalienta el horno a 180 °C.\nMezcla el plátano chafado con la avena y el huevo.\nAñade el chocolate troceado.\nHaz bolitas, aplánalas y hornea 12 minutos.',
+    ai_created_at: null,
+  }
+  dishes.push(cookies)
+  const cookieIngredients: [string, Section, number, string][] = [
+    ['Copos de avena', 'Despensa', 120, 'g'],
+    ['Plátano', 'Fruta y verdura', 2, 'ud'],
+    ['Huevo', 'Refrigerados', 1, 'ud'],
+    ['Chocolate negro', 'Despensa', 50, 'g'],
+  ]
+  for (const [name, section, quantity, unit] of cookieIngredients) {
+    const key = ingredientKey(name)
+    let ing = ingredients.get(key)
+    if (!ing) {
+      ing = { id: uuid(), household_id: H, name, name_norm: key, section, is_basic: false, aliases: [] }
+      ingredients.set(key, ing)
+    }
+    dishIngredients.push({ id: uuid(), household_id: H, dish_id: cookies.id, ingredient_id: ing.id, quantity, unit, note: null })
+  }
 
   const rules: (Rule & { id: string })[] = DEFAULT_RULES.map((r) => ({ ...r, id: uuid() }))
   // El sábado por la noche se cena fuera: así se ve la plantilla de la semana.

@@ -134,7 +134,7 @@ export default function Historial() {
                   <h2 className="m-0 font-display text-[18px] font-semibold">Lo que más repetís</h2>
                   {view.summary.top.map((t) => (
                     <div key={t.dish.id} className="flex min-h-12 items-center gap-2.5 border-t-[1.5px] border-dashed border-rule first-of-type:border-t-0">
-                      <Icon name={dishCategory(t.dish.protein, t.dish.veg_level)} size={34} />
+                      <Icon name={dishCategory(t.dish.protein, t.dish.veg_level, t.dish.role)} size={34} />
                       <span className="flex-1 text-[15px] leading-tight font-extrabold">{t.dish.name}</span>
                       <span className="font-hand text-[20px] font-bold whitespace-nowrap text-pencil">{t.times}</span>
                     </div>
@@ -147,7 +147,7 @@ export default function Historial() {
                   <h2 className="m-0 font-display text-[18px] font-semibold">{forgottenTitle(view.recent.length)}</h2>
                   {(allForgotten ? view.forgotten : view.forgotten.slice(0, FORGOTTEN_SHOWN)).map((d) => (
                     <div key={d.id} className="flex min-h-[54px] items-center gap-2.5 border-t-[1.5px] border-dashed border-rule first-of-type:border-t-0">
-                      <Icon name={dishCategory(d.protein, d.veg_level)} size={34} />
+                      <Icon name={dishCategory(d.protein, d.veg_level, d.role)} size={34} />
                       <span className="flex-1 text-[15px] leading-tight font-extrabold">{d.name}</span>
                       <button
                         onClick={() => setProposing(d)}

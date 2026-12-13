@@ -206,7 +206,7 @@ export default function Ajustes() {
           {mainRule && (
             <IngredientLimits
               rule={mainRule}
-              mains={data.dishes.filter((d) => d.role !== 'acompanamiento').map((d) => d.main_ingredient)}
+              mains={data.dishes.filter((d) => d.role === 'plato').map((d) => d.main_ingredient)}
               onChange={(limits) => patchRule(mainRule, { params: writeLimits(mainRule.params, limits) })}
             />
           )}

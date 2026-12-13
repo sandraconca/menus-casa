@@ -253,6 +253,7 @@ function buildMessages(req, dishes, prefs) {
 		user: lines.join("\n")
 	};
 }
+var IDEA_ROLES = ["plato", "postre"];
 var BadIdeasError = class extends Error {};
 var int = (v, min, max) => {
 	const n = typeof v === "string" ? Number(v) : v;
@@ -326,6 +327,7 @@ function parseIdea(raw) {
 		main_ingredient,
 		tags: [...new Set(list(r.tags, 6, 20).map((t) => t.toLowerCase()))].slice(0, 3),
 		preference: 1,
+		role: oneOf(r.role, IDEA_ROLES) ?? "plato",
 		ingredients: ingredients.slice(0, 20),
 		steps
 	};

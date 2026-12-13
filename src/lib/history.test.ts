@@ -75,6 +75,8 @@ describe('summarize', () => {
     expect(names).not.toContain('Verduritas en tempura')
     expect(names).toContain('Poke de gambón')
     expect(names).toHaveLength(dishes.length - 1 - 4 - 1) // − acompañamiento − 4 del resumen − Cocido
+    const withDessert = [...dishes, { ...dishes[0], id: 'flan', name: 'Flan', role: 'postre' as const }]
+    expect(forgottenDishes(withDessert, [w1], [current]).map((d) => d.name)).not.toContain('Flan')
     expect(forgottenTitle(5)).toBe('Hace más de 5 semanas que no los coméis')
     expect(forgottenTitle(1)).toBe('No los comisteis la última semana')
   })

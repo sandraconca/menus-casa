@@ -89,6 +89,7 @@
   --color-wash-embutido: #f1cfe6;
   --color-wash-queso: #dcd9f5;
   --color-wash-otro: #e6e2db;
+  --color-wash-postre: #ffd3e6;
 
   /* Interruptor apagado (Ajustes) */
   --color-switch-off: #efe6d8;
@@ -104,6 +105,7 @@
   --color-dot-verdura: #8fd3b6;
   --color-dot-queso: #b9b3ec;
   --color-dot-otro: #c9c1b5;
+  --color-dot-postre: #f0a9c8;
   --color-dot-line: rgba(58, 42, 33, 0.3);
   --color-bar-track: #f5eee2;
 
@@ -117,6 +119,7 @@
   --color-tag-verdura-ink: #2c5c49;
   --color-tag-queso-ink: #4a3f7a;
   --color-tag-otro-ink: #5a4a3f;
+  --color-tag-postre-ink: #7a2e55;
 }
 
 html,

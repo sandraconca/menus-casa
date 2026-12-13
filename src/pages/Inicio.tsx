@@ -37,7 +37,7 @@ export default function Inicio() {
     const slot = week.slots.find((x) => x.date === today && x.meal === meal)
     const dish = slot?.dishId ? byId.get(slot.dishId) : undefined
     const side = slot?.sideDishId ? byId.get(slot.sideDishId) : undefined
-    const cat = dish ? dishCategory(dish.protein, dish.veg_level) : 'otro'
+    const cat = dish ? dishCategory(dish.protein, dish.veg_level, dish.role) : 'otro'
     const status = slot?.status === 'fuera' ? 'Comemos fuera' : slot?.status === 'libre' ? 'Libre' : null
     return {
       key: meal,

@@ -19,4 +19,6 @@ export const ICON_DRAWINGS = {
   verdura: '<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z"/><path d="M5 19l8.5-8.5"/><path d="M10 14h3"/><path d="M12.5 11.5V9"/></g>',
   queso: '<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 15L12 7.5l8.5 3.5"/><path d="M3.5 15l17-4v7.5h-17z"/><circle cx="14.6" cy="15.2" r="1.2"/><circle cx="8.6" cy="16.7" r="0.9"/></g>',
   otro: '<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 20.2h6"/><path d="M9.5 8.6c-.9-1.1.9-2.1 0-3.4"/><path d="M14.5 8.6c-.9-1.1.9-2.1 0-3.4"/></g>',
+  // «postre» no está en el mockup: magdalena con guinda, en el mismo trazo.
+  postre: '<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 13h10.8l-1.3 6.6a1.4 1.4 0 0 1-1.4 1.1H9.3a1.4 1.4 0 0 1-1.4-1.1z"/><path d="M10.2 13.6l.4 6.6"/><path d="M13.8 13.6l-.4 6.6"/><path d="M5.6 13a2.9 2.9 0 0 1 1.9-4.5A4.6 4.6 0 0 1 12 5.6a4.6 4.6 0 0 1 4.5 2.9A2.9 2.9 0 0 1 18.4 13z"/></g><circle cx="12" cy="4" r="1.4" fill="var(--color-tomato)"/>',
 } as const
