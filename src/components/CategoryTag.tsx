@@ -1,11 +1,11 @@
-import { CATEGORY_CLASS, CATEGORY_LABEL, dishCategory, type Protein } from '../lib/catalog'
+import { CATEGORY_CLASS, CATEGORY_LABEL, dishCategory, type DishRole, type Protein } from '../lib/catalog'
 import Icon from './Icon'
 
-type Props = { protein: Protein; vegLevel: number; small?: boolean }
+type Props = { protein: Protein; vegLevel: number; role?: DishRole; small?: boolean }
 
 // Etiqueta de color de la categoría de un plato, con su icono (20 px, sin mancha) en la tinta de la etiqueta.
-export default function CategoryTag({ protein, vegLevel, small = false }: Props) {
-  const cat = dishCategory(protein, vegLevel)
+export default function CategoryTag({ protein, vegLevel, role, small = false }: Props) {
+  const cat = dishCategory(protein, vegLevel, role)
   return (
     <span
       className={`inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full pl-1 text-[12.5px] font-bold ${

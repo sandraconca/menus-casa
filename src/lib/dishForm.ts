@@ -54,6 +54,7 @@ const CATEGORY_PROTEIN: Record<Category, Protein> = {
   queso: 'lacteo',
   verdura: 'ninguna',
   otro: 'ninguna',
+  postre: 'ninguna',
 }
 
 export function emptyForm(): DishForm {
@@ -126,6 +127,27 @@ export function dishFromForm(form: DishForm): FormResult {
   const name = cleanName(form.name)
   const main = cleanName(form.main_ingredient).toLowerCase()
   if (!name) errors.push('Falta el nombre.')
+  // Un postre no entra en el menú: no hace falta clasificarlo (se guardan valores neutros).
+  if (form.role === 'postre') {
+    if (!name) return { ok: false, errors }
+    return {
+      ok: true,
+      dish: {
+        name,
+        slot_fit: form.slot_fit,
+        carb: form.carb ?? 'ninguno',
+        protein: form.protein ?? 'ninguna',
+        veg_level: form.veg_level,
+        heaviness: form.heaviness,
+        effort: form.effort,
+        main_ingredient: main || 'postre',
+        tags: parseTags(form.tags),
+        preference: form.preference,
+        notes: form.notes.trim() || null,
+        role: 'postre',
+      },
+    }
+  }
   if (!form.protein) errors.push('Elige la proteína principal.')
   if (!form.carb) errors.push('Elige el hidrato.')
   if (!main) errors.push('Falta el ingrediente principal.')

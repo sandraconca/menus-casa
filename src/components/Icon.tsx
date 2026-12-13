@@ -6,14 +6,14 @@ import { ICON_DRAWINGS } from './iconDrawings'
 
 export const ICON_NAMES = [
   'inicio', 'semana', 'compra', 'equilibrio', 'platos', 'historial', 'nuevo', 'ajustes', 'sugerencia',
-  'pescado', 'carne', 'ave', 'embutido', 'huevo', 'legumbre', 'verdura', 'queso', 'otro',
+  'pescado', 'carne', 'ave', 'embutido', 'huevo', 'legumbre', 'verdura', 'queso', 'otro', 'postre',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
 // Orden del mockup: de él salen la semilla del ruido y el giro de cada mancha.
 const MOCKUP_ORDER = [
   'inicio', 'semana', 'equilibrio', 'platos', 'historial', 'ajustes', 'sugerencia', 'compra',
-  'pescado', 'carne', 'ave', 'huevo', 'legumbre', 'verdura', 'embutido', 'queso', 'otro', 'nuevo',
+  'pescado', 'carne', 'ave', 'huevo', 'legumbre', 'verdura', 'embutido', 'queso', 'otro', 'nuevo', 'postre',
 ]
 const BLOB = 'M12.5 4.2C17.6 3.8 21 7.6 20.4 12.6 19.8 17.4 16.2 20.6 11.6 20.2 6.8 19.8 3.6 16.4 4 11.8 4.4 7.4 7.8 4.6 12.5 4.2Z'
 

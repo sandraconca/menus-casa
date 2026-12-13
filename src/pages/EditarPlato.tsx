@@ -257,7 +257,7 @@ export default function EditarPlato() {
   const summary = dish
     ? [
         SLOT_FIT_LABEL[dish.slot_fit],
-        CATEGORY_LABEL[dishCategory(dish.protein, dish.veg_level)],
+        CATEGORY_LABEL[dishCategory(dish.protein, dish.veg_level, dish.role)],
         CARB_LABEL[dish.carb],
         `Llena ${HEAVINESS_LABEL[dish.heaviness].toLowerCase()}`,
       ].join(' · ')
@@ -299,7 +299,7 @@ export default function EditarPlato() {
             onClick={() => void toClassification()}
             className="flex min-h-16 items-center gap-2.5 rounded-note bg-note py-2 pr-3.5 pl-2.5 text-left shadow-note"
           >
-            <Icon name={dishCategory(dish.protein, dish.veg_level)} size={42} />
+            <Icon name={dishCategory(dish.protein, dish.veg_level, dish.role)} size={42} />
             <span className="flex flex-1 flex-col">
               <span className="text-[15px] font-extrabold">Clasificación</span>
               <span className="text-[12.5px] font-bold text-ink-soft">{summary}</span>

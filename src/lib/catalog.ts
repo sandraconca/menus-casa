@@ -7,7 +7,8 @@ export const PROTEINS = [
   'marisco', 'huevo', 'legumbre', 'lacteo', 'vegetal', 'ninguna',
 ] as const
 export const EFFORTS = ['rapido', 'normal', 'elaborado'] as const
-export const DISH_ROLES = ['plato', 'acompanamiento'] as const
+/** «postre» (0020): solo recetario; nunca entra en el menú. */
+export const DISH_ROLES = ['plato', 'acompanamiento', 'postre'] as const
 
 export type SlotFit = (typeof SLOT_FITS)[number]
 export type Carb = (typeof CARBS)[number]
@@ -59,14 +60,14 @@ export const CARB_LABEL: Record<Carb, string> = {
 }
 
 export const EFFORT_LABEL: Record<Effort, string> = { rapido: 'Rápido', normal: 'Normal', elaborado: 'Elaborado' }
-export const ROLE_LABEL: Record<DishRole, string> = { plato: 'Plato', acompanamiento: 'Acompañamiento' }
+export const ROLE_LABEL: Record<DishRole, string> = { plato: 'Plato', acompanamiento: 'Acompañamiento', postre: 'Postre' }
 export const VEG_LABEL: Record<VegLevel, string> = { 0: 'Nada', 1: 'Guarnición', 2: 'Protagonista' }
 export const HEAVINESS_LABEL: Record<Heaviness, string> = { 1: 'Ligero', 2: 'Medio', 3: 'Contundente' }
 export const PREFERENCE_LABEL: Record<Preference, string> = { 1: 'Normal', 2: 'Nos encanta', 3: 'Favorito' }
 
 // Categorías de color de la interfaz: agrupan las proteínas (sección 1 de la especificación).
 export const CATEGORIES = [
-  'pescado', 'carne', 'ave', 'embutido', 'huevo', 'legumbre', 'queso', 'verdura', 'otro',
+  'pescado', 'carne', 'ave', 'embutido', 'huevo', 'legumbre', 'queso', 'verdura', 'otro', 'postre',
 ] as const
 export type Category = (typeof CATEGORIES)[number]
 
@@ -80,6 +81,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   queso: 'Queso',
   verdura: 'Verdura',
   otro: 'Otro',
+  postre: 'Postre',
 }
 
 // Clases completas (Tailwind solo genera las que aparecen escritas literalmente).
@@ -93,10 +95,15 @@ export const CATEGORY_CLASS: Record<Category, string> = {
   queso: 'bg-wash-queso text-tag-queso-ink',
   verdura: 'bg-wash-verdura text-tag-verdura-ink',
   otro: 'bg-wash-otro text-tag-otro-ink',
+  postre: 'bg-wash-postre text-tag-postre-ink',
 }
 
-/** Categoría de color de un plato. Verdura = proteína ninguna con verdura protagonista. */
-export function dishCategory(protein: Protein, vegLevel: number): Category {
+/**
+ * Categoría de color de un plato. Verdura = proteína ninguna con verdura protagonista.
+ * Los postres van aparte, sea cual sea su proteína.
+ */
+export function dishCategory(protein: Protein, vegLevel: number, role?: DishRole): Category {
+  if (role === 'postre') return 'postre'
   switch (protein) {
     case 'pescado_blanco':
     case 'pescado_azul':
@@ -147,4 +154,5 @@ export const CATEGORY_FILL: Record<Category, string> = {
   queso: 'bg-dot-queso',
   verdura: 'bg-dot-verdura',
   otro: 'bg-dot-otro',
+  postre: 'bg-dot-postre',
 }

@@ -25,6 +25,7 @@ import { CloseIcon, PlusIcon } from './icons'
 const WASH: Record<string, string> = {
   pescado: 'var(--color-wash-pescado)', carne: 'var(--color-wash-carne)', ave: 'var(--color-wash-ave)', embutido: 'var(--color-wash-embutido)', huevo: 'var(--color-wash-huevo)',
   legumbre: 'var(--color-wash-legumbre)', verdura: 'var(--color-wash-verdura)', queso: 'var(--color-wash-queso)', otro: 'var(--color-wash-otro)',
+  postre: 'var(--color-wash-postre)',
 }
 
 const PROTEIN_TEXT: Record<Protein, string> = {
@@ -54,12 +55,14 @@ type Props = {
   allergies: string[]
   onClose: () => void
   onDiscard: () => void
+  /** Solo en «Importar receta»: se puede guardar como postre (fuera del menú). */
+  allowDessert?: boolean
   /** Solo en «Ideas con IA»: pide más propuestas parecidas. */
   onSimilar?: () => void
   onSaved: (dishId: string) => void
 }
 
-export default function IdeaDetail({ householdId, idea, dishes, ingredients, allergies, onClose, onDiscard, onSimilar, onSaved }: Props) {
+export default function IdeaDetail({ householdId, idea, dishes, ingredients, allergies, allowDessert = false, onClose, onDiscard, onSimilar, onSaved }: Props) {
   const [draft, setDraft] = useState(idea)
   const [rows, setRows] = useState<Row[]>(() =>
     idea.ingredients.map((i) => ({
@@ -89,12 +92,15 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
     if ('name' in patch) setDuplicate(null)
   }
   const cat = ideaCategory(draft)
+  const dessert = draft.role === 'postre'
+  // Lo que solo sirve para el menú no se pregunta en un postre.
+  const menuOnly = new Set(['Momento', 'Cuánto llena', 'Hidrato', 'Proteína', 'Verdura'])
   const hits = allergyHits({ name: draft.name, ingredients: draft.ingredients }, allergies)
 
   async function save() {
     setError(null)
     const name = draft.name.trim().replace(/\s+/g, ' ')
-    if (name.length < 3) return setError('Escribe un nombre para el plato.')
+    if (name.length < 3) return setError(dessert ? 'Escribe un nombre para el postre.' : 'Escribe un nombre para el plato.')
     const existing = dishes.find((d) => normalizeName(d.name) === normalizeName(name))
     if (existing) return setDuplicate(existing)
     const parsed = rows.map((r, i) => ({
@@ -119,6 +125,18 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
   }
 
   const classification: { label: string; options: { label: string; on: boolean; pick: () => void }[]; more?: ReactNode }[] = [
+    ...(allowDessert
+      ? [
+          {
+            label: 'Tipo',
+            options: (['plato', 'postre'] as const).map((v) => ({
+              label: v === 'plato' ? 'Plato' : 'Postre',
+              on: draft.role === v,
+              pick: () => set({ role: v }),
+            })),
+          },
+        ]
+      : []),
     {
       label: 'Momento',
       options: (['comida', 'cena', 'ambas'] as SlotFit[]).map((v) => ({
@@ -201,7 +219,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
 
           <h2 className={label}>Clasificación</h2>
           <ul className={box}>
-            {classification.map((r, i) => (
+            {classification.filter((r) => !dessert || !menuOnly.has(r.label)).map((r, i) => (
               <li key={r.label} className={`flex min-h-[52px] items-center gap-2 py-[7px] pr-2.5 ${i ? 'border-t border-rule' : ''}`}>
                 <span className="w-[92px] shrink-0 text-[14px] text-chip-ink">{r.label}</span>
                 <span className="flex flex-1 flex-wrap justify-end gap-[5px]">
@@ -338,7 +356,7 @@ export default function IdeaDetail({ householdId, idea, dishes, ingredients, all
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
-            {busy ? 'Guardando…' : 'Guardar como plato'}
+            {busy ? 'Guardando…' : dessert ? 'Guardar como postre' : 'Guardar como plato'}
           </button>
           <div className="flex gap-2">
             <button type="button" onClick={onDiscard} disabled={busy} className="h-[46px] flex-1 rounded-full border-[1.5px] border-chip-line bg-note text-[14px] font-semibold text-chip-ink">

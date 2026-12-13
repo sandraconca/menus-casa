@@ -92,15 +92,19 @@ export default function FichaPlato() {
       {dish && items && (
         <>
           <section className="flex flex-col items-start gap-2.5 px-5 pt-2">
-            <Icon name={dishCategory(dish.protein, dish.veg_level)} size={76} />
+            <Icon name={dishCategory(dish.protein, dish.veg_level, dish.role)} size={76} />
             <h1 className="m-0 font-display text-[30px] leading-[1.15] font-semibold text-ink">{dish.name}</h1>
             <div className="flex flex-wrap gap-1.5">
-              <span className={`inline-flex min-h-8 items-center rounded-full px-3 text-[13px] font-extrabold ${CATEGORY_CLASS[dishCategory(dish.protein, dish.veg_level)]}`}>
-                {CATEGORY_LABEL[dishCategory(dish.protein, dish.veg_level)]}
+              <span className={`inline-flex min-h-8 items-center rounded-full px-3 text-[13px] font-extrabold ${CATEGORY_CLASS[dishCategory(dish.protein, dish.veg_level, dish.role)]}`}>
+                {CATEGORY_LABEL[dishCategory(dish.protein, dish.veg_level, dish.role)]}
               </span>
-              <span className={chip}>{SLOT_FIT_LABEL[dish.slot_fit]}</span>
-              <span className={chip}>{CARB_LABEL[dish.carb]}</span>
-              <span className={chip}>Llena: {HEAVINESS_LABEL[dish.heaviness].toLowerCase()}</span>
+              {dish.role !== 'postre' && (
+                <>
+                  <span className={chip}>{SLOT_FIT_LABEL[dish.slot_fit]}</span>
+                  <span className={chip}>{CARB_LABEL[dish.carb]}</span>
+                  <span className={chip}>Llena: {HEAVINESS_LABEL[dish.heaviness].toLowerCase()}</span>
+                </>
+              )}
               {dish.role === 'acompanamiento' && <span className={chip}>{ROLE_LABEL.acompanamiento}</span>}
               {!dish.active && <span className={chip}>Desactivado</span>}
             </div>
@@ -182,7 +186,7 @@ export default function FichaPlato() {
           </section>
 
           <div className="mx-4 mt-5 flex flex-col gap-2.5">
-            {dish.active && dish.role !== 'acompanamiento' && (
+            {dish.active && dish.role === 'plato' && (
               <button
                 onClick={() => setProposing(true)}
                 className={`${primaryButtonClass} min-h-12 text-[15px]`}

@@ -210,7 +210,7 @@ function TodayCircle() {
 function SlotRow({ slot, dish, side, busy, onOpen, onSuggest }: SlotRowProps) {
   const planned = slot.status === 'planificado'
   const name = dish?.name
-  const cat = dish ? dishCategory(dish.protein, dish.veg_level) : 'otro'
+  const cat = dish ? dishCategory(dish.protein, dish.veg_level, dish.role) : 'otro'
   const away = slot.status === 'fuera' ? 'comemos fuera' : slot.status === 'libre' ? 'libre' : 'sin plato'
   const aria = `${slot.meal === 'comida' ? 'Comida' : 'Cena'}: ${name && planned ? `${name}${side ? ` + ${side.name}` : ''}` : away}. Elegir plato`
   return (

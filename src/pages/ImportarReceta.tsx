@@ -130,6 +130,7 @@ export default function ImportarReceta() {
         </Footer>
         {open && (
           <IdeaDetail
+            allowDessert
             householdId={householdId}
             idea={recipe}
             dishes={dishes}

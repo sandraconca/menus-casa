@@ -180,6 +180,7 @@ var FIELD_RULES = [
 	"- steps: de 3 a 7 pasos cortos, en imperativo."
 ];
 var IDEA_EXAMPLE = EXAMPLE.ideas[0];
+var IDEA_ROLES = ["plato", "postre"];
 var BadIdeasError = class extends Error {};
 var int = (v, min, max) => {
 	const n = typeof v === "string" ? Number(v) : v;
@@ -253,6 +254,7 @@ function parseIdea(raw) {
 		main_ingredient,
 		tags: [...new Set(list(r.tags, 6, 20).map((t) => t.toLowerCase()))].slice(0, 3),
 		preference: 1,
+		role: oneOf(r.role, IDEA_ROLES) ?? "plato",
 		ingredients: ingredients.slice(0, 20),
 		steps
 	};
@@ -471,10 +473,14 @@ function buildImportMessages(source, prefs) {
 		"Usa ingredientes como se llaman en un supermercado español, sin marcas.",
 		"Si el contenido no tiene ninguna receta (ni ingredientes ni pasos reconocibles), responde {\"ideas\": []}. Un título o el nombre de un plato sin ingredientes no es una receta: no la inventes.",
 		"Responde SOLO con un objeto json con la clave \"ideas\" y UNA sola receta, con este formato exacto:",
-		JSON.stringify({ ideas: [IDEA_EXAMPLE] }),
+		JSON.stringify({ ideas: [{
+			...IDEA_EXAMPLE,
+			role: "plato"
+		}] }),
 		...FIELD_RULES,
 		"- Para esta receta, \"why\" es una frase corta (máximo 14 palabras) que resuma el plato o diga qué has tenido que completar.",
-		"- steps: los pasos de la receta, de 3 a 10, cortos y en imperativo."
+		"- steps: los pasos de la receta, de 3 a 10, cortos y en imperativo.",
+		"- role: \"postre\" si es un dulce o un postre (galletas, bizcochos, tartas, flanes, helados, magdalenas, brownies, natillas…); si no, \"plato\". Un postre no entra en el menú semanal: rellena igualmente los demás campos (protein \"ninguna\" o la que tenga, carb \"ninguno\" si no aplica)."
 	].join("\n");
 	const lines = [`Origen: ${source.origin}.`];
 	if (source.title) lines.push(`Título: ${source.title}`);
